@@ -100,3 +100,32 @@ Changed
 - Sounds load after your first click, and if your browser can't play them, the old synth sounds take over. Your volume sliders still control everything.
 Removed
 - The line "No assets." It was lying now.
+
+
+
+
+
+
+V8 (December 15, 2026) - "One Shit Ton, As Ordered"
+Added
+- Wolves. They hunt in packs at night, howl before they come for you, and circle your torch or campfire instead of charging it. Hit one and the whole pack takes it personally.
+- Rabbits, crows that won't stop commenting on your life choices, and a very rare Pale Stag that only walks at night. Do not shoot the Pale Stag. (You will shoot the Pale Stag.)
+- Shades: smoky little ghosts that show up when your sanity gets low. Light melts them. Letting one touch you is a bad time.
+- Bear traps that snap shut on animals AND hold the monster in place for a few seconds. First time you catch it, you get an achievement and a heart attack.
+- Road flares. Toss one and the red light makes it shriek and back off. Also scares off wolves and shades.
+- Oil lantern (rain-proof, burns animal fat), a crossbow that hits like a truck, and a Wolf Pelt Cloak.
+- New builds: Rabbit Snare, Rain Collector, Smoker (jerky!), Large Storage Chest, Tin Can Alarm, and a Wooden Bed that heals better than a pile of leaves. Shocking.
+- New food: jerky, smoked fish, meat skewers, bone broth, plus instant coffee, chocolate and old whiskey to find in houses.
+- New places: old churches with graveyards (pray at the altar for a sanity boost), radio stations with a shortwave radio that marks landmarks on your map, and fire towers you can climb to see for miles.
+- Four journal pages from a ranger named Okafor, hidden at those places. He is not having a good time.
+- Strange nights: knocks on the door, distant screams, whispers, circling footsteps, a music box you definitely don't own, falling trees, wolf howls, a lost hiker's pack, fireflies and shooting stars.
+- Snowfall and Rolling Fog Bank weather. Snow is cold. Groundbreaking stuff.
+- Skills that level up as you play: Woodcutting, Hunting, Camp Cooking, Fishing and Survival, each with a small bonus.
+- 18 achievements and a Journal (press J, or from the pause menu) with your skills, achievements, stats and pages.
+- Everything new speaks Spanish and Chinese too.
+Changed
+- Animals drop animal fat now. The lantern says thank you.
+- Old saves still load. Places you already explored stay exactly how you left them; new landmarks only show up in parts of the map you haven't been to yet.
+- The full-screen button finally has Spanish and Chinese labels.
+Removed
+- Any chance of a quiet night.
