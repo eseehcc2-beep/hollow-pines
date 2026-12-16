@@ -1,0 +1,102 @@
+﻿Hollow Pines Dev Log
+Notes from the woods. Mostly about the woods trying to kill you.
+
+
+V1 (December 14, 2026) - "¿Hablas Monster?"
+Added
+- Language setting: English, Spanish (Español) and Simplified Chinese (中文简体). Find it at the top of Settings or on the title screen. It switches instantly, because waiting is for people who aren't being hunted.
+- 693 lines of text translated: menus, HUD, items, crafting, building, prompts and the game-over screen. The monster still doesn't speak any of them. We asked.
+- Fonts that can actually draw Chinese characters instead of sad little boxes.
+Changed
+- A few HUD boxes squeeze longer translations to fit. German was never invited, so no hard feelings.
+Removed
+- Nothing. We're hoarders.
+Notes
+- Old saves still work. Your 47-day run is safe. You and wyour character's mental health is not.
+
+
+V2 (December 14, 2026) - "Pick Your Poison"
+Added
+- Mode picker: New Game now asks Story Mode or Infinite Mode. Choose wisely. Or don't, it's a video game.
+- Story Mode: you wake up to a note on the cabin floor that basically says "good luck lol." Step-by-step goals walk you through gathering, crafting an axe, chopping, building a campfire, eating, drinking, planting a torch, and surviving the first night.
+- The escape: find the broken-down truck, a spare wheel (abandoned campsite), a car battery (ranger cabin) and gasoline (deep in the mine, obviously, because nothing good is ever on the surface). Fix it, fuel it, floor it to the logging road exit.
+- First-night scare: footsteps, a tall shape at the treeline, scratching at the door. It can't hurt you that night. It just wants you to know it's there. Rude.
+- 8 hidden lore notes about the creature, the Mercer family and some campers who made poor choices. Notes counter and a Notes journal in the pause menu. They glow a little, so you can find them at night while something finds you.
+- Story ending: "You escaped Hollow Pines," plus your days survived, notes found and time played. Frame it.
+- Infinite Mode: survive forever, or until you don't. Score is days survived, best run saved, and "New record!" pops up so you can feel something. The creature gets faster, hungrier and meaner every night, up to a cap, because we're not monsters. It is.
+- Story places on the map and a Controls line for reading notes and fixing the truck.
+- Spanish and Chinese translations for all of it.
+Changed
+- Saves remember your mode. Saves from before V2 load as Infinite Mode, congratulations on your new eternal struggle.
+- Continue button shows mode and day; pause menu shows your mode.
+- Old leftover messages clear when you start or load a game.
+- Beating Story Mode clears that save. You escaped. Let it go.
+Removed
+- Nothing. Still hoarders.
+
+
+V3 (December 14, 2026) - "The Potato Update"
+Added
+- Very Low graphics preset, for laptops that are mostly fan.
+- Render scale setting (Auto, 100%, 85%, 70%, 55%, 45%). Lower number, faster game, blurrier trees. The trees don't mind.
+- Smarter Auto quality: it drops a level after two bad seconds and only climbs back after four good ones. Trust issues, but healthy ones.
+- Show FPS now also shows your render scale, so you can watch the numbers instead of the monster.
+Changed
+- The whole game runs about twice as fast. On a struggling laptop the forest at night went from 11 to 21 fps on High, and the mine went from 28 to 85. The monster is furious about this.
+- Darkness, fog, light glows and rain got their own layers, so the game stops repainting the entire screen every frame like a maniac.
+- Fog and lights use pre-made images now. Fog went from 3 ms to 0.8 ms per frame. Spooky, but efficient.
+- The HUD redraws 12 to 30 times a second instead of constantly. It still reacts instantly to your panicked key mashing.
+- Big bases skip drawing anything off-screen. Your 400-floor-tile mansion thanks you.
+- Driving builds the ground ahead of you in pieces and forgets the road behind you. Like a real road trip.
+- Trees and bushes are pre-stacked so they draw faster. Pine tops sway as one piece on Medium and below. They practiced.
+- Campfire and torch glow blends a touch softer.
+- Code comments rewritten by a tired indie dev at 2 AM. Example: "the monster cheats a little. so do I."
+Removed
+- The old full-screen overlay repaint and the hand-drawn crosshair. The new crosshair is lighter and faster. It's been to the gym.
+
+
+V4 (December 14, 2026) - "Is It Day Yet?"
+Changed
+- The clock top-right now says "Night 1", "Night 2" and so on while it's dark, and only switches to "Day 2" when the sun actually comes up at 13:00. Before, the calendar flipped at midnight, so "Day 2" spent its first 10 real minutes pitch black and everyone assumed the sun had quit.
+- Midnight now announces "Night N falls." and sunrise announces "Day N begins." The sun has always been fine. It just had bad PR.
+Added
+- Spanish and Chinese translations for the new Night labels.
+Removed
+- Nothing. The darkness stays where it belongs: at night.
+
+
+V5 (December 14, 2026) - "Jam Session"
+Added
+- A Fullscreen button on the main menu and pause menu, for maximum immersion and minimum taskbar.
+- The game auto-pauses when you tab away, so the monster can't get free kills while you check Discord.
+- A tiny pine-tree icon with red eyes for the browser tab, plus a proper title and description for when the link gets shared.
+Changed
+- Opening Settings or Controls from the pause menu now hides the pause menu instead of stacking menus like pancakes, and you land back on it when you close them.
+- Resume actually unpauses now. Revolutionary.
+Removed
+- Nothing on purpose.
+
+
+V6 (December 14, 2026) - "The Reunion Tour"
+Changed
+- V4 and V5 were living separate lives, so they got married. This build has everything from the Jam build (fullscreen, auto-pause, the red-eyed tab icon, pause menu fixes) plus the Night/Day label fix.
+- The clock says "Night N" in the dark and "Day N" once the sun's up, with "Night N falls." and "Day N begins." to announce the shift change.
+Added
+- Nothing new. Just less confusion.
+Removed
+- The fork in the road.
+
+
+V7 (December 15, 2026) - "It Has Feet Now"
+Added
+- Real sound effects! 19 little samples from the Lo-Fi Horror SFX pack by the2000demon (CC0). The synth was getting lonely.
+- Stingers when it spots you: a low hit when you catch it watching, a string screech when it starts chasing, a cluster of strings when the hunt begins, and a reverse swell the first time it gets way too close. They have a cooldown, so it can't DJ an airhorn set at you.
+- Footsteps that know where you are: gravel outside, creaky wood on floors you (or some dead guy) built. Every step picks a different sample with a tiny pitch wobble. Sprinting stomps, crouching tiptoes.
+- Doors creak when you open or close them, and they SLAM if you close one while sprinting, while being chased, or right after opening it.
+- A real growl when it's hunting near you. It gets louder the closer it is and comes from its side of the screen. Its heavy footsteps thud now too.
+- Credits now thank the2000demon. Thank you, the2000demon.
+Changed
+- Credits now say "Most sound synthesized live" instead of "All sound". We are no longer pure. We are scared.
+- Sounds load after your first click, and if your browser can't play them, the old synth sounds take over. Your volume sliders still control everything.
+Removed
+- The line "No assets." It was lying now.
