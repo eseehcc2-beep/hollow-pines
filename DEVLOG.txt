@@ -129,3 +129,30 @@ Changed
 - The full-screen button finally has Spanish and Chinese labels.
 Removed
 - Any chance of a quiet night.
+
+
+
+
+V9 (December 16, 2026) - "It Learned To Read (Your Habits)"
+Added
+- A whole new monster. It's now a huge black elk-thing on long backwards-bending legs, with massive branching antlers, a tiny eyeless skull for a face, a ridge of spikes down its hunched back, arms that are way too long ending in claws, and hair that hasn't been brushed since the Bronze Age. It looks like the thing from The Ritual. We are not sorry.
+- It walks, runs with its knuckles dragging, crouches low when it's sneaking, and rears up tall right before it charges. That rear-up is your warning. You get about a second. Use it.
+- A brain. It stalks you from the edge of your light, circles you so you can hear it going round, gets ahead of you and waits behind a tree, and cuts you off when you run for the cabin.
+- It hears things: footsteps, sprinting, chopping, gunshots, the truck, your door. It goes to check out the noise, then searches around where it last saw you and guesses where you went.
+- Trees count as cover now. Hiding behind a big pine actually works. Sometimes.
+- It hates fire. If you sit by a campfire it waits at the edge of the light and stares at you until the fire burns out. Keep it fed.
+- It learns. Hide in the cabin too often and it starts patrolling there, then finds the weakest wall or door and goes through it. Catch it in a bear trap once and it'll step around that trap forever.
+- Hurt it badly and it limps off into the woods... and comes back sooner than you'd like.
+- The fakeout: sometimes it goes completely quiet. Then it's behind you. (There's a growl first. We're mean, not unfair.)
+- Can alarms make it flinch and rear up, so you get a heads-up.
+- A jumpscare when it gets you, plus its portrait on the death screen. Frame it.
+- Low-sanity hallucinations look like it now too.
+- Everything new speaks Spanish and Chinese.
+Changed
+- Infinite Mode: it gets a little smarter each night, on top of getting faster. Story Mode keeps it at a steady level, and the scripted first-night scare is still there.
+- Its eyes are just two faint glints in empty sockets now. Somehow worse.
+- Bear traps, flares and can alarms all feed into its brain now.
+- Old saves still load. A monster from an old save starts out knowing nothing about you. Enjoy it while it lasts.
+- Drawing it is cheap, and it draws less detail on Low and Very Low, so laggy laptops are fine.
+Removed
+- The old pale skinny skeleton monster. It's gone. Something worse took its job.
