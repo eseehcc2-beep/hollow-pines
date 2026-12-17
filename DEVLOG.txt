@@ -156,3 +156,31 @@ Changed
 - Drawing it is cheap, and it draws less detail on Low and Very Low, so laggy laptops are fine.
 Removed
 - The old pale skinny skeleton monster. It's gone. Something worse took its job.
+
+
+
+
+
+
+V10 (December 16, 2026) - "Let There Be (Slightly Better) Light"
+Added
+- Firelight is actually warm now. Campfires and torches throw an amber glow that fades softly into the dark instead of a grey circle with a hard edge.
+- Fire flickers for real. The light breathes and wobbles like there's an actual fire in there and not a very committed lightbulb.
+- Every light has its own colour: torches and campfires go amber, lanterns go honey-yellow, road flares go angry red, glowshrooms in caves go spooky cyan.
+- A full day-to-night colour cycle: pink sunrise, warm afternoon, a proper golden hour, magenta sunset, a blue hour, then moonlit navy night.
+- Long shadows at sunrise and golden hour that point the right way. At noon they're short. Physics!
+- Lightning now lights up the whole forest for a split second, double-flash style, and every tree throws a hard shadow. Then it's dark again. Have fun.
+- The flashlight beam has a soft edge and little bits of dust floating in it (Medium and High). It's mostly pollen. Probably.
+- Campfires cast soft shadows from trees and from you (High).
+- Cabin windows glow when there's a fire or torch inside. No light inside? Dark window. Good luck with that.
+- Lamps and fires glow in fog and rain.
+- Sunbeams slanting through the trees on clear days (Medium and High).
+- Little bloom on flames, and embers that actually glow (Medium and High).
+- When the monster stands at the edge of your light, it picks up a faint red rim. You can see it. You will not enjoy seeing it.
+Changed
+- Night is still pitch dark away from your light. It's just a moonlit, blue kind of pitch dark now, which is somehow worse.
+- The weather line now says the right time of day (it used to say "Night" at 10:55 PM while the sun was still out).
+- Everything stays cheap: it all draws into the same small low-res layers, Very Low and Low only get the light extras, and Auto quality works the same as before.
+- Old saves still load.
+Removed
+- A sneaky old bug where clouds, rain, storms and sunrise slowly turned the screen almost black in the middle of the day. Turns out the darkness layer was never being wiped between frames, so it just kept stacking up. It's wiped every frame now. Daytime storms are gloomy instead of midnight.
