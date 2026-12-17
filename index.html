@@ -1,80 +1,227 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hollow Pines — survival horror in your browser</title>
-<meta name="description" content="Hollow Pines: a top-down survival horror game that runs in your browser. Gather, build, survive the nights, escape the woods. Every version and the full dev log.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2 6 16h5l-6 9h22l-6-9h5z' fill='%231f3d2b'/><circle cx='13' cy='15' r='1.4' fill='red'/><circle cx='19' cy='15' r='1.4' fill='red'/></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<title>Game Shelf · Hollow Pines, Drift Kings, Random FPS and more</title>
+<meta name="description" content="Every game, every version: Hollow Pines, Drift Kings 3D, Random FPS and the Game Hub. Play in your browser or download.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='7' width='26' height='18' rx='6' fill='%23ff7a1a'/><circle cx='11' cy='16' r='3' fill='%23111'/><rect x='19' y='13' width='6' height='2' fill='%23111'/><rect x='21' y='11' width='2' height='6' fill='%23111'/></svg>">
 <style>
-:root{--bg:#07090a;--pan:#0f1412;--line:#1e2a24;--txt:#d6dcd8;--mut:#7f8d86;--red:#c8202a;--grn:#5f8f6e}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Inter,system-ui,sans-serif}
-a{color:inherit}
-nav{position:sticky;top:0;z-index:5;display:flex;gap:22px;align-items:center;padding:14px 6vw;background:rgba(7,9,10,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .logo{font-family:Creepster,cursive;font-size:26px;color:var(--red);text-decoration:none;margin-right:auto;letter-spacing:1px}
-nav a{text-decoration:none;color:var(--mut);font-weight:600;font-size:14px}nav a:hover{color:#fff}
-.hero{position:relative;min-height:88vh;display:flex;align-items:center;padding:0 6vw;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:0;background:url(img/05_night_flashlight.jpg) center/cover;filter:brightness(.45) saturate(.8)}
-.hero:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,transparent 0,rgba(7,9,10,.6) 50%,var(--bg) 100%),linear-gradient(transparent 60%,var(--bg))}
-.hero>div{position:relative;z-index:2;max-width:640px}
-h1{font-family:Creepster,cursive;font-weight:400;font-size:clamp(64px,11vw,140px);line-height:.9;margin:0;color:#e9ece9;text-shadow:0 0 30px rgba(200,32,42,.45)}
-.hero p{font-size:20px;color:#c3cbc6;margin:18px 0 30px}
-.eyes{display:inline-block;animation:blink 6s infinite}@keyframes blink{0%,92%,100%{opacity:1}94%,97%{opacity:0}}
-.btn{display:inline-block;padding:12px 22px;border-radius:8px;background:var(--red);color:#fff;font-weight:800;text-decoration:none;border:1px solid var(--red);transition:.15s}
-.btn:hover{background:#e3303a;transform:translateY(-1px)}
-.btn.ghost{background:transparent;color:var(--txt);border-color:#38443e}.btn.ghost:hover{border-color:#fff}
+@font-face{font-family:"Creepster";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/creepster-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Russo One";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/russo-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Press Start 2P";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/press-start-2p-latin-400-normal.woff2) format("woff2")}
+/* ---------- base ---------- */
+:root{--bg:#07090a;--pan:rgba(15,20,18,.82);--line:#1e2a24;--txt:#d6dcd8;--mut:#86948d;--acc:#ff6a1a;--acc2:#c8202a;--btxt:#fff;--fh:Creepster,cursive;--fb:Inter,system-ui,sans-serif;--rad:12px;--glow:rgba(255,106,26,.35)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 var(--fb);min-height:100vh;transition:background .4s}
+a{color:inherit}img{max-width:100%}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg>div{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+body[data-theme=hp] .bg-hp,body[data-theme=dk] .bg-dk,body[data-theme=rf] .bg-rf,body[data-theme=hub] .bg-hub{opacity:1}
+main,header,footer{position:relative;z-index:1}
+
+/* header + tabs */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 5vw}
+.brand{text-decoration:none;display:flex;flex-direction:column;line-height:1.05;margin-right:auto;min-width:0}
+.brand b{font-family:var(--fh);font-weight:400;font-size:26px;color:var(--acc);letter-spacing:.5px;white-space:nowrap}
+.brand small{color:var(--mut);font-size:12px;white-space:nowrap}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:flex;align-items:center;gap:8px;text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-weight:600;font-size:14px;white-space:nowrap;transition:.15s;background:transparent}
+.tab:hover{color:var(--txt);border-color:var(--mut)}
+.tab i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tab[aria-selected=true]{color:var(--btxt);background:var(--acc);border-color:var(--acc);box-shadow:0 0 18px var(--glow)}
+.tab .nb{font-size:10px;font-weight:800;letter-spacing:1px;background:#ff1744;color:#fff;border-radius:4px;padding:1px 5px}
+
+/* hero */
+.hero{position:relative;min-height:78vh;display:flex;align-items:center;padding:60px 5vw;overflow:hidden}
+.hero.small{min-height:54vh}
+.hero-bg{position:absolute;inset:0;background:center/cover no-repeat;filter:brightness(.5) saturate(.9);transform:scale(1.03)}
+.hero:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 25% 50%,transparent 0,color-mix(in srgb,var(--bg) 55%,transparent) 55%,var(--bg) 100%),linear-gradient(transparent 55%,var(--bg))}
+.hero-in{position:relative;z-index:2;max-width:1240px;width:100%;margin:0 auto}
+.hero-in>*{max-width:680px}
+.kicker{text-transform:uppercase;letter-spacing:3px;font-size:12px;font-weight:700;color:var(--acc);margin:0 0 12px}
+h1{font-family:var(--fh);font-weight:400;font-size:clamp(58px,10vw,132px);line-height:.92;margin:0;color:#fff;text-shadow:0 0 34px var(--glow)}
+h1 em{font-style:normal;color:var(--acc)}
+.tagline{font-size:clamp(17px,2.2vw,21px);color:color-mix(in srgb,var(--txt) 90%,#fff);margin:18px 0 30px}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
-section{padding:80px 6vw;max-width:1180px;margin:0 auto}
-h2{font-size:34px;margin:0 0 8px;font-weight:800}.sub{color:var(--mut);margin:0 0 34px}
-.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.feat div{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:20px}
-.feat b{display:block;font-size:17px;margin-bottom:4px}.feat span{color:var(--mut);font-size:14px}
-.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
-figure{margin:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#000}
+.btn{display:inline-block;padding:12px 22px;border-radius:8px;background:var(--acc);color:var(--btxt);font-weight:800;text-decoration:none;border:1px solid var(--acc);transition:.15s;font-family:var(--fb);font-size:15px;cursor:pointer;text-align:center}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 6px 24px var(--glow)}
+.btn.ghost{background:color-mix(in srgb,var(--bg) 50%,transparent);color:var(--txt);border-color:color-mix(in srgb,var(--mut) 60%,transparent)}
+.btn.ghost:hover{border-color:var(--txt)}
+.new{display:inline-block;background:#ff1744;color:#fff;border-radius:4px;padding:1px 7px;margin-right:8px;letter-spacing:1px}
+
+/* blocks */
+.wrap{max-width:1180px;margin:0 auto;padding:10px 5vw 60px}
+.block{padding:46px 0 10px}
+h2{font-family:var(--fh);font-weight:400;font-size:clamp(30px,4vw,42px);margin:0 0 6px;color:#fff;line-height:1.1}
+.sub{color:var(--mut);margin:0 0 26px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.feat div{background:var(--pan);border:1px solid var(--line);border-radius:var(--rad);padding:18px 20px}
+.feat b{display:block;font-size:17px;margin-bottom:4px;color:#fff}.feat span{color:var(--mut);font-size:14px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+figure{margin:0;border-radius:var(--rad);overflow:hidden;border:1px solid var(--line);background:#000;cursor:zoom-in}
 figure img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;transition:.3s}figure:hover img{transform:scale(1.03)}
-figcaption{padding:10px 14px;font-size:13px;color:var(--mut)}
-.ver{display:flex;align-items:center;gap:18px;padding:16px 20px;border:1px solid var(--line);background:var(--pan);border-radius:12px;margin-bottom:10px}
-.ver.latest{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 0 40px rgba(200,32,42,.15)}
-.vn{font-family:Creepster,cursive;font-size:34px;color:var(--red);width:64px}
-.vt{flex:1}.vt b{display:block;font-size:17px}.vt span{color:var(--mut);font-size:13px}
+figcaption{padding:9px 14px;font-size:13px;color:var(--mut);background:var(--pan)}
+.ver{display:flex;align-items:center;gap:18px;padding:14px 18px;border:1px solid var(--line);background:var(--pan);border-radius:var(--rad);margin-bottom:10px}
+.ver.latest{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 40px var(--glow)}
+.vn{font-family:var(--fh);font-size:30px;color:var(--acc);min-width:64px;line-height:1}
+.vt{flex:1;min-width:0}.vt b{display:block;font-size:17px;color:#fff}.vt span{color:var(--mut);font-size:13px}
 .vb{display:flex;gap:8px}.vb .btn{padding:9px 16px;font-size:14px}
-article{border-left:2px solid var(--line);padding:0 0 34px 26px;position:relative}
-article:before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red)}
-article header{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:6px}
-article h3{margin:0;font-size:22px}.tag{font-weight:800;color:var(--red)}time{color:var(--mut);font-size:13px}
+.keys{display:flex;flex-wrap:wrap;gap:10px 18px;color:var(--mut);font-size:14px}
+kbd{display:inline-block;min-width:24px;padding:2px 7px;margin-right:3px;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;background:var(--pan);color:var(--txt);font:600 12px/1.6 ui-monospace,monospace;text-align:center}
+code{font:13px ui-monospace,monospace;background:var(--pan);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--txt)}
+.note{color:var(--mut);font-size:14px;margin-top:16px}
+.credit{color:var(--mut);font-size:13px;margin-top:20px}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}
+.howto div{background:var(--pan);border:1px solid var(--line);border-radius:var(--rad);padding:16px 18px}
+.howto b{display:block;color:#fff;margin-bottom:4px}.howto span{color:var(--mut);font-size:14px}
+/* devlog */
+article{border-left:2px solid var(--line);padding:0 0 32px 26px;position:relative}
+article:before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+article header{position:static;background:none;backdrop-filter:none;border:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:6px}
+article h3{margin:0;font-size:21px;color:#fff}.tag{font-weight:800;color:var(--acc)}time{color:var(--mut);font-size:13px}
 h4{margin:14px 0 4px;font-size:12px;letter-spacing:2px;text-transform:uppercase}
 h4.added{color:#7fc490}h4.changed{color:#e0b85a}h4.removed{color:#e06a6a}h4.notes{color:#8ab4e0}
-article ul{margin:0;padding-left:20px;color:#bcc5c0}article li{margin:3px 0}
-footer{border-top:1px solid var(--line);padding:30px 6vw;color:var(--mut);font-size:13px;text-align:center}
-@media(max-width:640px){.ver{flex-wrap:wrap}.vb{width:100%}.vb .btn{flex:1;text-align:center}nav a:not(.logo){display:none}}
-</style></head><body>
-<nav><a class="logo" href="#">Hollow Pines</a><a href="#about">About</a><a href="#screens">Screens</a><a href="#download">Download</a><a href="#devlog">Dev log</a></nav>
-<div class="hero"><div>
+article ul{margin:0;padding-left:20px;color:color-mix(in srgb,var(--txt) 85%,var(--mut))}article li{margin:3px 0}
+footer{border-top:1px solid var(--line);padding:28px 5vw;color:var(--mut);font-size:13px;text-align:center}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:4vw;cursor:zoom-out}
+.lb.on{display:flex}.lb img{max-height:90vh;border-radius:10px;box-shadow:0 0 60px var(--glow)}
+
+/* ---------- THEME: Hollow Pines (dark pines, ember, fog) ---------- */
+body[data-theme=hp]{--bg:#07090a;--pan:rgba(14,19,17,.85);--line:#1f2b25;--txt:#d6dcd8;--mut:#84928b;--acc:#ff6a1a;--btxt:#fff;--glow:rgba(255,106,26,.32);--fh:Creepster,cursive;--fb:Inter,system-ui,sans-serif}
+body[data-theme=hp] h1{text-shadow:0 0 30px rgba(200,32,42,.5),0 0 80px rgba(255,106,26,.25)}
+.bg-hp{background:radial-gradient(ellipse at 50% 120%,rgba(255,106,26,.16),transparent 55%),linear-gradient(#07090a,#0a0f0c)}
+.bg-hp .pines{position:absolute;left:0;right:0;bottom:0;height:34vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 386 120' preserveAspectRatio='none'%3E%3Cpath fill='%23050706' d='M0 120V70l10-30 10 30 6-50 9 50 8-34 9 34 7-58 10 58 6-26 8 26 9-46 9 46 7-30 8 30 10-62 10 62 6-22 7 22 9-48 9 48 8-36 8 36 10-56 9 56 7-28 8 28 9-44 10 44 6-30 8 30 10-60 9 60 7-24 8 24 9-50 9 50 8-34 8 34 9-58 10 58 7-22 7 22 9-42 9 42 8-30 9 30 0 50z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat;opacity:.95}
+.bg-hp .fog{position:absolute;left:-50%;right:-50%;bottom:4vh;height:40vh;background:radial-gradient(ellipse at 30% 60%,rgba(160,175,170,.10),transparent 60%),radial-gradient(ellipse at 70% 70%,rgba(160,175,170,.08),transparent 55%);animation:fog 40s linear infinite alternate}
+@keyframes fog{to{transform:translateX(18%)}}
+.bg-hp .ember{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#ff8a3a;box-shadow:0 0 8px 2px rgba(255,120,40,.8);animation:rise linear infinite;opacity:0}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(40px,-80vh);opacity:0}}
+.eyes{animation:blink 6s infinite}@keyframes blink{0%,92%,100%{opacity:1}94%,97%{opacity:.15}}
+
+/* ---------- THEME: Drift Kings (sunset canyon, asphalt, speed) ---------- */
+body[data-theme=dk]{--bg:#14101c;--pan:rgba(30,26,40,.86);--line:#3a3146;--txt:#f3eef6;--mut:#a89cb8;--acc:#ff9a1f;--btxt:#1b1208;--glow:rgba(255,154,31,.38);--fh:"Russo One",system-ui,sans-serif;--fb:system-ui,"Segoe UI",Arial,sans-serif;--rad:10px}
+body[data-theme=dk] h1{text-transform:uppercase;letter-spacing:2px;font-size:clamp(52px,9vw,118px);font-style:italic;text-shadow:4px 4px 0 #e53935,0 0 40px rgba(255,154,31,.35)}
+body[data-theme=dk] h2{text-transform:uppercase;font-style:italic}
+body[data-theme=dk] .btn{transform:skewX(-10deg);border-radius:6px}
+body[data-theme=dk] .btn:hover{transform:skewX(-10deg) translateY(-1px)}
+body[data-theme=dk] .vn{font-style:italic}
+body[data-theme=dk] .ver.latest{background:linear-gradient(90deg,rgba(255,154,31,.12),var(--pan) 40%)}
+body[data-theme=dk] .kicker{color:#00e5ff}
+body[data-theme=dk] .block>h2:before{content:"";display:inline-block;width:38px;height:14px;margin-right:12px;vertical-align:middle;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/7px 7px;transform:skewX(-12deg)}
+.bg-dk{background:linear-gradient(#2a1636 0%,#7a2b4a 22%,#e0603a 40%,#f6a14a 48%,#14101c 49%,#14101c 100%)}
+.bg-dk .sun{position:absolute;left:50%;top:30vh;width:34vh;height:34vh;margin-left:-17vh;border-radius:50%;background:linear-gradient(#ffe08a,#ff7a3a 60%,transparent 61%,transparent 64%,#ff7a3a 65%,transparent 66%,transparent 70%,#ff7a3a 71%);opacity:.75;filter:blur(.3px)}
+.bg-dk .mesa{position:absolute;left:0;right:0;top:34vh;height:15.2vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath fill='%23412034' d='M0 60V38l30-4 12-18h40l10 16 40 2 20-24h46l14 22 50-6 18-14h50l14 16 36 4 20-10v38z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.bg-dk .road{position:absolute;left:0;right:0;top:49vh;bottom:0;background:linear-gradient(#1b1622,#14101c);perspective:300px;overflow:hidden}
+.bg-dk .road:before{content:"";position:absolute;left:50%;top:0;width:14px;height:200%;margin-left:-7px;background:repeating-linear-gradient(#ffd400 0 60px,transparent 60px 120px);transform:rotateX(70deg);transform-origin:top;animation:lane .6s linear infinite}
+.bg-dk .road:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 18%,rgba(229,57,53,.25) 18.5%,transparent 19.5%,transparent 80.5%,rgba(229,57,53,.25) 81%,transparent 81.5%)}
+@keyframes lane{to{background-position:0 120px}}
+.bg-dk .speed{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 160px,rgba(255,255,255,.05) 160px 162px);mask:linear-gradient(transparent 45%,#000);-webkit-mask:linear-gradient(transparent 45%,#000);animation:streak 1.2s linear infinite}
+@keyframes streak{to{background-position:-162px 0}}
+
+/* ---------- THEME: Random FPS (tactical HUD) ---------- */
+body[data-theme=rf]{--bg:#0d1320;--pan:rgba(22,30,46,.86);--line:#2a3550;--txt:#e6ebf4;--mut:#9aa6bb;--acc:#ffb02e;--btxt:#1a1206;--glow:rgba(255,176,46,.3);--fh:"Barlow Condensed",Barlow,sans-serif;--fb:Barlow,system-ui,sans-serif;--rad:4px}
+body[data-theme=rf] h1{font-weight:800;text-transform:uppercase;letter-spacing:1px;font-size:clamp(64px,11vw,140px)}
+body[data-theme=rf] h1 em{color:#ffd24a}
+body[data-theme=rf] h2{font-weight:800;text-transform:uppercase;letter-spacing:2px}
+body[data-theme=rf] .brand b,body[data-theme=rf] .vn{font-weight:800}
+body[data-theme=rf] .btn{text-transform:uppercase;letter-spacing:1.5px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);border-radius:0;background:linear-gradient(135deg,#ff8a4c,#e8590c);border-color:#ff8a4c;color:#fff}
+body[data-theme=rf] .btn.ghost{background:rgba(13,19,32,.6);border-color:#4c5d80;color:var(--txt)}
+body[data-theme=rf] .feat div,body[data-theme=rf] .ver,body[data-theme=rf] figure{position:relative}
+body[data-theme=rf] .feat div:before,body[data-theme=rf] .ver:before{content:"";position:absolute;left:-1px;top:-1px;width:12px;height:12px;border-left:2px solid var(--acc);border-top:2px solid var(--acc)}
+body[data-theme=rf] .feat div:after,body[data-theme=rf] .ver:after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc)}
+body[data-theme=rf] .ver.latest{box-shadow:0 0 30px var(--glow)}
+body[data-theme=rf] .kicker{color:#7cffb0;font-family:ui-monospace,monospace;letter-spacing:4px}
+body[data-theme=rf] .kicker:before{content:"▸ ";}
+.bg-rf{background:radial-gradient(ellipse at 70% 0%,rgba(76,154,255,.14),transparent 50%),radial-gradient(ellipse at 10% 100%,rgba(232,89,12,.12),transparent 50%),#0d1320}
+.bg-rf .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(124,160,220,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(124,160,220,.07) 1px,transparent 1px);background-size:48px 48px}
+.bg-rf .scan{position:absolute;left:0;right:0;height:120px;background:linear-gradient(transparent,rgba(124,255,176,.05),transparent);animation:scan 7s linear infinite}
+@keyframes scan{from{top:-120px}to{top:100%}}
+.bg-rf .xhair{position:absolute;right:6vw;top:22vh;width:180px;height:180px;border:1px solid rgba(255,176,46,.16);border-radius:50%}
+.bg-rf .xhair:before,.bg-rf .xhair:after{content:"";position:absolute;background:rgba(255,176,46,.2)}
+.bg-rf .xhair:before{left:50%;top:-30px;bottom:-30px;width:1px}.bg-rf .xhair:after{top:50%;left:-30px;right:-30px;height:1px}
+
+/* ---------- THEME: Game Hub (retro arcade) ---------- */
+body[data-theme=hub]{--bg:#0e0f1a;--pan:rgba(22,24,40,.9);--line:#2f3a2a;--txt:#e4e8f0;--mut:#9aa0b4;--acc:#8ee03c;--btxt:#0e1a05;--glow:rgba(142,224,60,.35);--fh:"Press Start 2P",monospace;--fb:Inter,system-ui,sans-serif;--rad:2px}
+body[data-theme=hub] h1{font-size:clamp(34px,6.5vw,72px);line-height:1.15;color:var(--acc);text-shadow:4px 4px 0 #2b5a12,0 0 30px var(--glow)}
+body[data-theme=hub] h2{font-size:clamp(18px,2.6vw,24px);line-height:1.4;margin-bottom:12px}
+body[data-theme=hub] .brand b{font-size:15px;line-height:1.6}
+body[data-theme=hub] .vn{font-size:16px}
+body[data-theme=hub] .btn{border-radius:0;box-shadow:4px 4px 0 #2b5a12;font-family:"Press Start 2P",monospace;font-size:12px;padding:14px 18px}
+body[data-theme=hub] .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #2b5a12}
+body[data-theme=hub] .vb .btn{font-size:11px}
+body[data-theme=hub] .ver,body[data-theme=hub] .howto div,body[data-theme=hub] figure{border:2px solid var(--line)}
+body[data-theme=hub] .kicker{color:#ff4fd8}
+.bg-hub{background:#0e0f1a}
+.bg-hub .dots{position:absolute;inset:-60px;background-image:radial-gradient(rgba(142,224,60,.18) 1.5px,transparent 2px),radial-gradient(rgba(255,79,216,.12) 1.5px,transparent 2px);background-size:60px 60px,90px 90px;background-position:0 0,30px 45px;animation:drift 30s linear infinite}
+@keyframes drift{to{transform:translate(60px,60px)}}
+.bg-hub .crt{position:absolute;inset:0;background:repeating-linear-gradient(rgba(0,0,0,.25) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+
+@media(max-width:760px){
+ .bar{flex-direction:column;align-items:stretch;gap:8px;padding:10px 4vw}
+ .brand{flex-direction:row;align-items:baseline;gap:10px;margin:0}
+ .brand small{overflow:hidden;text-overflow:ellipsis}
+ nav.tabs{margin:0 -4vw;padding:2px 4vw}
+ html{scroll-padding-top:150px}
+ .hero{min-height:64vh;padding:44px 5vw}
+ .ver{flex-wrap:wrap;gap:10px 14px}.vb{width:100%}.vb .btn{flex:1}
+ .gal{grid-template-columns:1fr}
+ .bg-rf .xhair{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body data-theme="hp">
+<div class="bg" aria-hidden="true">
+ <div class="bg-hp"><div class="fog"></div><div class="pines"></div><div id="embers"></div></div>
+ <div class="bg-dk"><div class="sun"></div><div class="mesa"></div><div class="road"></div><div class="speed"></div></div>
+ <div class="bg-rf"><div class="grid"></div><div class="scan"></div><div class="xhair"></div></div>
+ <div class="bg-hub"><div class="dots"></div><div class="crt"></div></div>
+</div>
+<header><div class="bar">
+<a class="brand" href="#hollow-pines"><b>Game Shelf</b><small>Every game, every version. Play or download.</small></a>
+<nav class="tabs" role="tablist">
+<a class="tab" role="tab" href="#hollow-pines" data-tab="hollow-pines"><i style="background:#ff6a1a"></i>Hollow Pines</a>
+<a class="tab" role="tab" href="#drift-kings" data-tab="drift-kings"><i style="background:#ff9a1f"></i>Drift Kings 3D <span class="nb">NEW</span></a>
+<a class="tab" role="tab" href="#random-fps" data-tab="random-fps"><i style="background:#ffd24a"></i>Random FPS</a>
+<a class="tab" role="tab" href="#game-hub" data-tab="game-hub"><i style="background:#8ee03c"></i>Game Hub</a>
+</nav></div></header>
+<main>
+
+<section class="game" id="g-hollow-pines" data-theme="hp" data-title="Hollow Pines" hidden>
+<div class="hero"><div class="hero-bg" style="background-image:url(img/v10_campfire.jpg)"></div><div class="hero-in">
+<p class="kicker">Survival horror · plays in your browser</p>
 <h1>Hollow<br>Pines</h1>
-<p>Gather. Build. Survive the night. Something in the trees has been watching your cabin<span class="eyes"> 👁️👁️</span></p>
-<div class="cta"><a class="btn" href="versions/hollow-pines-v10.html" target="_blank">Play V10 in your browser</a><a class="btn ghost" href="#download">All versions</a></div>
+<p class="tagline">Gather. Build. Survive the night. Something with antlers has been watching your cabin<span class="eyes"> from the treeline</span>.</p>
+<div class="cta"><a class="btn" href="versions/hollow-pines-v10.html" target="_blank" rel="noopener">Play latest (V10)</a><a class="btn ghost jump" href="#hollow-pines" data-jump="hp-download">All 10 versions</a><a class="btn ghost jump" href="#hollow-pines" data-jump="hp-devlog">Dev log</a></div>
 </div></div>
-<section id="about"><h2>Survival horror in one HTML file</h2><p class="sub">No install. No account. Open it and run.</p>
-<div class="feat">
-<div><b>Story Mode</b><span>Wake up to a note, fix the broken truck, and escape the woods before it finds you.</span></div>
-<div><b>Infinite Mode</b><span>Survive as many nights as you can. It gets faster, hungrier and smarter every night.</span></div>
-<div><b>Craft &amp; build</b><span>Chop, mine, farm, fish, and build a cabin with real walls and doors.</span></div>
-<div><b>Real horror audio</b><span>Footsteps, creaking doors, stingers and a growl that tells you which side it's on.</span></div>
-<div><b>Runs on potatoes</b><span>Very Low preset and render scale for laptops that are mostly fan.</span></div>
-<div><b>3 languages</b><span>English, Español and 中文简体.</span></div>
-</div></section>
-<section id="screens"><h2>Screenshots</h2><p class="sub">Daytime is for building. Nighttime is for regretting.</p><div class="gal"><figure><img src="img/v10_campfire.jpg" alt="Campfire light, now actually warm" loading="lazy"><figcaption>Campfire light, now actually warm</figcaption></figure><figure><img src="img/v10_golden_hour.jpg" alt="Golden hour in the pines" loading="lazy"><figcaption>Golden hour in the pines</figcaption></figure><figure><img src="img/v10_flashlight.jpg" alt="Flashlight in the dark" loading="lazy"><figcaption>Flashlight in the dark</figcaption></figure><figure><img src="img/v10_lightning.jpg" alt="Lightning lights up everything" loading="lazy"><figcaption>Lightning lights up everything</figcaption></figure><figure><img src="img/v10_sunrise.jpg" alt="Sunrise, long shadows" loading="lazy"><figcaption>Sunrise, long shadows</figcaption></figure><figure><img src="img/v9_monster.jpg" alt="Meet the new monster" loading="lazy"><figcaption>Meet the new monster</figcaption></figure><figure><img src="img/v9_firewait.jpg" alt="It waits for the fire to die" loading="lazy"><figcaption>It waits for the fire to die</figcaption></figure><figure><img src="img/06_hunt.jpg" alt="The hunt" loading="lazy"><figcaption>The hunt</figcaption></figure><figure><img src="img/05_night_flashlight.jpg" alt="Night falls" loading="lazy"><figcaption>Night falls</figcaption></figure><figure><img src="img/04_building_base.jpg" alt="Build your cabin" loading="lazy"><figcaption>Build your cabin</figcaption></figure><figure><img src="img/10_car.jpg" alt="The escape truck" loading="lazy"><figcaption>The escape truck</figcaption></figure><figure><img src="img/07_cave.jpg" alt="The mine" loading="lazy"><figcaption>The mine</figcaption></figure><figure><img src="img/00_menu.jpg" alt="Main menu" loading="lazy"><figcaption>Main menu</figcaption></figure></div></section>
-<section id="download"><h2>Every version</h2><p class="sub">Play any build in your browser or download the single HTML file. Newest first.</p><div class="ver latest"><div class="vn">V10</div><div class="vt"><b>Let There Be (Slightly Better) Light</b><span>December 16, 2026 · 920 KB · latest</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v10.html" target="_blank">Play</a><a class="btn" href="versions/hollow-pines-v10.html" download="Hollow Pines V10.html">Download</a></div></div>
-<div class="ver"><div class="vn">V9</div><div class="vt"><b>It Learned To Read (Your Habits)</b><span>December 16, 2026 · 901 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v9.html" target="_blank">Play</a><a class="btn" href="versions/hollow-pines-v9.html" download="Hollow Pines V9.html">Download</a></div></div>
-<div class="ver"><div class="vn">V8</div><div class="vt"><b>One Shit Ton, As Ordered</b><span>December 15, 2026 · 863 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v8.html" target="_blank">Play</a><a class="btn" href="versions/hollow-pines-v8.html" download="Hollow Pines V8.html">Download</a></div></div>
-<div class="ver"><div class="vn">V7</div><div class="vt"><b>It Has Feet Now</b><span>December 15, 2026 · 776 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v7.html" target="_blank">Play</a><a class="btn" href="versions/hollow-pines-v7.html" download="Hollow Pines V7.html">Download</a></div></div>
-<div class="ver"><div class="vn">V6</div><div class="vt"><b>The Reunion Tour</b><span>December 14, 2026 · 460 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v6.html" target="_blank">Play</a><a class="btn" href="versions/hollow-pines-v6.html" download="Hollow Pines V6.html">Download</a></div></div>
-<div class="ver"><div class="vn">V5</div><div class="vt"><b>Jam Session</b><span>December 14, 2026 · 459 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v5.html" target="_blank">Play</a><a class="btn" href="versions/hollow-pines-v5.html" download="Hollow Pines V5.html">Download</a></div></div>
-<div class="ver"><div class="vn">V4</div><div class="vt"><b>Is It Day Yet?</b><span>December 14, 2026 · 458 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v4.html" target="_blank">Play</a><a class="btn" href="versions/hollow-pines-v4.html" download="Hollow Pines V4.html">Download</a></div></div>
-<div class="ver"><div class="vn">V3</div><div class="vt"><b>The Potato Update</b><span>December 14, 2026 · 457 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v3.html" target="_blank">Play</a><a class="btn" href="versions/hollow-pines-v3.html" download="Hollow Pines V3.html">Download</a></div></div>
-<div class="ver"><div class="vn">V2</div><div class="vt"><b>Pick Your Poison</b><span>December 14, 2026 · 445 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v2.html" target="_blank">Play</a><a class="btn" href="versions/hollow-pines-v2.html" download="Hollow Pines V2.html">Download</a></div></div>
-<div class="ver"><div class="vn">V1</div><div class="vt"><b>¿Hablas Monster?</b><span>December 14, 2026 · 406 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v1.html" target="_blank">Play</a><a class="btn" href="versions/hollow-pines-v1.html" download="Hollow Pines V1.html">Download</a></div></div>
-</section>
-<section id="devlog"><h2>Dev log</h2><p class="sub">Notes from the woods. Mostly about the woods trying to kill you.</p><article id="v10"><header><span class="tag">V10</span><h3>Let There Be (Slightly Better) Light</h3><time>December 16, 2026</time></header><h4 class="added">Added</h4><ul><li>Firelight is actually warm now. Campfires and torches throw an amber glow that fades softly into the dark instead of a grey circle with a hard edge.</li><li>Fire flickers for real. The light breathes and wobbles like there&#x27;s an actual fire in there and not a very committed lightbulb.</li><li>Every light has its own colour: torches and campfires go amber, lanterns go honey-yellow, road flares go angry red, glowshrooms in caves go spooky cyan.</li><li>A full day-to-night colour cycle: pink sunrise, warm afternoon, a proper golden hour, magenta sunset, a blue hour, then moonlit navy night.</li><li>Long shadows at sunrise and golden hour that point the right way. At noon they&#x27;re short. Physics!</li><li>Lightning now lights up the whole forest for a split second, double-flash style, and every tree throws a hard shadow. Then it&#x27;s dark again. Have fun.</li><li>The flashlight beam has a soft edge and little bits of dust floating in it (Medium and High). It&#x27;s mostly pollen. Probably.</li><li>Campfires cast soft shadows from trees and from you (High).</li><li>Cabin windows glow when there&#x27;s a fire or torch inside. No light inside? Dark window. Good luck with that.</li><li>Lamps and fires glow in fog and rain.</li><li>Sunbeams slanting through the trees on clear days (Medium and High).</li><li>Little bloom on flames, and embers that actually glow (Medium and High).</li><li>When the monster stands at the edge of your light, it picks up a faint red rim. You can see it. You will not enjoy seeing it.</li></ul><h4 class="changed">Changed</h4><ul><li>Night is still pitch dark away from your light. It&#x27;s just a moonlit, blue kind of pitch dark now, which is somehow worse.</li><li>The weather line now says the right time of day (it used to say &quot;Night&quot; at 10:55 PM while the sun was still out).</li><li>Everything stays cheap: it all draws into the same small low-res layers, Very Low and Low only get the light extras, and Auto quality works the same as before.</li><li>Old saves still load.</li></ul><h4 class="removed">Removed</h4><ul><li>A sneaky old bug where clouds, rain, storms and sunrise slowly turned the screen almost black in the middle of the day. Turns out the darkness layer was never being wiped between frames, so it just kept stacking up. It&#x27;s wiped every frame now. Daytime storms are gloomy instead of midnight.</li></ul></article>
-<article id="v9"><header><span class="tag">V9</span><h3>It Learned To Read (Your Habits)</h3><time>December 16, 2026</time></header><h4 class="added">Added</h4><ul><li>A whole new monster. It&#x27;s now a huge black elk-thing on long backwards-bending legs, with massive branching antlers, a tiny eyeless skull for a face, a ridge of spikes down its hunched back, arms that are way too long ending in claws, and hair that hasn&#x27;t been brushed since the Bronze Age. It looks like the thing from The Ritual. We are not sorry.</li><li>It walks, runs with its knuckles dragging, crouches low when it&#x27;s sneaking, and rears up tall right before it charges. That rear-up is your warning. You get about a second. Use it.</li><li>A brain. It stalks you from the edge of your light, circles you so you can hear it going round, gets ahead of you and waits behind a tree, and cuts you off when you run for the cabin.</li><li>It hears things: footsteps, sprinting, chopping, gunshots, the truck, your door. It goes to check out the noise, then searches around where it last saw you and guesses where you went.</li><li>Trees count as cover now. Hiding behind a big pine actually works. Sometimes.</li><li>It hates fire. If you sit by a campfire it waits at the edge of the light and stares at you until the fire burns out. Keep it fed.</li><li>It learns. Hide in the cabin too often and it starts patrolling there, then finds the weakest wall or door and goes through it. Catch it in a bear trap once and it&#x27;ll step around that trap forever.</li><li>Hurt it badly and it limps off into the woods... and comes back sooner than you&#x27;d like.</li><li>The fakeout: sometimes it goes completely quiet. Then it&#x27;s behind you. (There&#x27;s a growl first. We&#x27;re mean, not unfair.)</li><li>Can alarms make it flinch and rear up, so you get a heads-up.</li><li>A jumpscare when it gets you, plus its portrait on the death screen. Frame it.</li><li>Low-sanity hallucinations look like it now too.</li><li>Everything new speaks Spanish and Chinese.</li></ul><h4 class="changed">Changed</h4><ul><li>Infinite Mode: it gets a little smarter each night, on top of getting faster. Story Mode keeps it at a steady level, and the scripted first-night scare is still there.</li><li>Its eyes are just two faint glints in empty sockets now. Somehow worse.</li><li>Bear traps, flares and can alarms all feed into its brain now.</li><li>Old saves still load. A monster from an old save starts out knowing nothing about you. Enjoy it while it lasts.</li><li>Drawing it is cheap, and it draws less detail on Low and Very Low, so laggy laptops are fine.</li></ul><h4 class="removed">Removed</h4><ul><li>The old pale skinny skeleton monster. It&#x27;s gone. Something worse took its job.</li></ul></article><article id="v8"><header><span class="tag">V8</span><h3>One Shit Ton, As Ordered</h3><time>December 15, 2026</time></header><h4 class="added">Added</h4><ul><li>Wolves. They hunt in packs at night, howl before they come for you, and circle your torch or campfire instead of charging it. Hit one and the whole pack takes it personally.</li><li>Rabbits, crows that won&#x27;t stop commenting on your life choices, and a very rare Pale Stag that only walks at night. Do not shoot the Pale Stag. (You will shoot the Pale Stag.)</li><li>Shades: smoky little ghosts that show up when your sanity gets low. Light melts them. Letting one touch you is a bad time.</li><li>Bear traps that snap shut on animals AND hold the monster in place for a few seconds. First time you catch it, you get an achievement and a heart attack.</li><li>Road flares. Toss one and the red light makes it shriek and back off. Also scares off wolves and shades.</li><li>Oil lantern (rain-proof, burns animal fat), a crossbow that hits like a truck, and a Wolf Pelt Cloak.</li><li>New builds: Rabbit Snare, Rain Collector, Smoker (jerky!), Large Storage Chest, Tin Can Alarm, and a Wooden Bed that heals better than a pile of leaves. Shocking.</li><li>New food: jerky, smoked fish, meat skewers, bone broth, plus instant coffee, chocolate and old whiskey to find in houses.</li><li>New places: old churches with graveyards (pray at the altar for a sanity boost), radio stations with a shortwave radio that marks landmarks on your map, and fire towers you can climb to see for miles.</li><li>Four journal pages from a ranger named Okafor, hidden at those places. He is not having a good time.</li><li>Strange nights: knocks on the door, distant screams, whispers, circling footsteps, a music box you definitely don&#x27;t own, falling trees, wolf howls, a lost hiker&#x27;s pack, fireflies and shooting stars.</li><li>Snowfall and Rolling Fog Bank weather. Snow is cold. Groundbreaking stuff.</li><li>Skills that level up as you play: Woodcutting, Hunting, Camp Cooking, Fishing and Survival, each with a small bonus.</li><li>18 achievements and a Journal (press J, or from the pause menu) with your skills, achievements, stats and pages.</li><li>Everything new speaks Spanish and Chinese too.</li></ul><h4 class="changed">Changed</h4><ul><li>Animals drop animal fat now. The lantern says thank you.</li><li>Old saves still load. Places you already explored stay exactly how you left them; new landmarks only show up in parts of the map you haven&#x27;t been to yet.</li><li>The full-screen button finally has Spanish and Chinese labels.</li></ul><h4 class="removed">Removed</h4><ul><li>Any chance of a quiet night.</li></ul></article>
+<div class="wrap">
+<div class="block" id="hp-about"><h2>Survival horror in one HTML file</h2><p class="sub">No install. No account. Open it and run.</p>
+<div class="feat"><div><b>Story Mode</b><span>Wake up to a note, fix the broken truck, and escape the woods before it finds you.</span></div><div><b>Infinite Mode</b><span>Survive as many nights as you can. It gets faster, hungrier and smarter every night.</span></div><div><b>Craft &amp; build</b><span>Chop, mine, farm, fish, and build a cabin with real walls and doors.</span></div><div><b>It learns</b><span>The antlered thing stalks your light, hates fire, and remembers where you hide.</span></div><div><b>Real horror audio</b><span>Footsteps, creaking doors, stingers and a growl that tells you which side it's on.</span></div><div><b>Runs on potatoes</b><span>Very Low preset and render scale for laptops that are mostly fan. English, Español, 中文.</span></div></div>
+</div>
+<div class="block" id="hp-screens"><h2>Screenshots</h2><p class="sub">Daytime is for building. Nighttime is for regretting.</p>
+<div class="gal"><figure><img src="img/v10_campfire.jpg" alt="Campfire light, now actually warm" loading="lazy"><figcaption>Campfire light, now actually warm</figcaption></figure><figure><img src="img/v10_golden_hour.jpg" alt="Golden hour in the pines" loading="lazy"><figcaption>Golden hour in the pines</figcaption></figure><figure><img src="img/v9_monster.jpg" alt="Meet the monster" loading="lazy"><figcaption>Meet the monster</figcaption></figure><figure><img src="img/v10_lightning.jpg" alt="Lightning lights up everything" loading="lazy"><figcaption>Lightning lights up everything</figcaption></figure><figure><img src="img/v9_firewait.jpg" alt="It waits for the fire to die" loading="lazy"><figcaption>It waits for the fire to die</figcaption></figure><figure><img src="img/v10_flashlight.jpg" alt="Flashlight in the dark" loading="lazy"><figcaption>Flashlight in the dark</figcaption></figure><figure><img src="img/04_building_base.jpg" alt="Build your cabin" loading="lazy"><figcaption>Build your cabin</figcaption></figure><figure><img src="img/10_car.jpg" alt="The escape truck" loading="lazy"><figcaption>The escape truck</figcaption></figure><figure><img src="img/07_cave.jpg" alt="The mine" loading="lazy"><figcaption>The mine</figcaption></figure></div>
+</div>
+<div class="block" id="hp-download"><h2>Every version</h2><p class="sub">Play any build in your browser or download the single HTML file. Newest first.</p>
+<div class="ver latest"><div class="vn">V10</div><div class="vt"><b>Let There Be (Slightly Better) Light</b><span>December 16, 2026 · 920 KB · latest</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v10.html" target="_blank" rel="noopener">Play</a><a class="btn" href="versions/hollow-pines-v10.html" download="Hollow Pines V10.html">Download</a></div></div>
+<div class="ver"><div class="vn">V9</div><div class="vt"><b>It Learned To Read (Your Habits)</b><span>December 16, 2026 · 901 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v9.html" target="_blank" rel="noopener">Play</a><a class="btn" href="versions/hollow-pines-v9.html" download="Hollow Pines V9.html">Download</a></div></div>
+<div class="ver"><div class="vn">V8</div><div class="vt"><b>One Shit Ton, As Ordered</b><span>December 15, 2026 · 863 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v8.html" target="_blank" rel="noopener">Play</a><a class="btn" href="versions/hollow-pines-v8.html" download="Hollow Pines V8.html">Download</a></div></div>
+<div class="ver"><div class="vn">V7</div><div class="vt"><b>It Has Feet Now</b><span>December 15, 2026 · 776 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v7.html" target="_blank" rel="noopener">Play</a><a class="btn" href="versions/hollow-pines-v7.html" download="Hollow Pines V7.html">Download</a></div></div>
+<div class="ver"><div class="vn">V6</div><div class="vt"><b>The Reunion Tour</b><span>December 14, 2026 · 460 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v6.html" target="_blank" rel="noopener">Play</a><a class="btn" href="versions/hollow-pines-v6.html" download="Hollow Pines V6.html">Download</a></div></div>
+<div class="ver"><div class="vn">V5</div><div class="vt"><b>Jam Session</b><span>December 14, 2026 · 459 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v5.html" target="_blank" rel="noopener">Play</a><a class="btn" href="versions/hollow-pines-v5.html" download="Hollow Pines V5.html">Download</a></div></div>
+<div class="ver"><div class="vn">V4</div><div class="vt"><b>Is It Day Yet?</b><span>December 14, 2026 · 458 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v4.html" target="_blank" rel="noopener">Play</a><a class="btn" href="versions/hollow-pines-v4.html" download="Hollow Pines V4.html">Download</a></div></div>
+<div class="ver"><div class="vn">V3</div><div class="vt"><b>The Potato Update</b><span>December 14, 2026 · 457 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v3.html" target="_blank" rel="noopener">Play</a><a class="btn" href="versions/hollow-pines-v3.html" download="Hollow Pines V3.html">Download</a></div></div>
+<div class="ver"><div class="vn">V2</div><div class="vt"><b>Pick Your Poison</b><span>December 14, 2026 · 445 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v2.html" target="_blank" rel="noopener">Play</a><a class="btn" href="versions/hollow-pines-v2.html" download="Hollow Pines V2.html">Download</a></div></div>
+<div class="ver"><div class="vn">V1</div><div class="vt"><b>¿Hablas Monster?</b><span>December 14, 2026 · 406 KB</span></div><div class="vb"><a class="btn ghost" href="versions/hollow-pines-v1.html" target="_blank" rel="noopener">Play</a><a class="btn" href="versions/hollow-pines-v1.html" download="Hollow Pines V1.html">Download</a></div></div>
+</div>
+<div class="block" id="hp-devlog"><h2>Dev log</h2><p class="sub">Notes from the woods. Mostly about the woods trying to kill you.</p>
+<article id="v10"><header><span class="tag">V10</span><h3>Let There Be (Slightly Better) Light</h3><time>December 16, 2026</time></header><h4 class="added">Added</h4><ul><li>Firelight is actually warm now. Campfires and torches throw an amber glow that fades softly into the dark instead of a grey circle with a hard edge.</li><li>Fire flickers for real. The light breathes and wobbles like there&#x27;s an actual fire in there and not a very committed lightbulb.</li><li>Every light has its own colour: torches and campfires go amber, lanterns go honey-yellow, road flares go angry red, glowshrooms in caves go spooky cyan.</li><li>A full day-to-night colour cycle: pink sunrise, warm afternoon, a proper golden hour, magenta sunset, a blue hour, then moonlit navy night.</li><li>Long shadows at sunrise and golden hour that point the right way. At noon they&#x27;re short. Physics!</li><li>Lightning now lights up the whole forest for a split second, double-flash style, and every tree throws a hard shadow. Then it&#x27;s dark again. Have fun.</li><li>The flashlight beam has a soft edge and little bits of dust floating in it (Medium and High). It&#x27;s mostly pollen. Probably.</li><li>Campfires cast soft shadows from trees and from you (High).</li><li>Cabin windows glow when there&#x27;s a fire or torch inside. No light inside? Dark window. Good luck with that.</li><li>Lamps and fires glow in fog and rain.</li><li>Sunbeams slanting through the trees on clear days (Medium and High).</li><li>Little bloom on flames, and embers that actually glow (Medium and High).</li><li>When the monster stands at the edge of your light, it picks up a faint red rim. You can see it. You will not enjoy seeing it.</li></ul><h4 class="changed">Changed</h4><ul><li>Night is still pitch dark away from your light. It&#x27;s just a moonlit, blue kind of pitch dark now, which is somehow worse.</li><li>The weather line now says the right time of day (it used to say &quot;Night&quot; at 10:55 PM while the sun was still out).</li><li>Everything stays cheap: it all draws into the same small low-res layers, Very Low and Low only get the light extras, and Auto quality works the same as before.</li><li>Old saves still load.</li></ul><h4 class="removed">Removed</h4><ul><li>A sneaky old bug where clouds, rain, storms and sunrise slowly turned the screen almost black in the middle of the day. Turns out the darkness layer was never being wiped between frames, so it just kept stacking up. It&#x27;s wiped every frame now. Daytime storms are gloomy instead of midnight.</li></ul></article>
+<article id="v9"><header><span class="tag">V9</span><h3>It Learned To Read (Your Habits)</h3><time>December 16, 2026</time></header><h4 class="added">Added</h4><ul><li>A whole new monster. It&#x27;s now a huge black elk-thing on long backwards-bending legs, with massive branching antlers, a tiny eyeless skull for a face, a ridge of spikes down its hunched back, arms that are way too long ending in claws, and hair that hasn&#x27;t been brushed since the Bronze Age. It looks like the thing from The Ritual. We are not sorry.</li><li>It walks, runs with its knuckles dragging, crouches low when it&#x27;s sneaking, and rears up tall right before it charges. That rear-up is your warning. You get about a second. Use it.</li><li>A brain. It stalks you from the edge of your light, circles you so you can hear it going round, gets ahead of you and waits behind a tree, and cuts you off when you run for the cabin.</li><li>It hears things: footsteps, sprinting, chopping, gunshots, the truck, your door. It goes to check out the noise, then searches around where it last saw you and guesses where you went.</li><li>Trees count as cover now. Hiding behind a big pine actually works. Sometimes.</li><li>It hates fire. If you sit by a campfire it waits at the edge of the light and stares at you until the fire burns out. Keep it fed.</li><li>It learns. Hide in the cabin too often and it starts patrolling there, then finds the weakest wall or door and goes through it. Catch it in a bear trap once and it&#x27;ll step around that trap forever.</li><li>Hurt it badly and it limps off into the woods... and comes back sooner than you&#x27;d like.</li><li>The fakeout: sometimes it goes completely quiet. Then it&#x27;s behind you. (There&#x27;s a growl first. We&#x27;re mean, not unfair.)</li><li>Can alarms make it flinch and rear up, so you get a heads-up.</li><li>A jumpscare when it gets you, plus its portrait on the death screen. Frame it.</li><li>Low-sanity hallucinations look like it now too.</li><li>Everything new speaks Spanish and Chinese.</li></ul><h4 class="changed">Changed</h4><ul><li>Infinite Mode: it gets a little smarter each night, on top of getting faster. Story Mode keeps it at a steady level, and the scripted first-night scare is still there.</li><li>Its eyes are just two faint glints in empty sockets now. Somehow worse.</li><li>Bear traps, flares and can alarms all feed into its brain now.</li><li>Old saves still load. A monster from an old save starts out knowing nothing about you. Enjoy it while it lasts.</li><li>Drawing it is cheap, and it draws less detail on Low and Very Low, so laggy laptops are fine.</li></ul><h4 class="removed">Removed</h4><ul><li>The old pale skinny skeleton monster. It&#x27;s gone. Something worse took its job.</li></ul></article>
+<article id="v8"><header><span class="tag">V8</span><h3>One Shit Ton, As Ordered</h3><time>December 15, 2026</time></header><h4 class="added">Added</h4><ul><li>Wolves. They hunt in packs at night, howl before they come for you, and circle your torch or campfire instead of charging it. Hit one and the whole pack takes it personally.</li><li>Rabbits, crows that won&#x27;t stop commenting on your life choices, and a very rare Pale Stag that only walks at night. Do not shoot the Pale Stag. (You will shoot the Pale Stag.)</li><li>Shades: smoky little ghosts that show up when your sanity gets low. Light melts them. Letting one touch you is a bad time.</li><li>Bear traps that snap shut on animals AND hold the monster in place for a few seconds. First time you catch it, you get an achievement and a heart attack.</li><li>Road flares. Toss one and the red light makes it shriek and back off. Also scares off wolves and shades.</li><li>Oil lantern (rain-proof, burns animal fat), a crossbow that hits like a truck, and a Wolf Pelt Cloak.</li><li>New builds: Rabbit Snare, Rain Collector, Smoker (jerky!), Large Storage Chest, Tin Can Alarm, and a Wooden Bed that heals better than a pile of leaves. Shocking.</li><li>New food: jerky, smoked fish, meat skewers, bone broth, plus instant coffee, chocolate and old whiskey to find in houses.</li><li>New places: old churches with graveyards (pray at the altar for a sanity boost), radio stations with a shortwave radio that marks landmarks on your map, and fire towers you can climb to see for miles.</li><li>Four journal pages from a ranger named Okafor, hidden at those places. He is not having a good time.</li><li>Strange nights: knocks on the door, distant screams, whispers, circling footsteps, a music box you definitely don&#x27;t own, falling trees, wolf howls, a lost hiker&#x27;s pack, fireflies and shooting stars.</li><li>Snowfall and Rolling Fog Bank weather. Snow is cold. Groundbreaking stuff.</li><li>Skills that level up as you play: Woodcutting, Hunting, Camp Cooking, Fishing and Survival, each with a small bonus.</li><li>18 achievements and a Journal (press J, or from the pause menu) with your skills, achievements, stats and pages.</li><li>Everything new speaks Spanish and Chinese too.</li></ul><h4 class="changed">Changed</h4><ul><li>Animals drop animal fat now. The lantern says thank you.</li><li>Old saves still load. Places you already explored stay exactly how you left them; new landmarks only show up in parts of the map you haven&#x27;t been to yet.</li><li>The full-screen button finally has Spanish and Chinese labels.</li></ul><h4 class="removed">Removed</h4><ul><li>Any chance of a quiet night.</li></ul></article>
 <article id="v7"><header><span class="tag">V7</span><h3>It Has Feet Now</h3><time>December 15, 2026</time></header><h4 class="added">Added</h4><ul><li>Real sound effects! 19 little samples from the Lo-Fi Horror SFX pack by the2000demon (CC0). The synth was getting lonely.</li><li>Stingers when it spots you: a low hit when you catch it watching, a string screech when it starts chasing, a cluster of strings when the hunt begins, and a reverse swell the first time it gets way too close. They have a cooldown, so it can&#x27;t DJ an airhorn set at you.</li><li>Footsteps that know where you are: gravel outside, creaky wood on floors you (or some dead guy) built. Every step picks a different sample with a tiny pitch wobble. Sprinting stomps, crouching tiptoes.</li><li>Doors creak when you open or close them, and they SLAM if you close one while sprinting, while being chased, or right after opening it.</li><li>A real growl when it&#x27;s hunting near you. It gets louder the closer it is and comes from its side of the screen. Its heavy footsteps thud now too.</li><li>Credits now thank the2000demon. Thank you, the2000demon.</li></ul><h4 class="changed">Changed</h4><ul><li>Credits now say &quot;Most sound synthesized live&quot; instead of &quot;All sound&quot;. We are no longer pure. We are scared.</li><li>Sounds load after your first click, and if your browser can&#x27;t play them, the old synth sounds take over. Your volume sliders still control everything.</li></ul><h4 class="removed">Removed</h4><ul><li>The line &quot;No assets.&quot; It was lying now.</li></ul></article>
 <article id="v6"><header><span class="tag">V6</span><h3>The Reunion Tour</h3><time>December 14, 2026</time></header><h4 class="changed">Changed</h4><ul><li>V4 and V5 were living separate lives, so they got married. This build has everything from the Jam build (fullscreen, auto-pause, the red-eyed tab icon, pause menu fixes) plus the Night/Day label fix.</li><li>The clock says &quot;Night N&quot; in the dark and &quot;Day N&quot; once the sun&#x27;s up, with &quot;Night N falls.&quot; and &quot;Day N begins.&quot; to announce the shift change.</li></ul><h4 class="added">Added</h4><ul><li>Nothing new. Just less confusion.</li></ul><h4 class="removed">Removed</h4><ul><li>The fork in the road.</li></ul></article>
 <article id="v5"><header><span class="tag">V5</span><h3>Jam Session</h3><time>December 14, 2026</time></header><h4 class="added">Added</h4><ul><li>A Fullscreen button on the main menu and pause menu, for maximum immersion and minimum taskbar.</li><li>The game auto-pauses when you tab away, so the monster can&#x27;t get free kills while you check Discord.</li><li>A tiny pine-tree icon with red eyes for the browser tab, plus a proper title and description for when the link gets shared.</li></ul><h4 class="changed">Changed</h4><ul><li>Opening Settings or Controls from the pause menu now hides the pause menu instead of stacking menus like pancakes, and you land back on it when you close them.</li><li>Resume actually unpauses now. Revolutionary.</li></ul><h4 class="removed">Removed</h4><ul><li>Nothing on purpose.</li></ul></article>
@@ -82,6 +229,99 @@ footer{border-top:1px solid var(--line);padding:30px 6vw;color:var(--mut);font-s
 <article id="v3"><header><span class="tag">V3</span><h3>The Potato Update</h3><time>December 14, 2026</time></header><h4 class="added">Added</h4><ul><li>Very Low graphics preset, for laptops that are mostly fan.</li><li>Render scale setting (Auto, 100%, 85%, 70%, 55%, 45%). Lower number, faster game, blurrier trees. The trees don&#x27;t mind.</li><li>Smarter Auto quality: it drops a level after two bad seconds and only climbs back after four good ones. Trust issues, but healthy ones.</li><li>Show FPS now also shows your render scale, so you can watch the numbers instead of the monster.</li></ul><h4 class="changed">Changed</h4><ul><li>The whole game runs about twice as fast. On a struggling laptop the forest at night went from 11 to 21 fps on High, and the mine went from 28 to 85. The monster is furious about this.</li><li>Darkness, fog, light glows and rain got their own layers, so the game stops repainting the entire screen every frame like a maniac.</li><li>Fog and lights use pre-made images now. Fog went from 3 ms to 0.8 ms per frame. Spooky, but efficient.</li><li>The HUD redraws 12 to 30 times a second instead of constantly. It still reacts instantly to your panicked key mashing.</li><li>Big bases skip drawing anything off-screen. Your 400-floor-tile mansion thanks you.</li><li>Driving builds the ground ahead of you in pieces and forgets the road behind you. Like a real road trip.</li><li>Trees and bushes are pre-stacked so they draw faster. Pine tops sway as one piece on Medium and below. They practiced.</li><li>Campfire and torch glow blends a touch softer.</li><li>Code comments rewritten by a tired indie dev at 2 AM. Example: &quot;the monster cheats a little. so do I.&quot;</li></ul><h4 class="removed">Removed</h4><ul><li>The old full-screen overlay repaint and the hand-drawn crosshair. The new crosshair is lighter and faster. It&#x27;s been to the gym.</li></ul></article>
 <article id="v2"><header><span class="tag">V2</span><h3>Pick Your Poison</h3><time>December 14, 2026</time></header><h4 class="added">Added</h4><ul><li>Mode picker: New Game now asks Story Mode or Infinite Mode. Choose wisely. Or don&#x27;t, it&#x27;s a video game.</li><li>Story Mode: you wake up to a note on the cabin floor that basically says &quot;good luck lol.&quot; Step-by-step goals walk you through gathering, crafting an axe, chopping, building a campfire, eating, drinking, planting a torch, and surviving the first night.</li><li>The escape: find the broken-down truck, a spare wheel (abandoned campsite), a car battery (ranger cabin) and gasoline (deep in the mine, obviously, because nothing good is ever on the surface). Fix it, fuel it, floor it to the logging road exit.</li><li>First-night scare: footsteps, a tall shape at the treeline, scratching at the door. It can&#x27;t hurt you that night. It just wants you to know it&#x27;s there. Rude.</li><li>8 hidden lore notes about the creature, the Mercer family and some campers who made poor choices. Notes counter and a Notes journal in the pause menu. They glow a little, so you can find them at night while something finds you.</li><li>Story ending: &quot;You escaped Hollow Pines,&quot; plus your days survived, notes found and time played. Frame it.</li><li>Infinite Mode: survive forever, or until you don&#x27;t. Score is days survived, best run saved, and &quot;New record!&quot; pops up so you can feel something. The creature gets faster, hungrier and meaner every night, up to a cap, because we&#x27;re not monsters. It is.</li><li>Story places on the map and a Controls line for reading notes and fixing the truck.</li><li>Spanish and Chinese translations for all of it.</li></ul><h4 class="changed">Changed</h4><ul><li>Saves remember your mode. Saves from before V2 load as Infinite Mode, congratulations on your new eternal struggle.</li><li>Continue button shows mode and day; pause menu shows your mode.</li><li>Old leftover messages clear when you start or load a game.</li><li>Beating Story Mode clears that save. You escaped. Let it go.</li></ul><h4 class="removed">Removed</h4><ul><li>Nothing. Still hoarders.</li></ul></article>
 <article id="v1"><header><span class="tag">V1</span><h3>¿Hablas Monster?</h3><time>December 14, 2026</time></header><h4 class="added">Added</h4><ul><li>Language setting: English, Spanish (Español) and Simplified Chinese (中文简体). Find it at the top of Settings or on the title screen. It switches instantly, because waiting is for people who aren&#x27;t being hunted.</li><li>693 lines of text translated: menus, HUD, items, crafting, building, prompts and the game-over screen. The monster still doesn&#x27;t speak any of them. We asked.</li><li>Fonts that can actually draw Chinese characters instead of sad little boxes.</li></ul><h4 class="changed">Changed</h4><ul><li>A few HUD boxes squeeze longer translations to fit. German was never invited, so no hard feelings.</li></ul><h4 class="removed">Removed</h4><ul><li>Nothing. We&#x27;re hoarders.</li></ul><h4 class="notes">Notes</h4><ul><li>Old saves still work. Your 47-day run is safe. You and wyour character&#x27;s mental health is not.</li></ul></article>
-</section>
-<footer>Hollow Pines · Sound effects from the Lo-Fi Horror SFX pack by the2000demon (CC0)</footer>
+</div>
+<p class="credit">Sound effects: Lo-Fi Horror SFX pack by the2000demon (CC0).</p>
+</div></section>
+<section class="game" id="g-drift-kings" data-theme="dk" data-title="Drift Kings 3D" hidden>
+<div class="hero"><div class="hero-bg" style="background-image:url(img/drift-kings/race.jpg)"></div><div class="hero-in">
+<p class="kicker"><span class="new">New</span> 3D arcade racing · plays in your browser</p>
+<h1>Drift <em>Kings</em></h1>
+<p class="tagline">Slide it sideways through canyons, pine forests, snow and neon. Win races, cash the drift money, buy a faster car, repeat.</p>
+<div class="cta"><a class="btn" href="games/drift-kings/drift-kings-v1.html" target="_blank" rel="noopener">Play latest (V1)</a><a class="btn ghost jump" href="#drift-kings" data-jump="dk-download">Download</a></div>
+</div></div>
+<div class="wrap">
+<div class="block"><h2>Pedal down</h2><p class="sub">Low-poly 3D racing in a single HTML file.</p>
+<div class="feat"><div><b>15-race career</b><span>Rookie Race to THE KINGS FINAL: races, drift challenges and time attacks, with prize money for each.</span></div><div><b>Five tracks</b><span>Pine Valley, Sunset Canyon, Frost Peak, Neon City and Coastal Highway.</span></div><div><b>Drift for cash</b><span>Hold Space to slide. Chain it for a multiplier and bank the money.</span></div><div><b>Garage &amp; dealership</b><span>Sports, Muscle and Drag cars, plus customizing and upgrades. There's an F1 mode too.</span></div><div><b>Wind tunnel</b><span>Test your build's aero before race day.</span></div><div><b>RTX toggle</b><span>Press G to flip the fancy lighting on or off.</span></div></div>
+</div>
+<div class="block"><h2>Screenshots</h2><p class="sub">Captured in the game itself.</p>
+<div class="gal"><figure><img src="img/drift-kings/race.jpg" alt="Pine Valley at 140 km/h" loading="lazy"><figcaption>Pine Valley at 140 km/h</figcaption></figure><figure><img src="img/drift-kings/drift.jpg" alt="DRIFT ×2" loading="lazy"><figcaption>DRIFT ×2</figcaption></figure><figure><img src="img/drift-kings/career.jpg" alt="Career menu, Sunset Canyon" loading="lazy"><figcaption>Career menu, Sunset Canyon</figcaption></figure><figure><img src="img/drift-kings/grid.jpg" alt="Lights out, Pine Valley" loading="lazy"><figcaption>Lights out, Pine Valley</figcaption></figure></div>
+</div>
+<div class="block" id="dk-download"><h2>Every version</h2><p class="sub">Newest first.</p>
+<div class="ver latest"><div class="vn">V1</div><div class="vt"><b>First release</b><span>December 17, 2026 · 919 KB · in-game build v3.2 · latest</span></div><div class="vb"><a class="btn ghost" href="games/drift-kings/drift-kings-v1.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/drift-kings/drift-kings-v1.html" download="Drift Kings 3D V1.html">Download</a></div></div>
+</div>
+<div class="block"><h2>Controls</h2>
+<div class="keys"><span><kbd>W</kbd>/<kbd>↑</kbd> gas</span><span><kbd>S</kbd>/<kbd>↓</kbd> brake</span><span><kbd>A</kbd><kbd>D</kbd> steer</span><span><kbd>Space</kbd> handbrake (drift!)</span><span><kbd>Shift</kbd> nitro</span><span><kbd>C</kbd> camera</span><span><kbd>R</kbd> reset</span><span><kbd>G</kbd> RTX on/off</span><span><kbd>Esc</kbd> menu</span></div>
+<p class="note">Turn too hard at speed while gripping and you'll flip. Drifting doesn't tip you over.</p>
+</div>
+</div></section>
+<section class="game" id="g-random-fps" data-theme="rf" data-title="Random FPS" hidden>
+<div class="hero"><div class="hero-bg" style="background-image:url(img/random-fps/arena.jpg)"></div><div class="hero-in">
+<p class="kicker">Tactical arena shooter · plays in your browser</p>
+<h1>Random <em>FPS</em></h1>
+<p class="tagline">Random map, rival near your rating, first to five. Win to climb, lose to learn.</p>
+<div class="cta"><a class="btn" href="games/random-fps/random-fps-v1.html" target="_blank" rel="noopener">Deploy (play V1)</a><a class="btn ghost jump" href="#random-fps" data-jump="rf-download">Downloads</a></div>
+</div></div>
+<div class="wrap">
+<div class="block"><h2>Loadout</h2><p class="sub">A first-person shooter in one HTML file, built on three.js.</p>
+<div class="feat"><div><b>13 modes</b><span>1v1 duels up to 10v10, Free For All, Knife Arena, CTF, Break In, Bullet, Nathan Forever boss duels and a target range.</span></div><div><b>Ranked rating</b><span>Every match is ELO-rated. Beat higher-rated players for bigger gains.</span></div><div><b>Random maps</b><span>Open Meadow, Desert Dunes, Junkyard, Frozen Lake, Harbor Docks and more, or pick your own.</span></div><div><b>Shop &amp; shards</b><span>Earn coins and enchant shards, unlock gear, and run the season pass.</span></div><div><b>Real movement</b><span>Dash, slide, grenades, snowballs and abilities.</span></div><div><b>Desktop build</b><span>A Python port for Linux and Windows is in Downloads.</span></div></div>
+</div>
+<div class="block"><h2>Screenshots</h2><p class="sub">Intel from the field.</p>
+<div class="gal"><figure><img src="img/random-fps/arena.jpg" alt="Open Meadow, round start" loading="lazy"><figcaption>Open Meadow, round start</figcaption></figure><figure><img src="img/random-fps/menu.jpg" alt="Deploy screen" loading="lazy"><figcaption>Deploy screen</figcaption></figure></div>
+</div>
+<div class="block" id="rf-download"><h2>Every version</h2><p class="sub">Newest first. The browser build needs internet the first time (it loads three.js).</p>
+<div class="ver latest"><div class="vn">V1</div><div class="vt"><b>First release</b><span>December 12, 2026 · 837 KB · browser · latest</span></div><div class="vb"><a class="btn ghost" href="games/random-fps/random-fps-v1.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/random-fps/random-fps-v1.html" download="Random FPS V1.html">Download</a></div></div>
+<div class="ver"><div class="vn">PC</div><div class="vt"><b>Desktop (Python) build</b><span>December 12, 2026 · 56 KB · Linux &amp; Windows · Python 3.10+ (run_linux.sh or run_windows.bat)</span></div><div class="vb"><a class="btn" href="downloads/RandomFPS-Desktop-Python.zip" download="RandomFPS-Desktop-Python.zip">Download</a></div></div>
+</div>
+</div></section>
+<section class="game" id="g-game-hub" data-theme="hub" data-title="Game Hub" hidden>
+<div class="hero small"><div class="hero-in">
+<p class="kicker">Desktop app · Python · Linux &amp; Windows</p>
+<h1>Game Hub</h1>
+<p class="tagline">One launcher for the Python games. Orb Clicker, Reaction Test and Hollow Pines included, and anything you drop in the games folder shows up on the menu.</p>
+<div class="cta"><a class="btn" href="downloads/GameHub.zip" download="GameHub.zip">Download GameHub.zip</a></div>
+</div></div>
+<div class="wrap">
+<div class="block"><div class="gal"><figure><img src="img/game-hub/menu.jpg" alt="The hub menu" loading="lazy"><figcaption>The hub menu</figcaption></figure><figure><img src="img/game-hub/orb-clicker.jpg" alt="Orb Clicker" loading="lazy"><figcaption>Orb Clicker</figcaption></figure></div></div>
+<div class="block" id="gh-download"><h2>Download</h2><p class="sub">Not a browser game: unzip it and run it on your computer.</p>
+<div class="ver latest"><div class="vn">V1</div><div class="vt"><b>Game Hub</b><span>December 17, 2026 · 390 KB · includes Hollow Pines V10 · latest</span></div><div class="vb"><a class="btn" href="downloads/GameHub.zip" download="GameHub.zip">Download</a></div></div>
+<div class="howto"><div><b>Linux Mint</b><span>Open a terminal in the folder and run <code>./run_linux.sh</code>. The first run installs pygame-ce (takes a minute).</span></div><div><b>Windows 10/11</b><span>Double-click <code>run_windows.bat</code>. Needs Python 3.10+ from python.org.</span></div><div><b>Controls</b><span>Click a card to play. <kbd>Esc</kbd> back to the hub, <kbd>F11</kbd> fullscreen.</span></div></div>
+</div>
+</div></section>
+</main>
+<footer>Game Shelf · made by eseehcc2-beep · hosted on GitHub Pages</footer>
+<div class="lb" id="lb"><img alt=""></div>
+<script>
+(function(){
+  var ids=['hollow-pines','drift-kings','random-fps','game-hub'];
+  // links from the old Hollow Pines-only site (#download, #devlog, #v7 ...)
+  var legacy={about:'hp-about',screens:'hp-screens',download:'hp-download',devlog:'hp-devlog'};
+  function show(id,jump){
+    var panel=document.getElementById('g-'+id);
+    document.querySelectorAll('.game').forEach(function(p){p.hidden=(p!==panel)});
+    document.body.dataset.theme=panel.dataset.theme;
+    document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.tab===id)});
+    var sel=document.querySelector('.tab[data-tab="'+id+'"]'); if(sel&&sel.scrollIntoView) sel.scrollIntoView({block:'nearest',inline:'nearest'});
+    document.title=panel.dataset.title+' · Game Shelf';
+    if(jump){var el=document.getElementById(jump); if(el){setTimeout(function(){el.scrollIntoView()},30); return;}}
+    window.scrollTo(0,0);
+  }
+  function route(){
+    var h=decodeURIComponent(location.hash.slice(1));
+    if(ids.indexOf(h)>=0) return show(h);
+    if(legacy[h]) return show('hollow-pines',legacy[h]);
+    if(/^v\d+$/.test(h)&&document.getElementById(h)) return show('hollow-pines',h);
+    show('hollow-pines');
+  }
+  window.addEventListener('hashchange',route); route();
+  document.querySelectorAll('.jump').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();document.getElementById(a.dataset.jump).scrollIntoView({behavior:'smooth'})})});
+  // embers
+  var em=document.getElementById('embers');
+  for(var i=0;i<22;i++){var s=document.createElement('span');s.className='ember';s.style.left=(Math.random()*100)+'%';s.style.animationDuration=(7+Math.random()*9)+'s';s.style.animationDelay=(-Math.random()*14)+'s';em.appendChild(s)}
+  // lightbox
+  var lb=document.getElementById('lb'),li=lb.querySelector('img');
+  document.querySelectorAll('figure img').forEach(function(im){im.parentNode.addEventListener('click',function(){li.src=im.src;li.alt=im.alt;lb.classList.add('on')})});
+  lb.addEventListener('click',function(){lb.classList.remove('on')});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
+})();
+</script>
 </body></html>
