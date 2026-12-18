@@ -2,6 +2,20 @@ Drift Kings 3D Changelog
 Notes from the pit lane. Mostly about cars going sideways on purpose.
 
 
+V13 (December 18, 2026) - "Slip Angle Season"
+Added
+- Real tyre physics: every tyre now has a slip angle, a grip peak and a falloff, so the car tells you when it is about to let go instead of just... letting go.
+- Weight transfer. Brake and the nose dives and bites; floor it and the rear squats and gets lively. Physics finally showed up to the race.
+- Handbrake drifts you can actually catch: yank the handbrake, countersteer, feed the throttle, look like a hero.
+- A dev panel on F3 (or the DEV button in the menu): watch the air flow over your car, see every bot's planned line and where it is aiming, show the best racing line for the track coloured flat out / corner / braking, plus a live readout of slip angles, grip, weight, downforce and drag. All off by default. Your laptop sends its regards.
+Changed
+- Physics runs in small fixed steps every frame, so kerbs, bumps and slow frames no longer launch you into orbit.
+- Downforce and drag now genuinely feed grip as you speed up. Spoilers are no longer just a fashion statement.
+- Bots drive with the same new physics and learned to steer smoothly and lift when the rear steps out. They also have a touch of traction control. Don't tell them we told you.
+- Cars are still extremely hard to flip. Corners alone can't roll you; you have to really mean it with a wall.
+Removed
+- The invisible hand that used to turn your car like a shopping trolley on rails.
+
 V12 (December 18, 2026) - "Smooth Operator"
 Added
 - A real tyre squeal: an actual wobbling squeal tone over a thin layer of hiss, instead of a bag of static being dragged across the road.
