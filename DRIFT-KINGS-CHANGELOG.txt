@@ -2,6 +2,15 @@ Drift Kings 3D Changelog
 Notes from the pit lane. Mostly about cars going sideways on purpose.
 
 
+V17 (December 18, 2026) - "Frame Rate Flex"
+Added
+- Twice the frames. SAVE RUN videos now record at 60 fps instead of 30, so your drifts look buttery instead of like a flipbook someone dropped down the stairs.
+Changed
+- The video bitrate went up to about 8 Mbps so all those extra frames stay crisp. Tyre smoke, now in high definition. Your group chat is not ready.
+- Everything else is exactly V16: same MP4 (WebM on Firefox), same SAVE RUN only after a win, same REC ON/OFF button, same V12 handling.
+Removed
+- Half the choppiness. The other half was your laptop, and we can't fix that from here. (If 60 fps makes it wheeze, REC OFF still exists.)
+
 V16 (December 18, 2026) - "Pics or It Didn't Happen"
 Added
 - SAVE RUN: win a race and a big orange button appears on the results screen. Click it and you get a video of the whole race from your own seat, green light to chequered flag, engine noises and all. Proof, at last, for the group chat.
