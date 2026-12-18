@@ -162,7 +162,55 @@ body[data-theme=hub] .kicker{color:#ff4fd8}
 @keyframes drift{to{transform:translate(60px,60px)}}
 .bg-hub .crt{position:absolute;inset:0;background:repeating-linear-gradient(rgba(0,0,0,.25) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
 
+
+/* ---------- THEME: Game Shelf home (neutral, dark, a bit arcade) ---------- */
+body[data-theme=gs]{--bg:#0a0b11;--pan:rgba(20,22,32,.86);--line:#262a3b;--txt:#e7e9f2;--mut:#979cb3;--acc:#45e3d3;--btxt:#06201d;--glow:rgba(69,227,211,.3);--fh:Inter,system-ui,sans-serif;--fb:Inter,system-ui,sans-serif;--rad:14px}
+body[data-theme=gs] .brand b{font-family:"Press Start 2P",monospace;font-size:15px;line-height:1.6;color:#fff;text-shadow:2px 2px 0 #ff4fa0}
+body[data-theme=gs] h1{font-weight:800;letter-spacing:-2px;font-size:clamp(54px,9vw,112px);text-shadow:none;background:linear-gradient(100deg,#fff 30%,#45e3d3 55%,#ff4fa0 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+body[data-theme=gs] h2{font-weight:800;letter-spacing:-.5px}
+body[data-theme=gs] .kicker{font-family:"Press Start 2P",monospace;font-size:10px;letter-spacing:1.5px;color:#ff4fa0;line-height:1.8}
+.bg-gs{background:radial-gradient(ellipse at 15% 10%,rgba(255,106,26,.10),transparent 40%),radial-gradient(ellipse at 85% 15%,rgba(69,227,211,.10),transparent 42%),radial-gradient(ellipse at 50% 100%,rgba(255,79,160,.10),transparent 55%),#0a0b11}
+.bg-gs .floor{position:absolute;left:-50%;right:-50%;bottom:-10vh;height:55vh;background-image:linear-gradient(rgba(69,227,211,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(69,227,211,.13) 1px,transparent 1px);background-size:60px 60px;transform:perspective(420px) rotateX(62deg);transform-origin:bottom;mask:linear-gradient(transparent,#000 70%);-webkit-mask:linear-gradient(transparent,#000 70%);animation:floor 4s linear infinite}
+@keyframes floor{to{background-position:0 60px}}
+.bg-gs .stars{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1px,transparent 1.5px),radial-gradient(rgba(255,255,255,.18) 1px,transparent 1.5px);background-size:140px 140px,90px 90px;background-position:0 0,40px 60px;mask:linear-gradient(#000,transparent 60%);-webkit-mask:linear-gradient(#000,transparent 60%)}
+body[data-theme=gs] .bg-gs{opacity:1}
+.home-hero{min-height:0;padding:70px 0 20px}
+.home-hero .hero-in{max-width:1180px;padding:0 5vw}
+.home-hero:after{display:none}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.stat{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:120px}
+.stat b{display:block;font:400 22px/1.2 "Press Start 2P",monospace;color:#fff}
+.stat span{color:var(--mut);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.card{--c:var(--acc);display:flex;flex-direction:column;background:var(--pan);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:.2s;position:relative}
+.card:hover{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 14px 40px -12px var(--c);transform:translateY(-3px)}
+.card .cov{display:block;aspect-ratio:16/9;background:#000 center/cover no-repeat;position:relative}
+.card .cov:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(10,11,17,.85))}
+.card .gt{position:absolute;left:12px;top:12px;z-index:1;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:rgba(10,11,17,.8);color:var(--c);border:1px solid var(--c);border-radius:999px;padding:3px 10px;backdrop-filter:blur(4px)}
+.card .cb{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1;gap:6px}
+.card h3{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.card .vl{font-size:13px;color:var(--mut)}.card .vl b{color:var(--c);font-family:"Press Start 2P",monospace;font-size:11px;font-weight:400;margin-right:6px}
+.card p{margin:2px 0 12px;color:color-mix(in srgb,var(--txt) 85%,var(--mut));font-size:15px;line-height:1.5;flex:1}
+.card .acts{display:flex;gap:8px}.card .acts .btn{flex:1;padding:10px 12px;font-size:14px}
+.card .acts .btn:not(.ghost){background:var(--c);border-color:var(--c);color:#0a0b11}
+.card .acts .btn:hover{box-shadow:0 6px 20px -6px var(--c)}
+.feed{display:flex;flex-direction:column;gap:10px}
+.fi{--c:var(--acc);display:flex;align-items:center;gap:16px;padding:12px 16px;background:var(--pan);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:12px}
+.fi img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none}
+.fi .ft{flex:1;min-width:0}
+.fi .fg{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--c)}
+.fi .fg em{font-style:normal;font-family:"Press Start 2P",monospace;font-size:10px;margin-left:6px;color:#fff}
+.fi .ft b{display:block;color:#fff;font-size:16px;line-height:1.35;margin:2px 0}
+.fi time{font-size:13px}
+.fi .fb2{display:flex;gap:8px;flex:none}.fi .btn{padding:8px 14px;font-size:13px}
+.fi .btn:not(.ghost){background:var(--c);border-color:var(--c);color:#0a0b11}
+
 @media(max-width:760px){
+ .hero.home-hero{min-height:0;padding:36px 0 6px}
+ .cards{grid-template-columns:1fr}
+ .fi{flex-wrap:wrap;gap:10px 12px}.fi img{width:80px}.fi .fb2{width:100%}.fi .fb2 .btn{flex:1}
+ .stat{flex:1;min-width:0;padding:10px 12px}.stat b{font-size:14px;white-space:nowrap}
+
  .bar{flex-direction:column;align-items:stretch;gap:8px;padding:10px 4vw}
  .brand{flex-direction:row;align-items:baseline;gap:10px;margin:0}
  .brand small{overflow:hidden;text-overflow:ellipsis}
@@ -175,24 +223,39 @@ body[data-theme=hub] .kicker{color:#ff4fd8}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
-<body data-theme="hp">
+<body data-theme="gs">
 <div class="bg" aria-hidden="true">
  <div class="bg-hp"><div class="fog"></div><div class="pines"></div><div id="embers"></div></div>
  <div class="bg-dk"><div class="sun"></div><div class="mesa"></div><div class="road"></div><div class="speed"></div></div>
  <div class="bg-rf"><div class="grid"></div><div class="scan"></div><div class="xhair"></div></div>
+ <div class="bg-gs"><div class="stars"></div><div class="floor"></div></div>
  <div class="bg-hub"><div class="dots"></div><div class="crt"></div></div>
 </div>
 <header><div class="bar">
-<a class="brand" href="#hollow-pines"><b>Game Shelf</b><small>Every game, every version. Play or download.</small></a>
+<a class="brand" href="#home" title="Game Shelf home"><b>Game Shelf</b><small>Every game, every version. Play or download.</small></a>
 <nav class="tabs" role="tablist">
+<a class="tab" role="tab" href="#home" data-tab="home"><i style="background:linear-gradient(135deg,#45e3d3,#ff4fa0)"></i>Home</a>
 <a class="tab" role="tab" href="#hollow-pines" data-tab="hollow-pines"><i style="background:#ff6a1a"></i>Hollow Pines</a>
 <a class="tab" role="tab" href="#drift-kings" data-tab="drift-kings"><i style="background:#ff9a1f"></i>Drift Kings 3D <span class="nb">NEW</span></a>
 <a class="tab" role="tab" href="#random-fps" data-tab="random-fps"><i style="background:#ffd24a"></i>Random FPS</a>
 <a class="tab" role="tab" href="#game-hub" data-tab="game-hub"><i style="background:#8ee03c"></i>Game Hub</a>
 </nav></div></header>
 <main>
+<section id="g-home" data-theme="gs" data-title="Home" hidden>
+<div class="hero home-hero"><div class="hero-in">
+<p class="kicker">Insert coin · browser games</p>
+<h1>Game Shelf</h1>
+<p class="tagline">Every game, every version. Hit play and it runs right in your browser.</p>
+<div class="stats" id="home-stats"></div>
+</div></div>
+<div class="wrap">
+<div class="block" id="home-games"><h2>The games</h2><p class="sub">Pick one. Latest build is always one click away.</p>
+<div class="cards" id="home-cards"></div></div>
+<div class="block" id="home-updates"><h2>Latest updates</h2><p class="sub">Fresh off the build server (a laptop). Newest first.</p>
+<div class="feed" id="home-feed"></div></div>
+</div></section>
 
-<section class="game" id="g-hollow-pines" data-theme="hp" data-title="Hollow Pines" hidden>
+<section class="game" id="g-hollow-pines" data-theme="hp" data-title="Hollow Pines" data-color="#ff6a1a" data-genre="Survival horror" data-cover="img/v10_campfire.jpg" data-pitch="Gather, build and survive the night while an antlered thing in the trees learns your habits." hidden>
 <div class="hero"><div class="hero-bg" style="background-image:url(img/v10_campfire.jpg)"></div><div class="hero-in">
 <p class="kicker">Survival horror · plays in your browser</p>
 <h1>Hollow<br>Pines</h1>
@@ -232,7 +295,7 @@ body[data-theme=hub] .kicker{color:#ff4fd8}
 </div>
 <p class="credit">Sound effects: Lo-Fi Horror SFX pack by the2000demon (CC0).</p>
 </div></section>
-<section class="game" id="g-drift-kings" data-theme="dk" data-title="Drift Kings 3D" hidden>
+<section class="game" id="g-drift-kings" data-theme="dk" data-title="Drift Kings 3D" data-color="#ff9a1f" data-genre="3D racing" data-cover="img/drift-kings/race.jpg" data-pitch="Low-poly arcade racer: a 15-race career, five tracks, and cash for every sideways slide." hidden>
 <div class="hero"><div class="hero-bg" style="background-image:url(img/drift-kings/race.jpg)"></div><div class="hero-in">
 <p class="kicker"><span class="new">New</span> 3D arcade racing · plays in your browser</p>
 <h1>Drift <em>Kings</em></h1>
@@ -258,7 +321,7 @@ body[data-theme=hub] .kicker{color:#ff4fd8}
 <p class="note">Turn too hard at speed while gripping and you'll flip. Drifting doesn't tip you over.</p>
 </div>
 </div></section>
-<section class="game" id="g-random-fps" data-theme="rf" data-title="Random FPS" hidden>
+<section class="game" id="g-random-fps" data-theme="rf" data-title="Random FPS" data-color="#ffd24a" data-genre="Arena shooter" data-cover="img/random-fps/arena.jpg" data-pitch="Random map, rival near your rating, first to five. Ranked first-person duels up to 10v10." hidden>
 <div class="hero"><div class="hero-bg" style="background-image:url(img/random-fps/arena.jpg)"></div><div class="hero-in">
 <p class="kicker">Tactical arena shooter · plays in your browser</p>
 <h1>Random <em>FPS</em></h1>
@@ -277,7 +340,7 @@ body[data-theme=hub] .kicker{color:#ff4fd8}
 <div class="ver"><div class="vn">PC</div><div class="vt"><b>Desktop (Python) build</b><span>December 12, 2026 · 56 KB · Linux &amp; Windows · Python 3.10+ (run_linux.sh or run_windows.bat)</span></div><div class="vb"><a class="btn" href="downloads/RandomFPS-Desktop-Python.zip" download="RandomFPS-Desktop-Python.zip">Download</a></div></div>
 </div>
 </div></section>
-<section class="game" id="g-game-hub" data-theme="hub" data-title="Game Hub" hidden>
+<section class="game" id="g-game-hub" data-theme="hub" data-title="Game Hub" data-color="#8ee03c" data-genre="Desktop launcher" data-cover="img/game-hub/menu.jpg" data-pitch="One Python launcher for the desktop games, Orb Clicker and Reaction Test included. Linux and Windows." hidden>
 <div class="hero small"><div class="hero-in">
 <p class="kicker">Desktop app · Python · Linux &amp; Windows</p>
 <h1>Game Hub</h1>
@@ -296,16 +359,52 @@ body[data-theme=hub] .kicker{color:#ff4fd8}
 <div class="lb" id="lb"><img alt=""></div>
 <script>
 (function(){
-  var ids=['hollow-pines','drift-kings','random-fps','game-hub'];
+  var ids=['home','hollow-pines','drift-kings','random-fps','game-hub'];
   // links from the old Hollow Pines-only site (#download, #devlog, #v7 ...)
   var legacy={about:'hp-about',screens:'hp-screens',download:'hp-download',devlog:'hp-devlog'};
+
+  // ---- Home: built from the same "Every version" rows in each game tab (one source of truth) ----
+  (function(){
+    function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+    var games=[].slice.call(document.querySelectorAll('section.game')),feed=[],nVer=0,newest=0;
+    function rowInfo(r){
+      var meta=(r.querySelector('.vt span')||{}).textContent||'',m=meta.match(/[A-Z][a-z]+ \d{1,2}, \d{4}/),
+          links=r.querySelectorAll('.vb a'),play=null,dl=null;
+      links.forEach(function(a){if(a.hasAttribute('download'))dl=dl||a;else play=play||a});
+      return {vn:r.querySelector('.vn').textContent.trim(),title:r.querySelector('.vt b').textContent.trim(),
+        date:m?m[0]:'',t:m?Date.parse(m[0]):0,play:play,dl:dl};
+    }
+    var cards=games.map(function(g,gi){
+      var id=g.id.slice(2),d=g.dataset,rows=[].slice.call(g.querySelectorAll('.ver')),
+          latest=g.querySelector('.ver.latest')||rows[0],L=rowInfo(latest);
+      rows.forEach(function(r,ri){var x=rowInfo(r);if(!/^V\d+$/.test(x.vn))return;nVer++;newest=Math.max(newest,x.t);
+        x.game=d.title;x.id=id;x.c=d.color;x.cover=d.cover;x.gi=gi;x.ri=ri;feed.push(x)});
+      var a=L.play||L.dl,isDl=!L.play;
+      return '<div class="card" style="--c:'+d.color+'"><a class="cov" href="#'+id+'" style="background-image:url('+esc(d.cover)+')" aria-label="'+esc(d.title)+'"><span class="gt">'+esc(d.genre)+'</span></a>'+
+        '<div class="cb"><h3>'+esc(d.title)+'</h3><div class="vl"><b>'+esc(L.vn)+'</b>'+esc(L.date)+'</div><p>'+esc(d.pitch)+'</p>'+
+        '<div class="acts"><a class="btn" href="'+a.getAttribute('href')+'"'+(isDl?' download="'+esc(a.getAttribute('download'))+'"':' target="_blank" rel="noopener"')+'>'+(isDl?'Download latest':'Play latest')+'</a><a class="btn ghost" href="#'+id+'">More</a></div></div></div>';
+    });
+    document.getElementById('home-cards').innerHTML=cards.join('');
+    feed.sort(function(a,b){return b.t-a.t||a.gi-b.gi||a.ri-b.ri});
+    document.getElementById('home-feed').innerHTML=feed.slice(0,8).map(function(x){
+      var notes=(x.id==='hollow-pines'&&document.getElementById(x.vn.toLowerCase()))?'<a class="btn ghost" href="#'+x.vn.toLowerCase()+'">Notes</a>':'<a class="btn ghost" href="#'+x.id+'">More</a>',
+          p=x.play||x.dl,isDl=!x.play;
+      return '<div class="fi" style="--c:'+x.c+'"><img src="'+esc(x.cover)+'" alt="" loading="lazy"><div class="ft"><div class="fg">'+esc(x.game)+'<em>'+esc(x.vn)+'</em></div><b>'+esc(x.title)+'</b><time>'+esc(x.date)+'</time></div>'+
+        '<div class="fb2"><a class="btn" href="'+p.getAttribute('href')+'"'+(isDl?' download':' target="_blank" rel="noopener"')+'>'+(isDl?'Download':'Play')+'</a>'+notes+'</div></div>';
+    }).join('');
+    var nd=new Date(newest);
+    document.getElementById('home-stats').innerHTML=
+      '<div class="stat"><b>'+games.length+'</b><span>games</span></div>'+
+      '<div class="stat"><b>'+nVer+'</b><span>versions</span></div>'+
+      '<div class="stat"><b>'+nd.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</b><span>last update</span></div>';
+  })();
   function show(id,jump){
     var panel=document.getElementById('g-'+id);
-    document.querySelectorAll('.game').forEach(function(p){p.hidden=(p!==panel)});
+    document.querySelectorAll('main>section').forEach(function(p){p.hidden=(p!==panel)});
     document.body.dataset.theme=panel.dataset.theme;
     document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.tab===id)});
     var sel=document.querySelector('.tab[data-tab="'+id+'"]'); if(sel&&sel.scrollIntoView) sel.scrollIntoView({block:'nearest',inline:'nearest'});
-    document.title=panel.dataset.title+' · Game Shelf';
+    document.title=id==='home'?'Game Shelf · Hollow Pines, Drift Kings, Random FPS and more':panel.dataset.title+' · Game Shelf';
     if(jump){var el=document.getElementById(jump); if(el){setTimeout(function(){el.scrollIntoView()},30); return;}}
     window.scrollTo(0,0);
   }
@@ -314,7 +413,7 @@ body[data-theme=hub] .kicker{color:#ff4fd8}
     if(ids.indexOf(h)>=0) return show(h);
     if(legacy[h]) return show('hollow-pines',legacy[h]);
     if(/^v\d+$/.test(h)&&document.getElementById(h)) return show('hollow-pines',h);
-    show('hollow-pines');
+    show('home');
   }
   window.addEventListener('hashchange',route); route();
   document.querySelectorAll('.jump').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();document.getElementById(a.dataset.jump).scrollIntoView({behavior:'smooth'})})});
