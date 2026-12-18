@@ -2,6 +2,15 @@ Drift Kings 3D Changelog
 Notes from the pit lane. Mostly about cars going sideways on purpose.
 
 
+V14 (December 18, 2026) - "Turn Back Time"
+Added
+- The old V12 turning, back exactly as it was: same steering response, same steering lock, same grip, same lovely way the car swings into a corner. You asked, we listened, the tyre scientists have been sent home.
+Changed
+- The F3 dev panel stayed for the party: airflow, bot paths, the best racing line and the readout all still work. The readout now shows your drift angle, steering, yaw and turn rate instead of tyre slip numbers the old handling never calculated.
+- Rivals went back to their V12 driving too, so they race properly with the classic handling instead of trying to drift with a physics degree.
+Removed
+- V13's slip-angle tyre model. It was very clever. It was also not as fun. It is now living on a farm upstate (V13 is still playable if you miss it).
+
 V13 (December 18, 2026) - "Slip Angle Season"
 Added
 - Real tyre physics: every tyre now has a slip angle, a grip peak and a falloff, so the car tells you when it is about to let go instead of just... letting go.
