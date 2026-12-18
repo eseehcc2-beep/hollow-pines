@@ -2,6 +2,16 @@ Drift Kings 3D Changelog
 Notes from the pit lane. Mostly about cars going sideways on purpose.
 
 
+V15 (December 18, 2026) - "Gone With the Wind"
+Added
+- Airflow (F3 dev panel) is now actual air: soft smoke-tunnel wisps with fading tails instead of little arrows, pale blue when slow, white when fast, and a warm glow where the air piles up against your bumper.
+- The air flows round the car like it means it: it splits at the nose, speeds over the roof and down the sides, then tumbles into a swirly, lazy wake behind you. The tyres kick it about too, extra hard when you are sliding.
+Changed
+- The wind now comes from wherever you are really going, not wherever the car is pointing. Drift and it hits you side-on; reverse and it sneaks up from behind; park and only a gentle breeze wanders past. Previously the air was convinced every car only ever drove forwards. It has been re-educated.
+- More wisps and longer streaks the faster you go, and still one cheap draw that costs nothing when the panel is off. Your laptop remains on speaking terms with us.
+Removed
+- The air's front-of-car obsession. It has seen the side of a drifting car now and cannot go back.
+
 V14 (December 18, 2026) - "Turn Back Time"
 Added
 - The old V12 turning, back exactly as it was: same steering response, same steering lock, same grip, same lovely way the car swings into a corner. You asked, we listened, the tyre scientists have been sent home.
