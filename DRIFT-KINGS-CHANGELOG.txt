@@ -1,0 +1,140 @@
+Drift Kings 3D Changelog
+Notes from the pit lane. Mostly about cars going sideways on purpose.
+
+
+V12 (December 18, 2026) - "Smooth Operator"
+Added
+- A real tyre squeal: an actual wobbling squeal tone over a thin layer of hiss, instead of a bag of static being dragged across the road.
+- A quick power cut on every upshift, so you hear the gears change. Brap. Brap. Brap. Your neighbours have been notified.
+- Each car class gets its own engine voice: Sports, Muscle, Drag and F1 all sound different now.
+Changed
+- The engine went to finishing school. No more buzz or distortion: a smooth tone with two slightly detuned voices and a sub octave underneath for body.
+- Engines rev higher and sound more like engines. The F1 car screams like it owes somebody money.
+- Everything is a bit quieter overall, crashes included. Your ears filed a complaint after V11 and we listened.
+Removed
+- The angry kazoo that was pretending to be an engine. It had a good run.
+
+V11 (December 18, 2026) - "Turn It Up"
+Added
+- Sound! All of it made live in your browser, nothing to download.
+- Engine that revs with your throttle and gears, plus the engine of the nearest rival, so you can hear them breathing down your neck.
+- Tyre squeal when you drift, brake hard or slide, wind that builds with speed, a nitro whoosh, and gravel crunch when you go off the road.
+- Crash sounds with a little tinkle of glass and metal on the big ones. Every scratch is now audible. And billable.
+- Countdown beeps on 3, 2, 1. You can rev on the line during the countdown. You will.
+- Mute with M or the speaker button in the corner, and the game remembers your choice.
+Changed
+- Drift Kings is no longer a silent film.
+Removed
+- The awkward silence.
+
+V10 (December 18, 2026) - "No More Mr. Nice Rival"
+Added
+- Insane difficulty in Quick Race, sitting right above Hard. The name is not a joke.
+- Hard and Insane races now bring the rivals' best cars. No more lapping some guy in a starter car on the hardest setting.
+Changed
+- Rivals on higher difficulties carry more speed through corners and run a quicker pace.
+- On Hard and up, a rival who falls behind pushes much harder to catch back up. Looking in the mirror is now a horror game.
+Removed
+- Rivals showing up to the Kings Final in their mum's car.
+
+V9 (December 18, 2026) - "They've Been Practising"
+Added
+- Rivals who fall behind you now dig deeper, with up to 12% more power and top speed until they catch up. Rubber-banding, but make it personal.
+Changed
+- Rivals bring faster cars much sooner in the career. Early races are no longer a free win.
+- Rival cars come with more upgrades and roll cages more often.
+- Rivals drive more cleanly and use nitro more readily. They watched your replays.
+Removed
+- Your easy first week.
+
+V8 (December 18, 2026) - "New Number, Who Dis"
+Changed
+- The version number. That's it. This is V7.1 wearing a V8 badge, like a sticker on a Civic. Same car, same speed, more confidence.
+Added
+- Nothing. We checked. Twice.
+Removed
+- Nothing.
+
+V7.1 (December 18, 2026) - "Keep The Shiny Side Up"
+Changed
+- Your car is much harder to flip. Hard turns, curbs and big hits that used to send you roof-first now mostly just scare you. Rivals still flip like normal, which is funny.
+- Cleaner cockpit view: the helmet, roll bar, hood scoops and the drag car's blower are hidden in first person, so nothing blocks the windshield.
+- Thinner A-pillars, so you can actually see the corner you're about to miss.
+- Looking back from the cockpit now shows straight out the back instead of a close-up of your own seat.
+- The F1 driver's eye sits a little higher and further forward. Taller driver, same helmet.
+Removed
+- The hood parts living in your windshield rent-free.
+
+V7 (December 18, 2026) - "Objects In Mirror"
+Added
+- Resolution setting: Auto, or anything from 25% to 200%. Change it with [ and ], or press \ to go back to Auto. Potato laptops, rejoice. Gaming rigs, show off.
+- The FPS counter now says whether your resolution is fixed or auto.
+Changed
+- The rear-view mirror is live on every graphics mode, not just top-tier RTX. Lower modes use a smaller picture to keep the frame rate up. Now you can watch the guy you just passed get angry.
+Removed
+- The plain dark glass that used to pretend to be a mirror on lower settings.
+
+V6 (December 17, 2026) - "Driver's Seat"
+Added
+- A real first-person cockpit (press C twice). You sit at the driver's eye with a dashboard, working speedo, tach and gear readout, a steering wheel that turns, gloved hands, A-pillars and door trim in your car's colour.
+- Drag cars seat you in the middle, F1 gets its own open-cockpit view.
+- A rear-view mirror with a live picture on the top RTX tier.
+- Your head leans in corners and under braking, looks into turns and drifts, shakes over bumps, and the view widens with speed. Motion sickness sold separately.
+Changed
+- The in-car camera used to float above the roof with no car in sight. It has been demoted to a drone.
+- The HUD hides its rev bar and gear in cockpit view, since the dashboard does that now.
+Removed
+- The floating-head camera.
+
+V5 (December 17, 2026) - "Lights, Camera, Traction"
+Added
+- RTX headlights are real lights now: soft-edged spotlights with a low-beam pattern that light up the road, walls and cars ahead. Yours cast shadows on the top tier.
+- Red tail lights that tint the road behind you.
+- Street lamps, neon signs and tunnel lights that actually give off light.
+- Neon City got street lamps over the kerbs.
+Changed
+- Nights and tunnels are darker, so the lights matter.
+- Lighter RTX tiers drop the shadows and extra lights to keep things smooth. RTX off keeps the old cheap look, for nostalgia.
+Removed
+- The flat glowing rectangle that was cosplaying as a headlight.
+
+V4 (December 17, 2026) - "RTX On (For Real This Time)"
+Changed
+- RTX actually works. Before, G and the RTX button only flipped a setting and nothing changed until the next track. Now the world rebuilds instantly, and the trees and buildings stay right where they were.
+Added
+- Bloom, 4x anti-aliasing for smoother edges, and a filmic ACES colour grade on top of RTX's shadows and reflections.
+- Auto step-down: on a slow machine RTX drops to a lighter mode by itself, then low-power. Your laptop fan says thank you.
+- Your RTX choice is saved.
+Removed
+- The placebo button.
+
+V3 (December 17, 2026) - "Forza Horizon (At Home)"
+Added
+- A Forza-style skin: big italic speedometer, slanted gear badge, new drift banner, punchier HUD and a vignette.
+- Restyled menus with slanted buttons and your balance shown in CR.
+Changed
+- Punchier colours everywhere. Includes the V2 hill fix, so the road stays a road. In-game build label v3.3 Forza.
+Removed
+- The plain old HUD. It's in a better place now.
+
+V2 (December 17, 2026) - "Who Put A Hill There"
+Changed
+- Fixed the 14 m grass wall blocking the road on the Rookie Race track in Pine Valley. The river was carving one endless straight line through the map and shoving the ground up over a later stretch of road. It now crosses under the bridge and stops before any other road.
+- Terrain is clamped below the road on every track, and tunnel hills and canyon mesas and arch pillars are kept off the tarmac.
+Added
+- Nothing new. Just a road you can drive on, which is honestly the main feature of a racing game.
+Removed
+- The hill. Rest in pieces.
+
+V1 (December 17, 2026) - "Sideways Since Day One"
+Added
+- Drift Kings 3D: a low-poly arcade racer in a single HTML file, built on three.js. In-game build v3.2.
+- A 15-event career from Rookie Race to THE KINGS FINAL: races, drift challenges and time attacks, each with prize money.
+- Five tracks: Pine Valley, Sunset Canyon, Frost Peak, Neon City and Coastal Highway, plus a Grand Prix Circuit.
+- Nine cars across Sports, Muscle and Drag (three tiers each), plus the Apex F1 and a four-round F1 mode.
+- Handbrake drifting (Space) that earns cash, with a multiplier for chaining slides.
+- Garage, dealership, paint and parts customizing, upgrades, a wind tunnel, an Online menu, nitro, and an RTX lighting toggle (G).
+Changed
+- Nothing. It's V1. Everything is new, including the bugs.
+Removed
+- Nothing. There was nothing to remove. Yet.
