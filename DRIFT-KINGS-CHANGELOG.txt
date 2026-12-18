@@ -2,6 +2,16 @@ Drift Kings 3D Changelog
 Notes from the pit lane. Mostly about cars going sideways on purpose.
 
 
+V16 (December 18, 2026) - "Pics or It Didn't Happen"
+Added
+- SAVE RUN: win a race and a big orange button appears on the results screen. Click it and you get a video of the whole race from your own seat, green light to chequered flag, engine noises and all. Proof, at last, for the group chat.
+- A REC ON / REC OFF button next to DEV in the menu. Recording is on by default; switch it off if your laptop starts wheezing and nothing gets filmed at all.
+Changed
+- Videos save as MP4 wherever the browser can make one (Chrome, Edge, Safari). Browsers that can't (hello, Firefox on Linux) get a WebM instead, and the button says SAVE RUN (WebM) so nobody gets a surprise.
+- Files are named after the track and your time, like drift-kings_sunset-canyon_1m32.4s.mp4, so your trophy cabinet stays organised. Recording is capped at a sensible bitrate and runs in the background so it doesn't eat your frames.
+Removed
+- Losing footage. Finish anywhere but first, quit, or hit retry and the recording is quietly shredded. What happens on the track when you come P3 stays on the track.
+
 V15 (December 18, 2026) - "Gone With the Wind"
 Added
 - Airflow (F3 dev panel) is now actual air: soft smoke-tunnel wisps with fading tails instead of little arrows, pale blue when slow, white when fast, and a warm glow where the air piles up against your bumper.
