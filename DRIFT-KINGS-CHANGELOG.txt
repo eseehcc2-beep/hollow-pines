@@ -2,6 +2,18 @@ Drift Kings 3D Changelog
 Notes from the pit lane. Mostly about cars going sideways on purpose.
 
 
+V18 (December 18, 2026) - "Look Mum, No Hands"
+Added
+- Auto Drive. Open the F3 dev panel and tick it (or just press F4) and your car drives itself: it follows the Best Path racing line, brakes where the line turns red, floors it where it turns green, and fires the nitro on the straights. A green AUTO badge sits on the HUD so nobody thinks you suddenly got good.
+- It handles the rough stuff too: it pops jumps gently when there is a bend on the other side, keeps the wheel straight in the air, backs out and rejoins if it gets stuck or spun round, and swings out to pass anyone in its way when it is driving without help.
+- An Assist box (on by default, Auto Drive only). Your car gets at least the strongest rival's power and then some, sharper steering, more grip, and rivals ghost straight through it. It never touches normal play: switch Auto Drive off and you are back to plain V12 handling, scraped knees and all.
+Changed
+- Press any drive key (WASD, arrows, Space or Shift) and you grab the wheel back on the spot. The robot is polite like that.
+- Win with Auto Drive and SAVE RUN still works, but the file gets _AUTO on the end (drift-kings_sunset-canyon_1m32.4s_AUTO.mp4). Honesty is the best policy, even in the group chat.
+- Tested headless on all 6 tracks plus F1 mode at Easy, Medium, Hard and Insane with every career car: Auto Drive with Assist won every race. Your handling, your rivals and their physics are exactly as they were in V17.
+Removed
+- Any excuse for losing to Verstap on Insane. You can still do it yourself, though. We believe in you. Mostly.
+
 V17 (December 18, 2026) - "Frame Rate Flex"
 Added
 - Twice the frames. SAVE RUN videos now record at 60 fps instead of 30, so your drifts look buttery instead of like a flipbook someone dropped down the stairs.
