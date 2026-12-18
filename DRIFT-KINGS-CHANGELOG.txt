@@ -2,6 +2,19 @@ Drift Kings 3D Changelog
 Notes from the pit lane. Mostly about cars going sideways on purpose.
 
 
+V19 (December 18, 2026) - "Unlimited Frames Works"
+Added
+- A real fps counter. Top right now shows the average over the last second, counted from actual frames, and the F3 Readout gets a perf line: physics, AI, render and HUD in milliseconds, plus how long each frame spends waiting on the graphics side. Now you can see exactly who to blame.
+- REC AUTO (the new default). Race recording only kicks in when your machine holds 45+ fps, and the video matches the game: 60 fps at 8 Mbps when it's smooth, 30 fps at 4 Mbps below 45, and the game's own frame rate at 2.5 Mbps when it really struggles. REC ON still films everything; REC OFF still films nothing.
+Changed
+- Fixed the 15 fps cap on weaker laptops. The culprit was a colour filter (a bit of extra contrast and saturation) that the browser had to repaint over the whole screen every single frame, at full screen size, no matter what resolution the game was set to. That is why 25% and 200% both ran at 15. The same colour grade now happens inside the game's own shaders, so it looks the same and that extra full-screen pass is gone.
+- The HUD only touches the page when a number actually changes, and updates 10 times a second instead of every frame. The minimap draws the track once and only moves the dots. Speed lines redraw at 30 Hz and their layer switches off when you're going slow.
+- RTX now steps down to a lighter mode even when you picked a fixed resolution (before, it only did that on Auto, so a fixed resolution kept full RTX at any frame rate), steps back up if there's headroom again, and refreshes shadows every other frame when the game is under 45 fps.
+- A slow frame now gets two physics steps instead of the game quietly going into slow motion under 20 fps. Same V12 turning, same rivals, same Auto Drive: every physics and driving function is byte-for-byte V18.
+- Tested headless with the CPU slowed 4-6x to mimic a weak laptop: 25% resolution went from 29 to 42 fps, and the V18 setup that matched your 15 fps (25%, REC on, 6x slower CPU) now runs at about 20 on our test machine, which has no graphics card at all. On a real laptop GPU the gain should be bigger.
+Removed
+- The invisible full-screen Instagram filter. Your graphics chip sends its regards.
+
 V18 (December 18, 2026) - "Look Mum, No Hands"
 Added
 - Auto Drive. Open the F3 dev panel and tick it (or just press F4) and your car drives itself: it follows the Best Path racing line, brakes where the line turns red, floors it where it turns green, and fires the nitro on the straights. A green AUTO badge sits on the HUD so nobody thinks you suddenly got good.
