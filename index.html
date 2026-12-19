@@ -198,6 +198,18 @@ body[data-theme=cb] figure{border-color:#6b5a2a}
 @keyframes bulbs{to{background-position:11px 50%}}
 .bg-cb .neon{position:absolute;right:-8vw;bottom:-14vh;width:60vh;height:60vh;border-radius:50%;background:radial-gradient(circle,rgba(255,59,138,.16),transparent 65%)}
 body[data-theme=cb] .bg-cb{opacity:1}
+body[data-theme=sa]{--bg:#121318;--pan:rgba(28,30,38,.9);--line:#2c3040;--txt:#d9dce6;--mut:#9aa0b4;--acc:#8b7cf6;--btxt:#fff;--glow:rgba(139,124,246,.35);--fh:system-ui,"Segoe UI",sans-serif;--fb:system-ui,"Segoe UI",sans-serif;--rad:6px}
+body[data-theme=sa] h1{font-weight:700;letter-spacing:6px;text-transform:uppercase;color:#ecebff;text-shadow:0 0 30px rgba(139,124,246,.35)}
+body[data-theme=sa] h1 em{font-style:normal;color:#5b9cf5}
+body[data-theme=sa] .kicker{color:#5b9cf5;letter-spacing:3px;font-family:"DejaVu Sans Mono",Consolas,monospace}
+body[data-theme=sa] .btn{background:linear-gradient(180deg,#6d5ef0,#5848d6);border-color:#7a6cf5;color:#fff}
+body[data-theme=sa] .btn.ghost{background:rgba(18,19,24,.6);border-color:#3a3f52;color:var(--txt)}
+body[data-theme=sa] .vn{font-family:"DejaVu Sans Mono",Consolas,monospace;color:#c4b9ff}
+body[data-theme=sa] .ver.latest{border-color:#8b7cf6;box-shadow:0 0 0 1px #8b7cf6,0 0 28px rgba(139,124,246,.25)}
+body[data-theme=sa] .feat div{border-top:2px solid #5b9cf5}
+.bg-sa{background:radial-gradient(ellipse at 70% 20%,#1d1b36 0,#121318 60%);}
+.bg-sa .gridl{position:absolute;inset:0;opacity:.35;background-image:radial-gradient(#2c3150 1.2px,transparent 1.4px);background-size:22px 22px}
+body[data-theme=sa] .bg-sa{opacity:1}
 @media(max-width:760px){body[data-theme=cb] .ver.pt{margin-left:14px}}
 
 /* ---------- THEME: Game Shelf home (neutral, dark, a bit arcade) ---------- */
@@ -268,6 +280,7 @@ body[data-theme=gs] .bg-gs{opacity:1}
  <div class="bg-gs"><div class="stars"></div><div class="floor"></div></div>
  <div class="bg-hub"><div class="dots"></div><div class="crt"></div></div>
  <div class="bg-cb"><div class="felt"></div><div class="neon"></div><div class="bulbs"></div></div>
+ <div class="bg-sa"><div class="gridl"></div></div>
 </div>
 <header><div class="bar">
 <a class="brand" href="#home" title="Game Shelf home"><b>Game Shelf</b><small>Every game, every version. Play or download.</small></a>
@@ -276,7 +289,8 @@ body[data-theme=gs] .bg-gs{opacity:1}
 <a class="tab" role="tab" href="#hollow-pines" data-tab="hollow-pines"><i style="background:#ff6a1a"></i>Hollow Pines</a>
 <a class="tab" role="tab" href="#drift-kings" data-tab="drift-kings"><i style="background:#ff9a1f"></i>Drift Kings 3D <span class="nb">NEW</span></a>
 <a class="tab" role="tab" href="#random-fps" data-tab="random-fps"><i style="background:#ffd24a"></i>Random FPS</a>
-<a class="tab" role="tab" href="#casino-builder" data-tab="casino-builder"><i style="background:#e0b954"></i>Casino Builder <span class="nb">NEW</span></a>
+<a class="tab" role="tab" href="#casino-builder" data-tab="casino-builder"><i style="background:#e0b954"></i>Casino Builder</a>
+<a class="tab" role="tab" href="#silicon-architect" data-tab="silicon-architect"><i style="background:#8b7cf6"></i>Silicon Architect <span class="nb">NEW</span></a>
 </nav></div></header>
 <main>
 <section id="g-home" data-theme="gs" data-title="Home" hidden>
@@ -463,12 +477,34 @@ body[data-theme=gs] .bg-gs{opacity:1}
 <p class="credit">Made by C&amp;G Studios (Chase W. and Griffin H.).</p>
 </div>
 </div></section>
+<section class="game" id="g-silicon-architect" data-theme="sa" data-title="Silicon Architect" data-color="#8b7cf6" data-genre="Hardware engineering sim" data-cover="img/silicon-architect/v1-workspace.jpg" data-pitch="Design chips from transistors and logic gates, benchmark them, then build a company that manufactures and sells them." hidden>
+<div class="hero"><div class="hero-bg" style="background-image:url(img/silicon-architect/v1-workspace.jpg)"></div><div class="hero-in">
+<p class="kicker">Hardware engineering + business sim · plays in your browser</p>
+<h1>Silicon <em>Architect</em></h1>
+<p class="tagline">Wire up gates and transistors, simulate them for real, turn your designs into chips, and run the company that sells them.</p>
+<div class="cta"><a class="btn" href="games/silicon-architect/silicon-architect-v1.html" target="_blank" rel="noopener">Play latest (V1)</a><a class="btn ghost" href="games/silicon-architect/silicon-architect-v1.html" download="Silicon Architect V1.html">Download V1</a><a class="btn ghost jump" href="#silicon-architect" data-jump="sa-download">Every version</a></div>
+</div></div>
+<div class="wrap">
+<div class="block"><h2>From transistor to storefront</h2><p class="sub">One offline HTML file. Saves in your browser (autosave), with export and import.</p>
+<div class="feat"><div><b>Engineering canvas</b><span>Pan and zoom grid, gates, switches, clocks, LEDs, hex and 7-segment displays, NMOS/PMOS with VDD and GND. Branching wires, multi-select, copy/paste, undo/redo.</span></div><div><b>Real simulation</b><span>Event-driven, with per-gate delays, 0/1/X/Z signals, weak and strong levels, floating-input and short-circuit checks. Wires light up as signals move.</span></div><div><b>Blueprints</b><span>Save any circuit as a reusable part and edit inside it. Templates: adders, mux, latch, flip-flop, register, counter, 4-bit ALU, CMOS NOT and NAND.</span></div><div><b>Notebook</b><span>Guided projects with a live checklist and truth-table validation, in Simplified or Advanced mode.</span></div><div><b>Benchmarks to products</b><span>Critical path, max clock, gate count and power come from your actual design. Pick a process node, manufacture wafers, design the retail box.</span></div><div><b>Run the company</b><span>Logo editor, hiring, marketing, research tree, GPU/RAM/cooler designers, PC build checks, and a weekly market with rivals and reviews.</span></div></div>
+</div>
+<div class="block"><h2>Controls</h2><p class="sub">Everything is mouse-driven. The in-game "How to play" tab explains each part.</p>
+<div class="keys"><span>Drag from a pin: wire</span><span>Click a switch: toggle</span><span><kbd>R</kbd> rotate</span><span><kbd>Del</kbd> delete</span><span><kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd> copy/paste</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> undo/redo</span><span>Wheel zoom</span><span>Right-drag pan</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd> save</span></div>
+</div>
+<div class="block"><h2>Screenshots</h2><p class="sub">Captured in V1, the latest build.</p>
+<div class="gal"><figure><img src="img/silicon-architect/v1-workspace.jpg" alt="A full adder simulating live on the engineering canvas" loading="lazy"><figcaption>A full adder simulating live on the engineering canvas</figcaption></figure><figure><img src="img/silicon-architect/v1-retail-box.jpg" alt="Retail box designer with a rotating 3D box" loading="lazy"><figcaption>Retail box designer with a rotating 3D box</figcaption></figure><figure><img src="img/silicon-architect/v1-sales.jpg" alt="Products and weekly sales" loading="lazy"><figcaption>Products and weekly sales</figcaption></figure><figure><img src="img/silicon-architect/v1-hardware.jpg" alt="GPU, RAM, cooling and die designers" loading="lazy"><figcaption>GPU, RAM, cooling and die designers</figcaption></figure></div>
+</div>
+<div class="block" id="sa-download"><h2>Every version</h2><p class="sub">Newest first.</p>
+<div class="ver latest"><div class="vn">V1</div><div class="vt"><b>First playable: circuit sim, blueprints, notebook, benchmarks, company, manufacturing and market</b><span>December 18, 2026 · 108 KB · latest</span></div><div class="vb"><a class="btn ghost" href="games/silicon-architect/silicon-architect-v1.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/silicon-architect/silicon-architect-v1.html" download="Silicon Architect V1.html">Download</a></div></div>
+<p class="note">Saves live in your browser, so they carry over between versions on this site. Use Export JSON in How to play to move a save.</p>
+</div>
+</div></section>
 </main>
 <footer>Game Shelf · made by eseehcc2-beep · hosted on GitHub Pages</footer>
 <div class="lb" id="lb"><img alt=""></div>
 <script>
 (function(){
-  var ids=['home','hollow-pines','drift-kings','random-fps','casino-builder'];
+  var ids=['home','hollow-pines','drift-kings','random-fps','casino-builder','silicon-architect'];
   // links from the old Hollow Pines-only site (#download, #devlog, #v7 ...)
   var legacy={about:'hp-about',screens:'hp-screens',download:'hp-download',devlog:'hp-devlog'};
 

@@ -7,6 +7,7 @@ Every game, every version. Site: https://eseehcc2-beep.github.io/hollow-pines/
 | Hollow Pines (survival horror) | `versions/hollow-pines-vN.html` (V1-V10), dev log in `DEVLOG.txt` and in the page |
 | Drift Kings 3D (racing) | `games/drift-kings/drift-kings-vN.html` |
 | Random FPS (shooter) | `games/random-fps/random-fps-vN.html`, desktop Python build in `downloads/` |
+| Silicon Architect (hardware engineering sim) | `games/silicon-architect/silicon-architect-vN.html` |
 | Game Hub (Python desktop launcher) | `downloads/GameHub.zip` |
 
 Adding a version: put the file at the path above, then copy a `<div class="ver">` row in that game's
