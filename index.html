@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Game Shelf · Hollow Pines, Drift Kings, Random FPS and more</title>
-<meta name="description" content="Every game, every version: Hollow Pines, Drift Kings 3D, Random FPS and the Game Hub. Play in your browser or download.">
+<meta name="description" content="Every game, every version: Hollow Pines, Drift Kings 3D, Random FPS and Casino Builder. Play in your browser or download.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='7' width='26' height='18' rx='6' fill='%23ff7a1a'/><circle cx='11' cy='16' r='3' fill='%23111'/><rect x='19' y='13' width='6' height='2' fill='%23111'/><rect x='21' y='11' width='2' height='6' fill='%23111'/></svg>">
 <style>
 @font-face{font-family:"Creepster";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/creepster-latin-400-normal.woff2) format("woff2")}
@@ -170,6 +170,36 @@ body[data-theme=hub] .kicker{color:#ff4fd8}
 .bg-hub .crt{position:absolute;inset:0;background:repeating-linear-gradient(rgba(0,0,0,.25) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
 
 
+/* ---------- THEME: Casino Builder (felt green, gold, neon) ---------- */
+@font-face{font-family:"Bodoni Moda";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/bodoni-moda-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format("woff2")}
+body[data-theme=cb]{--bg:#06120d;--pan:rgba(9,27,19,.88);--line:#25432f;--txt:#efe6cb;--mut:#a7b39d;--acc:#e0b954;--btxt:#1d1405;--glow:rgba(224,185,84,.35);--fh:"Bodoni Moda",Georgia,serif;--fb:Inter,system-ui,sans-serif;--rad:10px}
+body[data-theme=cb] h1{font-weight:800;letter-spacing:-1px;background:linear-gradient(180deg,#fff3c4 0%,#e0b954 55%,#9c7424 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 18px rgba(224,185,84,.35))}
+body[data-theme=cb] h1 em{font-style:italic;background:none;-webkit-text-fill-color:#ff3b8a;color:#ff3b8a;text-shadow:0 0 12px #ff3b8a,0 0 34px rgba(255,59,138,.6)}
+body[data-theme=cb] h2{font-weight:800;color:#f6e7b4}
+body[data-theme=cb] .brand b{font-weight:800}
+body[data-theme=cb] .kicker{color:#3bffb0;text-shadow:0 0 10px rgba(59,255,176,.55);letter-spacing:4px}
+body[data-theme=cb] .kicker:before{content:"♠ ♥ ♦ ♣  ";color:#e0b954;text-shadow:none;letter-spacing:2px}
+body[data-theme=cb] .btn{background:linear-gradient(180deg,#f3d27a,#c9992f);border-color:#f3d27a;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+body[data-theme=cb] .btn.ghost{background:rgba(6,18,13,.55);border-color:#3d6b4d;color:var(--txt);box-shadow:none}
+body[data-theme=cb] .btn.ghost:hover{border-color:#3bffb0;box-shadow:0 0 18px rgba(59,255,176,.25)}
+body[data-theme=cb] .vn{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:30px;min-width:96px;letter-spacing:.5px}
+body[data-theme=cb] .ver{background:linear-gradient(90deg,rgba(14,46,30,.92),var(--pan) 60%);border-color:#2a4a35}
+body[data-theme=cb] .ver.pt{margin-left:34px;border-style:dashed;background:var(--pan)}
+body[data-theme=cb] .ver.pt .vn{font-size:22px;color:#3bffb0}
+body[data-theme=cb] .ver.latest{border-color:#ff3b8a;box-shadow:0 0 0 1px #ff3b8a,0 0 34px rgba(255,59,138,.35),inset 0 0 40px rgba(224,185,84,.08)}
+body[data-theme=cb] .ver.latest .vn{color:#ff3b8a;text-shadow:0 0 12px rgba(255,59,138,.7)}
+body[data-theme=cb] .feat div{border-top:2px solid var(--acc)}
+body[data-theme=cb] .feat b{font-family:"Bodoni Moda",Georgia,serif;color:#f6e7b4}
+body[data-theme=cb] figure{border-color:#6b5a2a}
+.bg-cb{background:radial-gradient(ellipse at 50% 35%,#0f3a26 0,#0a2419 45%,#06120d 85%)}
+.bg-cb .felt{position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23e0b954' font-family='serif' font-size='26'%3E%3Ctext x='14' y='40'%3E%E2%99%A0%3C/text%3E%3Ctext x='74' y='40'%3E%E2%99%A5%3C/text%3E%3Ctext x='14' y='100'%3E%E2%99%A6%3C/text%3E%3Ctext x='74' y='100'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E")}
+.bg-cb .bulbs{position:absolute;left:0;right:0;top:0;height:10px;background:radial-gradient(circle,#ffe9a8 0 2.5px,transparent 3.5px) 0 50%/22px 10px repeat-x;filter:drop-shadow(0 0 4px #e0b954);animation:bulbs 1.2s steps(2) infinite}
+@keyframes bulbs{to{background-position:11px 50%}}
+.bg-cb .neon{position:absolute;right:-8vw;bottom:-14vh;width:60vh;height:60vh;border-radius:50%;background:radial-gradient(circle,rgba(255,59,138,.16),transparent 65%)}
+body[data-theme=cb] .bg-cb{opacity:1}
+@media(max-width:760px){body[data-theme=cb] .ver.pt{margin-left:14px}}
+
 /* ---------- THEME: Game Shelf home (neutral, dark, a bit arcade) ---------- */
 body[data-theme=gs]{--bg:#0a0b11;--pan:rgba(20,22,32,.86);--line:#262a3b;--txt:#e7e9f2;--mut:#979cb3;--acc:#45e3d3;--btxt:#06201d;--glow:rgba(69,227,211,.3);--fh:Inter,system-ui,sans-serif;--fb:Inter,system-ui,sans-serif;--rad:14px}
 body[data-theme=gs] .brand b{font-family:"Press Start 2P",monospace;font-size:15px;line-height:1.6;color:#fff;text-shadow:2px 2px 0 #ff4fa0}
@@ -237,6 +267,7 @@ body[data-theme=gs] .bg-gs{opacity:1}
  <div class="bg-rf"><div class="grid"></div><div class="scan"></div><div class="xhair"></div></div>
  <div class="bg-gs"><div class="stars"></div><div class="floor"></div></div>
  <div class="bg-hub"><div class="dots"></div><div class="crt"></div></div>
+ <div class="bg-cb"><div class="felt"></div><div class="neon"></div><div class="bulbs"></div></div>
 </div>
 <header><div class="bar">
 <a class="brand" href="#home" title="Game Shelf home"><b>Game Shelf</b><small>Every game, every version. Play or download.</small></a>
@@ -245,6 +276,7 @@ body[data-theme=gs] .bg-gs{opacity:1}
 <a class="tab" role="tab" href="#hollow-pines" data-tab="hollow-pines"><i style="background:#ff6a1a"></i>Hollow Pines</a>
 <a class="tab" role="tab" href="#drift-kings" data-tab="drift-kings"><i style="background:#ff9a1f"></i>Drift Kings 3D <span class="nb">NEW</span></a>
 <a class="tab" role="tab" href="#random-fps" data-tab="random-fps"><i style="background:#ffd24a"></i>Random FPS</a>
+<a class="tab" role="tab" href="#casino-builder" data-tab="casino-builder"><i style="background:#e0b954"></i>Casino Builder <span class="nb">NEW</span></a>
 </nav></div></header>
 <main>
 <section id="g-home" data-theme="gs" data-title="Home" hidden>
@@ -371,19 +403,79 @@ body[data-theme=gs] .bg-gs{opacity:1}
 <div class="ver"><div class="vn">PC</div><div class="vt"><b>Desktop (Python) build</b><span>December 12, 2026 · 56 KB · Linux &amp; Windows · Python 3.10+ (run_linux.sh or run_windows.bat)</span></div><div class="vb"><a class="btn" href="downloads/RandomFPS-Desktop-Python.zip" download="RandomFPS-Desktop-Python.zip">Download</a></div></div>
 </div>
 </div></section>
+<section class="game" id="g-casino-builder" data-theme="cb" data-title="Casino Builder" data-color="#e0b954" data-genre="Casino tycoon" data-cover="img/casino-builder/v37-floor.jpg" data-pitch="Build a 3D casino you walk around in. Place games, pack the floor with guests, stack floors and run it with friends." hidden>
+<div class="hero"><div class="hero-bg" style="background-image:url(img/casino-builder/v37-floor.jpg)"></div><div class="hero-in">
+<p class="kicker">First-person casino tycoon · plays in your browser</p>
+<h1>Casino <em>Builder</em></h1>
+<p class="tagline">Walk your own casino floor, place slots and tables, watch the guests pour in and the cash pile up. RTX Edition, by C&amp;G Studios.</p>
+<div class="cta"><a class="btn" href="games/casino-builder/casino-builder-v37.html" target="_blank" rel="noopener">Play latest (V37)</a><a class="btn ghost" href="games/casino-builder/casino-builder-v37.html" download="Casino Builder V37.html">Download V37</a><a class="btn ghost jump" href="#casino-builder" data-jump="cb-download">Every version</a></div>
+</div></div>
+<div class="wrap">
+<div class="block"><h2>The house always wins</h2><p class="sub">A first-person 3D casino tycoon in one HTML file, built on three.js. Saves in your browser, three slots.</p>
+<div class="feat"><div><b>Build the floor</b><span>Slots, blackjack, roulette, poker, craps, baccarat, keno, a big wheel, a mega jackpot, bars and fountains. Place, rotate and sell, then add floors you climb by stairs.</span></div><div><b>Real guests</b><span>Guests walk in off the street, find a free game, win or lose, and pay you. VIPs spend big. Ads and upgrades bring more of them.</span></div><div><b>Design your own slots</b><span>The slot designer (C) lets you make custom machines with their own name, shape and payout tier.</span></div><div><b>Casino Studio</b><span>Your casino's name and tagline on the street sign, lighting presets, chandeliers, a disco ball and more (K).</span></div><div><b>Run it your way</b><span>Hire guards and dealers, add an alarm, rig a game, kick everyone out, lock the doors. There's also a shady basement black market.</span></div><div><b>Play with friends</b><span>Create a room, share the code, and friends join your casino. Send each other cash. Offline earnings while you're away.</span></div></div>
+</div>
+<div class="block"><h2>Controls</h2><p class="sub">Click the game to look around with the mouse. Press M any time for the menu.</p>
+<div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span><span><kbd>Shift</kbd> run</span><span><kbd>1</kbd>–<kbd>8</kbd> pick an item</span><span><kbd>9</kbd> my slots</span><span><kbd>E</kbd> / click place</span><span><kbd>R</kbd> rotate</span><span><kbd>F</kbd> / right-click sell</span><span><kbd>0</kbd> empty hands</span><span><kbd>C</kbd> slot designer</span><span><kbd>U</kbd> upgrades</span><span><kbd>K</kbd> Casino Studio</span><span><kbd>B</kbd> rig a game</span><span><kbd>X</kbd> kick everyone out</span><span><kbd>O</kbd> open / close</span><span><kbd>N</kbd> black market</span><span><kbd>P</kbd> send money</span><span><kbd>Enter</kbd> chat</span><span><kbd>Tab</kbd> settings</span><span><kbd>M</kbd> menu</span></div>
+</div>
+<div class="block"><h2>Screenshots</h2><p class="sub">Captured in V37, the latest build. RTX on.</p>
+<div class="gal"><figure><img src="img/casino-builder/v37-floor.jpg" alt="The casino floor at night, RTX on" loading="lazy"><figcaption>The casino floor at night, RTX on</figcaption></figure><figure><img src="img/casino-builder/v37-wheel.jpg" alt="The big wheel on the red carpet" loading="lazy"><figcaption>The big wheel on the red carpet</figcaption></figure><figure><img src="img/casino-builder/v37-street.jpg" alt="Out on the street, guests lining up" loading="lazy"><figcaption>Out on the street, guests lining up</figcaption></figure><figure><img src="img/casino-builder/v37-menu.jpg" alt="Main menu, save slots and online lobby" loading="lazy"><figcaption>Main menu, save slots and online lobby</figcaption></figure></div>
+</div>
+<div class="block" id="cb-download"><h2>Every version</h2><p class="sub">Newest first. Dates are from the build files. Point releases (V3 fixed, V14 safe) sit under their version. Needs internet the first time (it loads three.js); V31 and later then work offline.</p>
+<div class="ver latest"><div class="vn">V37</div><div class="vt"><b>Offline earnings: your casino keeps making money while you're away (up to 8 hours)</b><span>October 30, 2026 · 240 KB · latest</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v37.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v37.html" download="Casino Builder V37.html">Download</a></div></div>
+<div class="ver"><div class="vn">V36</div><div class="vt"><b>Join a friend's casino in multiplayer and send cash to players (P)</b><span>October 29, 2026 · 236 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v36.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v36.html" download="Casino Builder V36.html">Download</a></div></div>
+<div class="ver"><div class="vn">V35</div><div class="vt"><b>Game freezes while the menu is open (music keeps playing)</b><span>October 29, 2026 · 226 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v35.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v35.html" download="Casino Builder V35.html">Download</a></div></div>
+<div class="ver"><div class="vn">V34</div><div class="vt"><b>No walking around while the menu is open</b><span>October 29, 2026 · 226 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v34.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v34.html" download="Casino Builder V34.html">Download</a></div></div>
+<div class="ver"><div class="vn">V33</div><div class="vt"><b>Menu clicks no longer select text</b><span>October 29, 2026 · 226 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v33.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v33.html" download="Casino Builder V33.html">Download</a></div></div>
+<div class="ver"><div class="vn">V32</div><div class="vt"><b>Title fits better on smaller screens</b><span>October 29, 2026 · 225 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v32.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v32.html" download="Casino Builder V32.html">Download</a></div></div>
+<div class="ver"><div class="vn">V31</div><div class="vt"><b>Works offline after the first run (keeps its own copy of three.js)</b><span>October 29, 2026 · 225 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v31.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v31.html" download="Casino Builder V31.html">Download</a></div></div>
+<div class="ver"><div class="vn">V30</div><div class="vt"><b>Credits screen</b><span>October 29, 2026 · 224 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v30.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v30.html" download="Casino Builder V30.html">Download</a></div></div>
+<div class="ver"><div class="vn">V29</div><div class="vt"><b>Lighter RTX shadows for a better frame rate</b><span>October 29, 2026 · 219 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v29.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v29.html" download="Casino Builder V29.html">Download</a></div></div>
+<div class="ver"><div class="vn">V28</div><div class="vt"><b>Guests pass each other and keep off walls; C&amp;G Studios branding</b><span>October 29, 2026 · 218 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v28.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v28.html" download="Casino Builder V28.html">Download</a></div></div>
+<div class="ver"><div class="vn">V27</div><div class="vt"><b>Fold-away controls panel</b><span>October 29, 2026 · 217 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v27.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v27.html" download="Casino Builder V27.html">Download</a></div></div>
+<div class="ver"><div class="vn">V26</div><div class="vt"><b>Full controls list on the menu, Save &amp; quit</b><span>October 29, 2026 · 216 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v26.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v26.html" download="Casino Builder V26.html">Download</a></div></div>
+<div class="ver"><div class="vn">V25</div><div class="vt"><b>Music start fix</b><span>October 29, 2026 · 207 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v25.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v25.html" download="Casino Builder V25.html">Download</a></div></div>
+<div class="ver"><div class="vn">V24</div><div class="vt"><b>Loading screen that warms up shaders; music starts right away</b><span>October 29, 2026 · 207 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v24.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v24.html" download="Casino Builder V24.html">Download</a></div></div>
+<div class="ver"><div class="vn">V23</div><div class="vt"><b>New main menu with save slots, and distance fog so nothing pops in</b><span>October 29, 2026 · 204 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v23.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v23.html" download="Casino Builder V23.html">Download</a></div></div>
+<div class="ver"><div class="vn">V22</div><div class="vt"><b>Pause animations that are out of view</b><span>October 29, 2026 · 189 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v22.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v22.html" download="Casino Builder V22.html">Download</a></div></div>
+<div class="ver"><div class="vn">V21</div><div class="vt"><b>New Smooth Lounge soundtrack, or loop your own MP3</b><span>October 29, 2026 · 188 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v21.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v21.html" download="Casino Builder V21.html">Download</a></div></div>
+<div class="ver"><div class="vn">V20</div><div class="vt"><b>Alarm system upgrade that catches thieves and card cheats</b><span>October 29, 2026 · 178 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v20.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v20.html" download="Casino Builder V20.html">Download</a></div></div>
+<div class="ver"><div class="vn">V19</div><div class="vt"><b>Taller walls and smoother crowd movement</b><span>October 29, 2026 · 176 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v19.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v19.html" download="Casino Builder V19.html">Download</a></div></div>
+<div class="ver"><div class="vn">V18</div><div class="vt"><b>Placeable walls</b><span>October 29, 2026 · 176 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v18.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v18.html" download="Casino Builder V18.html">Download</a></div></div>
+<div class="ver"><div class="vn">V17</div><div class="vt"><b>Guests walk around things: solid machines, walls and A* pathfinding</b><span>October 29, 2026 · 176 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v17.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v17.html" download="Casino Builder V17.html">Download</a></div></div>
+<div class="ver"><div class="vn">V16</div><div class="vt"><b>Six new games: video poker, keno, sic bo, baccarat, sports book and mega jackpot</b><span>October 29, 2026 · 168 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v16.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v16.html" download="Casino Builder V16.html">Download</a></div></div>
+<div class="ver"><div class="vn">V15</div><div class="vt"><b>Rig a game (B) and kick everyone out (X)</b><span>October 29, 2026 · 159 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v15.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v15.html" download="Casino Builder V15.html">Download</a></div></div>
+<div class="ver pt"><div class="vn">V14 safe</div><div class="vt"><b>Asks before you close the tab, so progress isn't lost</b><span>October 29, 2026 · 157 KB · point release</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v14-safe.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v14-safe.html" download="Casino Builder V14 safe.html">Download</a></div></div>
+<div class="ver"><div class="vn">V14</div><div class="vt"><b>Export and import your saves</b><span>October 29, 2026 · 157 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v14.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v14.html" download="Casino Builder V14.html">Download</a></div></div>
+<div class="ver"><div class="vn">V13</div><div class="vt"><b>Same build as V12, saved again</b><span>October 28, 2026 · 155 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v13.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v13.html" download="Casino Builder V13.html">Download</a></div></div>
+<div class="ver"><div class="vn">V12</div><div class="vt"><b>Real stacked floors you climb by stairs</b><span>October 28, 2026 · 155 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v12.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v12.html" download="Casino Builder V12.html">Download</a></div></div>
+<div class="ver"><div class="vn">V11</div><div class="vt"><b>Minimal people mode (fastest) and firing guards</b><span>October 28, 2026 · 150 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v11.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v11.html" download="Casino Builder V11.html">Download</a></div></div>
+<div class="ver"><div class="vn">V10</div><div class="vt"><b>Lock the doors (O), hide the outside world, auto resolution in RTX mode</b><span>October 28, 2026 · 148 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v10.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v10.html" download="Casino Builder V10.html">Download</a></div></div>
+<div class="ver"><div class="vn">V9</div><div class="vt"><b>Blocky low-poly guests that are far cheaper to draw</b><span>October 28, 2026 · 145 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v9.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v9.html" download="Casino Builder V9.html">Download</a></div></div>
+<div class="ver"><div class="vn">V8</div><div class="vt"><b>Ambient crowd noise toggle</b><span>October 28, 2026 · 147 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v8.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v8.html" download="Casino Builder V8.html">Download</a></div></div>
+<div class="ver"><div class="vn">V7</div><div class="vt"><b>Big one: Casino Studio (K) for your own name, sign, lighting and decor, plus ragdolls and a background song</b><span>October 28, 2026 · 147 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v7.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v7.html" download="Casino Builder V7.html">Download</a></div></div>
+<div class="ver"><div class="vn">V6</div><div class="vt"><b>Settings menu (Tab) replaces the old hotkeys</b><span>October 28, 2026 · 110 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v6.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v6.html" download="Casino Builder V6.html">Download</a></div></div>
+<div class="ver"><div class="vn">V5</div><div class="vt"><b>Upgrades menu (U) and a shady basement black market with live prices</b><span>October 28, 2026 · 108 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v5.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v5.html" download="Casino Builder V5.html">Download</a></div></div>
+<div class="ver"><div class="vn">V4</div><div class="vt"><b>Serverless multiplayer rooms over public relays, F3 FPS monitor, TV, radio and billboard ads</b><span>October 28, 2026 · 98 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v4.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v4.html" download="Casino Builder V4.html">Download</a></div></div>
+<div class="ver pt"><div class="vn">V3 fixed</div><div class="vt"><b>Culling and a render-distance setting so bigger casinos run faster</b><span>October 28, 2026 · 95 KB · point release</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v3-fixed.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v3-fixed.html" download="Casino Builder V3 fixed.html">Download</a></div></div>
+<div class="ver"><div class="vn">V3</div><div class="vt"><b>Low poly mode (P) and rounder, more human-looking guests</b><span>October 28, 2026 · 92 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v3.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v3.html" download="Casino Builder V3.html">Download</a></div></div>
+<div class="ver"><div class="vn">V2</div><div class="vt"><b>Base version: a first-person 3D casino with 8 games, live guests, a slot machine designer and online rooms</b><span>October 27, 2026 · 89 KB</span></div><div class="vb"><a class="btn ghost" href="games/casino-builder/casino-builder-v2.html" target="_blank" rel="noopener">Play</a><a class="btn" href="games/casino-builder/casino-builder-v2.html" download="Casino Builder V2.html">Download</a></div></div>
+<p class="note">Saves live in your browser, so they carry over between versions on this site. To move a casino to another computer, use Export save in the menu.</p>
+<p class="credit">Made by C&amp;G Studios (Chase W. and Griffin H.).</p>
+</div>
+</div></section>
 </main>
 <footer>Game Shelf · made by eseehcc2-beep · hosted on GitHub Pages</footer>
 <div class="lb" id="lb"><img alt=""></div>
 <script>
 (function(){
-  var ids=['home','hollow-pines','drift-kings','random-fps'];
+  var ids=['home','hollow-pines','drift-kings','random-fps','casino-builder'];
   // links from the old Hollow Pines-only site (#download, #devlog, #v7 ...)
   var legacy={about:'hp-about',screens:'hp-screens',download:'hp-download',devlog:'hp-devlog'};
 
   // ---- Home: built from the same "Every version" rows in each game tab (one source of truth) ----
   (function(){
     function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-    var games=[].slice.call(document.querySelectorAll('section.game')),feed=[],nVer=0,newest=0;
+    var games=[].slice.call(document.querySelectorAll('section.game')),feed=[],tops=[],nVer=0,newest=0;
     function rowInfo(r){
       var meta=(r.querySelector('.vt span')||{}).textContent||'',m=meta.match(/[A-Z][a-z]+ \d{1,2}, \d{4}/),
           links=r.querySelectorAll('.vb a'),play=null,dl=null;
@@ -394,16 +486,21 @@ body[data-theme=gs] .bg-gs{opacity:1}
     var cards=games.map(function(g,gi){
       var id=g.id.slice(2),d=g.dataset,rows=[].slice.call(g.querySelectorAll('.ver')),
           latest=g.querySelector('.ver.latest')||rows[0],L=rowInfo(latest);
-      rows.forEach(function(r,ri){var x=rowInfo(r);if(!/^V\d+(\.\d+)*$/.test(x.vn))return;nVer++;newest=Math.max(newest,x.t);
-        x.game=d.title;x.id=id;x.c=d.color;x.cover=d.cover;x.gi=gi;x.ri=ri;feed.push(x)});
+      rows.forEach(function(r,ri){var x=rowInfo(r);if(!/^V\d+(\.\d+)*( [a-z]+)?$/i.test(x.vn))return;nVer++;newest=Math.max(newest,x.t);
+        x.game=d.title;x.id=id;x.c=d.color;x.cover=d.cover;x.gi=gi;x.ri=ri;feed.push(x);if(r===latest)tops.push(x)});
       var a=L.play||L.dl,isDl=!L.play;
       return '<div class="card" style="--c:'+d.color+'"><a class="cov" href="#'+id+'" style="background-image:url('+esc(d.cover)+')" aria-label="'+esc(d.title)+'"><span class="gt">'+esc(d.genre)+'</span></a>'+
         '<div class="cb"><h3>'+esc(d.title)+'</h3><div class="vl"><b>'+esc(L.vn)+'</b>'+esc(L.date)+'</div><p>'+esc(d.pitch)+'</p>'+
         '<div class="acts"><a class="btn" href="'+a.getAttribute('href')+'"'+(isDl?' download="'+esc(a.getAttribute('download'))+'"':' target="_blank" rel="noopener"')+'>'+(isDl?'Download latest':'Play latest')+'</a><a class="btn ghost" href="#'+id+'">More</a></div></div></div>';
     });
     document.getElementById('home-cards').innerHTML=cards.join('');
-    feed.sort(function(a,b){return b.t-a.t||a.gi-b.gi||a.ri-b.ri});
-    document.getElementById('home-feed').innerHTML=feed.slice(0,8).map(function(x){
+    function byNew(a,b){return b.t-a.t||a.gi-b.gi||a.ri-b.ri}
+    feed.sort(byNew);
+    // newest 8, but every game's latest build always gets a spot (a newly added game can have older dates)
+    var pick=feed.slice(0,8);
+    tops.forEach(function(L){if(pick.indexOf(L)>=0)return;for(var j=pick.length-1;j>=0;j--){if(tops.indexOf(pick[j])<0){pick[j]=L;break}}});
+    pick.sort(byNew);
+    document.getElementById('home-feed').innerHTML=pick.map(function(x){
       var nid=x.id==='drift-kings'?'dk-'+x.vn.toLowerCase():x.vn.toLowerCase(),notes=((x.id==='hollow-pines'||x.id==='drift-kings')&&document.getElementById(nid))?'<a class="btn ghost" href="#'+nid+'">Notes</a>':'<a class="btn ghost" href="#'+x.id+'">More</a>',
           p=x.play||x.dl,isDl=!x.play;
       return '<div class="fi" style="--c:'+x.c+'"><img src="'+esc(x.cover)+'" alt="" loading="lazy"><div class="ft"><div class="fg">'+esc(x.game)+'<em>'+esc(x.vn)+'</em></div><b>'+esc(x.title)+'</b><time>'+esc(x.date)+'</time></div>'+
