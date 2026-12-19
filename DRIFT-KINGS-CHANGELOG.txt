@@ -2,6 +2,20 @@ Drift Kings 3D Changelog
 Notes from the pit lane. Mostly about cars going sideways on purpose.
 
 
+V20 (December 18, 2026) - "Members Only"
+Added
+- Choose your crowd. Quick Play has a new Rivals row: race 1 to 7 bots (default 3, the game remembers what you picked). Seven means a full 8-car grid, four rows deep, and yes, the back of the pack gets rowdy into turn one. Results, positions, prize money, the minimap and the dev bot-path view all count however many you bring.
+- A locked door. The dev panel (airflow, bot paths, best line, readout and Auto Drive) now sits behind a secret. If you know, you know. If you don't, the game is exactly the same game it was, just with fewer ways to accidentally let a robot win your career for you.
+- A small code prompt that shakes its head at you when you get it wrong. Get it right once and the dev tools stay unlocked until you reload the page.
+- Give money. Inside the unlocked dev panel: type any amount or hit +$1,000 / +$10,000 / +$100,000, and it lands in your career balance and saves on the spot. The economy department has been informed and is not happy.
+Changed
+- Auto Drive can only be switched on from inside the unlocked dev panel. Any drive key still takes the wheel back.
+- The secret is stored as a scrambled hash, not as plain text, so peeking at the page source won't give it away.
+- Prize money now has payouts for 7th and 8th place (tiny ones, it's 7th place).
+- Everything else is V19: same V12 turning, same rivals, same frame-rate fixes, same Save Run recording. Every physics and driving function is byte-for-byte unchanged.
+Removed
+- The DEV button in the menu and the old dev hotkeys. Auto Drive is no longer a free lunch.
+
 V19 (December 18, 2026) - "Unlimited Frames Works"
 Added
 - A real fps counter. Top right now shows the average over the last second, counted from actual frames, and the F3 Readout gets a perf line: physics, AI, render and HUD in milliseconds, plus how long each frame spends waiting on the graphics side. Now you can see exactly who to blame.
