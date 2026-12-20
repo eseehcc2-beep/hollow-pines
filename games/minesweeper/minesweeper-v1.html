@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💣 Minesweeper · Classic Controls + Trackpad Flag</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: #1a1e24;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px 12px 24px;
+            color: #d0d6e0;
+        }
+
+        .game-wrapper {
+            background: #2d323c;
+            padding: 20px 24px 24px;
+            border-radius: 28px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.08);
+            max-width: 100%;
+            overflow: auto;
+        }
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px 20px;
+            margin-bottom: 16px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 14px;
+        }
+
+        select {
+            background: #1e2229;
+            border: 1px solid #4b5263;
+            color: #eef2f8;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            outline: none;
+            transition: 0.15s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+
+        select:hover {
+            background: #2a2f3a;
+            border-color: #6c7a92;
+        }
+
+        .reset-btn {
+            background: #3a4050;
+            border: none;
+            color: #f0f4fa;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 3px 0 #1d2128, 0 4px 10px rgba(0,0,0,0.3);
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .reset-btn:hover {
+            background: #4c5568;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 0 #1d2128, 0 6px 12px rgba(0,0,0,0.4);
+        }
+
+        .reset-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #1d2128, 0 4px 8px rgba(0,0,0,0.4);
+        }
+
+        .status-panel {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            background: #20252e;
+            padding: 6px 16px;
+            border-radius: 60px;
+            box-shadow: inset 0 2px 6px #0e1115;
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .status-panel span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mine-counter {
+            color: #ff8a7a;
+            text-shadow: 0 0 6px rgba(255, 80, 60, 0.5);
+        }
+
+        .timer {
+            color: #b3d9ff;
+            text-shadow: 0 0 6px rgba(100, 180, 255, 0.4);
+        }
+
+        .board-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #15191f;
+            padding: 12px;
+            border-radius: 20px;
+            box-shadow: inset 0 2px 12px #000000;
+            overflow: auto;
+            max-width: 90vw;
+            max-height: 75vh;
+        }
+
+        .board {
+            display: grid;
+            gap: 2px;
+            background: #2d323c;
+            padding: 2px;
+            border-radius: 6px;
+            box-shadow: 0 0 0 1px #404754;
+            width: fit-content;
+            height: fit-content;
+        }
+
+        .cell {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            background: #4a5264;
+            border-radius: 4px;
+            box-shadow: 0 2px 0 #22262e, inset 0 1px 2px rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: 0.05s linear;
+            color: #ffffff;
+            text-shadow: 0 1px 2px black;
+            font-family: 'Segoe UI', monospace;
+        }
+
+        /* responsive tiny cells for huge boards */
+        .board[data-size="30"] .cell,
+        .board[data-size="40"] .cell,
+        .board[data-size="50"] .cell,
+        .board[data-size="60"] .cell,
+        .board[data-size="70"] .cell,
+        .board[data-size="80"] .cell,
+        .board[data-size="90"] .cell,
+        .board[data-size="100"] .cell,
+        .board[data-size="200"] .cell {
+            width: 22px;
+            height: 22px;
+            font-size: 0.75rem;
+        }
+
+        .board[data-size="50"] .cell,
+        .board[data-size="60"] .cell,
+        .board[data-size="70"] .cell,
+        .board[data-size="80"] .cell,
+        .board[data-size="90"] .cell,
+        .board[data-size="100"] .cell {
+            width: 18px;
+            height: 18px;
+            font-size: 0.65rem;
+        }
+
+        .board[data-size="200"] .cell {
+            width: 14px;
+            height: 14px;
+            font-size: 0.55rem;
+            border-radius: 3px;
+            box-shadow: 0 1px 0 #22262e;
+            gap: 1px;
+        }
+
+        .cell:active:not(.revealed) {
+            transform: scale(0.94);
+            background: #5f6a80;
+        }
+
+        .cell.revealed {
+            background: #232832;
+            box-shadow: inset 0 0 0 1px #3b4250, 0 0 0 0 transparent;
+            cursor: default;
+            color: #d4deee;
+        }
+
+        .cell.flagged::before {
+            content: "🚩";
+            font-size: 0.9em;
+            line-height: 1;
+            filter: drop-shadow(0 2px 2px black);
+        }
+
+        /* numbers colors */
+        .cell.revealed[data-num="1"] { color: #67b0ff; }
+        .cell.revealed[data-num="2"] { color: #7dd87d; }
+        .cell.revealed[data-num="3"] { color: #ff7b7b; }
+        .cell.revealed[data-num="4"] { color: #c77dff; }
+        .cell.revealed[data-num="5"] { color: #ffb347; }
+        .cell.revealed[data-num="6"] { color: #6dd5ed; }
+        .cell.revealed[data-num="7"] { color: #e0e0e0; }
+        .cell.revealed[data-num="8"] { color: #b0b0b0; }
+
+        .cell.mine-exploded {
+            background: #c73e3e;
+            box-shadow: inset 0 0 0 2px #ffb0b0;
+        }
+        .cell.mine-revealed {
+            background: #3d2b2b;
+            color: #ff9f9f;
+        }
+        .cell.mine-revealed::before {
+            content: "💣";
+            font-size: 0.9em;
+        }
+
+        .cell.flagged.revealed {
+            background: #2e3a2e;
+        }
+
+        .win-message {
+            text-align: center;
+            margin-top: 12px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #a5e6a5;
+            text-shadow: 0 0 10px #3b8b3b;
+            letter-spacing: 1px;
+            min-height: 2rem;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: #8e98aa;
+            text-align: center;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="header">
+        <div class="controls">
+            <select id="sizeSelect">
+                <option value="10">10 x 10</option>
+                <option value="15">15 x 15</option>
+                <option value="20" selected>20 x 20</option>
+                <option value="30">30 x 30</option>
+                <option value="40">40 x 40</option>
+                <option value="50">50 x 50</option>
+                <option value="60">60 x 60</option>
+                <option value="70">70 x 70</option>
+                <option value="80">80 x 80</option>
+                <option value="90">90 x 90</option>
+                <option value="100">100 x 100</option>
+                <option value="200">200 x 200</option>
+            </select>
+            <button class="reset-btn" id="resetBtn">⟳ New Game</button>
+        </div>
+        <div class="status-panel">
+            <span class="mine-counter" id="mineDisplay">💣 40</span>
+            <span class="timer" id="timerDisplay">⏱️ 0</span>
+        </div>
+    </div>
+
+    <div class="board-container">
+        <div id="board" class="board" data-size="20"></div>
+    </div>
+    <div id="winMessage" class="win-message"></div>
+    <div class="hint">🖱️ Left‑click = reveal · Right‑click or two‑finger click = flag</div>
+</div>
+
+<script>
+    (function() {
+        // ---------- DOM elements ----------
+        const boardEl = document.getElementById('board');
+        const sizeSelect = document.getElementById('sizeSelect');
+        const resetBtn = document.getElementById('resetBtn');
+        const mineDisplay = document.getElementById('mineDisplay');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const winMessageEl = document.getElementById('winMessage');
+
+        // ---------- Game state ----------
+        let boardSize = 20;           // current width/height (N x N)
+        let mineCount = 0;
+        let cells = [];              // flat array of cell objects: { mine, revealed, flagged, adjacent }
+        let gameActive = false;
+        let gameWon = false;
+        let gameLost = false;
+        let firstClick = true;       // generate mines after first click (classic rule)
+        let timerInterval = null;
+        let secondsElapsed = 0;
+
+        // ---------- Helper: flat index to row/col ----------
+        function idx(row, col) {
+            return row * boardSize + col;
+        }
+
+        // ---------- Clear timer ----------
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // ---------- Update timer display ----------
+        function updateTimerDisplay() {
+            timerDisplay.textContent = `⏱️ ${secondsElapsed}`;
+        }
+
+        // ---------- Start timer (if not already) ----------
+        function startTimer() {
+            if (timerInterval) return;
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        // ---------- Reset timer ----------
+        function resetTimer() {
+            stopTimer();
+            secondsElapsed = 0;
+            updateTimerDisplay();
+        }
+
+        // ---------- Update mine counter ----------
+        function updateMineDisplay() {
+            if (gameLost) {
+                mineDisplay.textContent = `💣 0`; // not critical
+            } else {
+                const flags = cells.filter(c => c.flagged).length;
+                const remaining = mineCount - flags;
+                mineDisplay.textContent = `💣 ${remaining >= 0 ? remaining : 0}`;
+            }
+        }
+
+        // ---------- Win/loss check ----------
+        function checkWinCondition() {
+            if (!gameActive || gameLost || gameWon) return;
+
+            const revealedCount = cells.filter(c => c.revealed).length;
+            const totalSafeCells = boardSize * boardSize - mineCount;
+
+            if (revealedCount === totalSafeCells) {
+                // win!
+                gameActive = false;
+                gameWon = true;
+                stopTimer();
+                winMessageEl.textContent = '🎉 YOU WIN! 🎉';
+                // classic: flag all remaining mines (optional, for visual satisfaction)
+                for (let i = 0; i < cells.length; i++) {
+                    if (cells[i].mine && !cells[i].flagged) {
+                        cells[i].flagged = true;
+                    }
+                }
+                renderBoard();
+                updateMineDisplay();
+            }
+        }
+
+        // ---------- Game over (loss) ----------
+        function gameOver(explodedIndex) {
+            if (!gameActive || gameLost || gameWon) return;
+            gameActive = false;
+            gameLost = true;
+            stopTimer();
+
+            // reveal all mines (except flagged ones can remain flagged, but we show mines as revealed)
+            for (let i = 0; i < cells.length; i++) {
+                if (cells[i].mine) {
+                    cells[i].revealed = true;
+                }
+            }
+            // mark the exploded cell (if provided)
+            if (explodedIndex !== undefined && explodedIndex >= 0 && explodedIndex < cells.length) {
+                cells[explodedIndex].revealed = true;
+                cells[explodedIndex].exploded = true;  // custom flag for styling
+            }
+
+            winMessageEl.textContent = '💥 GAME OVER 💥';
+            renderBoard();
+            updateMineDisplay();
+        }
+
+        // ---------- Render board (full re-render for simplicity, but optimized with DocumentFragment) ----------
+        function renderBoard() {
+            // set board size attribute for CSS
+            boardEl.dataset.size = boardSize;
+            // build grid template
+            boardEl.style.gridTemplateColumns = `repeat(${boardSize}, auto)`;
+
+            const fragment = document.createDocumentFragment();
+
+            for (let i = 0; i < cells.length; i++) {
+                const cell = cells[i];
+                const div = document.createElement('div');
+                div.className = 'cell';
+                if (cell.revealed) {
+                    div.classList.add('revealed');
+                }
+                if (cell.flagged) {
+                    div.classList.add('flagged');
+                }
+                if (cell.exploded) {
+                    div.classList.add('mine-exploded');
+                }
+                if (cell.revealed && cell.mine) {
+                    div.classList.add('mine-revealed');
+                }
+
+                // set data-num for number color
+                if (cell.revealed && !cell.mine && cell.adjacent > 0) {
+                    div.dataset.num = cell.adjacent;
+                }
+
+                // set text content (if not flagged or mine, etc.)
+                if (cell.revealed && !cell.mine && cell.adjacent > 0) {
+                    div.textContent = cell.adjacent;
+                } else if (cell.revealed && cell.mine) {
+                    // bomb styling handled by class / pseudo element
+                    div.textContent = ''; // use ::before
+                } else if (!cell.revealed) {
+                    // no text, flagged uses ::before
+                    div.textContent = '';
+                }
+
+                // Store index as data attribute (could use dataset, but we attach via event delegation)
+                div.dataset.index = i;
+                fragment.appendChild(div);
+            }
+
+            boardEl.innerHTML = '';
+            boardEl.appendChild(fragment);
+        }
+
+        // ---------- Generate empty board with no mines (mines placed on first click) ----------
+        function createEmptyBoard() {
+            const total = boardSize * boardSize;
+            cells = new Array(total);
+            for (let i = 0; i < total; i++) {
+                cells[i] = {
+                    mine: false,
+                    revealed: false,
+                    flagged: false,
+                    adjacent: 0,
+                    exploded: false
+                };
+            }
+        }
+
+        // ---------- Place mines, avoiding the first clicked cell and its neighbors (classic safe start) ----------
+        function placeMines(firstRow, firstCol) {
+            const total = boardSize * boardSize;
+            // Determine safe zone: first click cell + all 8 neighbors
+            const safeIndices = new Set();
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    const nr = firstRow + dr;
+                    const nc = firstCol + dc;
+                    if (nr >= 0 && nr < boardSize && nc >= 0 && nc < boardSize) {
+                        safeIndices.add(idx(nr, nc));
+                    }
+                }
+            }
+
+            // gather all indices not in safe set
+            const available = [];
+            for (let i = 0; i < total; i++) {
+                if (!safeIndices.has(i)) {
+                    available.push(i);
+                }
+            }
+
+            // If not enough available (e.g., very small board), fall back to all except first cell
+            if (available.length < mineCount) {
+                available.length = 0;
+                for (let i = 0; i < total; i++) {
+                    if (i !== idx(firstRow, firstCol)) available.push(i);
+                }
+            }
+
+            // shuffle and pick mineCount
+            for (let i = available.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [available[i], available[j]] = [available[j], available[i]];
+            }
+
+            const minesToPlace = Math.min(mineCount, available.length);
+            for (let k = 0; k < minesToPlace; k++) {
+                const mineIdx = available[k];
+                cells[mineIdx].mine = true;
+            }
+
+            // recalculate adjacent numbers
+            for (let r = 0; r < boardSize; r++) {
+                for (let c = 0; c < boardSize; c++) {
+                    if (cells[idx(r, c)].mine) continue;
+                    let count = 0;
+                    for (let dr = -1; dr <= 1; dr++) {
+                        for (let dc = -1; dc <= 1; dc++) {
+                            if (dr === 0 && dc === 0) continue;
+                            const nr = r + dr, nc = c + dc;
+                            if (nr >= 0 && nr < boardSize && nc >= 0 && nc < boardSize) {
+                                if (cells[idx(nr, nc)].mine) count++;
+                            }
+                        }
+                    }
+                    cells[idx(r, c)].adjacent = count;
+                }
+            }
+        }
+
+        // ---------- BFS reveal (iterative) ----------
+        function revealCell(row, col) {
+            if (!gameActive || gameLost || gameWon) return;
+
+            const startIdx = idx(row, col);
+            if (cells[startIdx].revealed || cells[startIdx].flagged) return;
+
+            // First click -> place mines
+            if (firstClick) {
+                firstClick = false;
+                placeMines(row, col);
+            }
+
+            // If it's a mine, game over
+            if (cells[startIdx].mine) {
+                // reveal that cell and trigger loss
+                cells[startIdx].revealed = true;
+                gameOver(startIdx);
+                renderBoard();
+                return;
+            }
+
+            // BFS flood fill for zeros
+            const queue = [startIdx];
+            const visited = new Set();
+            visited.add(startIdx);
+
+            while (queue.length > 0) {
+                const currentIdx = queue.shift();
+                const r = Math.floor(currentIdx / boardSize);
+                const c = currentIdx % boardSize;
+                const cell = cells[currentIdx];
+
+                if (cell.revealed || cell.flagged) continue;
+
+                // reveal
+                cell.revealed = true;
+
+                // if it's a zero, add neighbors
+                if (cell.adjacent === 0 && !cell.mine) {
+                    for (let dr = -1; dr <= 1; dr++) {
+                        for (let dc = -1; dc <= 1; dc++) {
+                            if (dr === 0 && dc === 0) continue;
+                            const nr = r + dr, nc = c + dc;
+                            if (nr >= 0 && nr < boardSize && nc >= 0 && nc < boardSize) {
+                                const nIdx = idx(nr, nc);
+                                if (!visited.has(nIdx) && !cells[nIdx].revealed && !cells[nIdx].flagged) {
+                                    visited.add(nIdx);
+                                    queue.push(nIdx);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            renderBoard();
+            updateMineDisplay();
+            checkWinCondition();
+        }
+
+        // ---------- Toggle flag ----------
+        function toggleFlag(row, col) {
+            if (!gameActive || gameLost || gameWon) return;
+
+            const i = idx(row, col);
+            const cell = cells[i];
+
+            // can't flag revealed cells
+            if (cell.revealed) return;
+
+            // classic: you can flag even before first click? we allow, but mines not placed yet.
+            // but we should not allow flagging before mines are placed? Actually, classic lets you flag,
+            // but it's fine. We'll allow. But we need to update mine counter.
+            cell.flagged = !cell.flagged;
+
+            // if it's the first click and we flag, it doesn't trigger mine placement. That's fine.
+            // but if we flag and then left click, we need to ensure firstClick still works.
+            // we keep firstClick unchanged.
+
+            renderBoard();
+            updateMineDisplay();
+            checkWinCondition(); // in case flagging all mines? win condition needs revealed cells, not flags
+        }
+
+        // ---------- Handle left click ----------
+        function handleLeftClick(row, col) {
+            if (!gameActive || gameLost || gameWon) return;
+            const i = idx(row, col);
+            if (cells[i].flagged) return;  // flagged cells can't be revealed
+            if (cells[i].revealed) return;
+
+            // If first click, we also need to start timer
+            if (firstClick) {
+                // timer starts on first reveal
+                startTimer();
+            }
+            revealCell(row, col);
+            updateMineDisplay();
+        }
+
+        // ---------- Handle right click (context menu) AND two-finger tap ----------
+        function handleRightClick(row, col) {
+            if (!gameActive || gameLost || gameWon) return;
+            // if first click hasn't happened, we still allow flagging but timer doesn't start
+            toggleFlag(row, col);
+        }
+
+        // ---------- Event delegation on board ----------
+        function onBoardClick(e) {
+            const cellDiv = e.target.closest('.cell');
+            if (!cellDiv) return;
+            const index = parseInt(cellDiv.dataset.index, 10);
+            if (isNaN(index)) return;
+            const row = Math.floor(index / boardSize);
+            const col = index % boardSize;
+
+            // left click only (button 0)
+            if (e.button === 0) {
+                e.preventDefault();
+                handleLeftClick(row, col);
+            }
+        }
+
+        function onBoardContextMenu(e) {
+            e.preventDefault();  // prevent context menu
+            const cellDiv = e.target.closest('.cell');
+            if (!cellDiv) return;
+            const index = parseInt(cellDiv.dataset.index, 10);
+            if (isNaN(index)) return;
+            const row = Math.floor(index / boardSize);
+            const col = index % boardSize;
+            handleRightClick(row, col);
+        }
+
+        // ---------- Two-finger tap / trackpad right-click detection via 'auxclick' and 'contextmenu' ----------
+        // Modern browsers fire 'contextmenu' on two-finger tap (macOS/Windows precision touchpad).
+        // Some also fire 'auxclick' with button 2. We'll listen to both 'contextmenu' and 'auxclick',
+        // but guard against double-toggling by tracking the last handled timestamp.
+        let lastRightActionTime = 0;
+
+        function onBoardAuxClick(e) {
+            // button 2 is right-click
+            if (e.button !== 2) return;
+            e.preventDefault();
+            const now = Date.now();
+            // If contextmenu just handled it (within 50ms), skip to avoid double toggle
+            if (now - lastRightActionTime < 80) return;
+
+            const cellDiv = e.target.closest('.cell');
+            if (!cellDiv) return;
+            const index = parseInt(cellDiv.dataset.index, 10);
+            if (isNaN(index)) return;
+            const row = Math.floor(index / boardSize);
+            const col = index % boardSize;
+
+            lastRightActionTime = now;
+            handleRightClick(row, col);
+        }
+
+        // contextmenu handler must also set lastRightActionTime
+        function onBoardContextMenuWithTimestamp(e) {
+            e.preventDefault();
+            const cellDiv = e.target.closest('.cell');
+            if (!cellDiv) return;
+            const index = parseInt(cellDiv.dataset.index, 10);
+            if (isNaN(index)) return;
+            const row = Math.floor(index / boardSize);
+            const col = index % boardSize;
+
+            lastRightActionTime = Date.now();
+            handleRightClick(row, col);
+        }
+
+        // ---------- Reset game with current board size ----------
+        function resetGame() {
+            stopTimer();
+            resetTimer();
+            gameActive = false;
+            gameWon = false;
+            gameLost = false;
+            firstClick = true;
+            winMessageEl.textContent = '';
+
+            boardSize = parseInt(sizeSelect.value, 10);
+            // Mine density: classic ~ 20% for larger boards? but classic expert is 16x30 with 99 mines ~20.6%
+            // For simplicity and playability, use ~20% density, but with minimum 1 mine for small boards.
+            const totalCells = boardSize * boardSize;
+            mineCount = Math.min(Math.floor(totalCells * 0.20), totalCells - 9);
+            if (mineCount < 1) mineCount = 1;
+
+            // Ensure at least one safe cell for first click (firstClick safe zone requires at least 9 cells)
+            if (totalCells - mineCount < 9 && boardSize <= 3) {
+                // just in case, but our smallest is 10x10 so fine.
+            }
+
+            createEmptyBoard();
+            // gameActive becomes true after first left click? we want to allow flagging before,
+            // but typical minesweeper: game is active from beginning. we'll set active true, but mines not placed.
+            // However, we need to prevent game over before mines placed. We'll set gameActive = true, 
+            // but firstClick = true. On left click we place mines.
+            gameActive = true;
+            gameWon = false;
+            gameLost = false;
+
+            renderBoard();
+            updateMineDisplay();
+            updateTimerDisplay();
+        }
+
+        // ---------- Change board size ----------
+        function onSizeChange() {
+            resetGame();
+        }
+
+        // ---------- Attach event listeners ----------
+        boardEl.addEventListener('click', onBoardClick);
+        // Use both contextmenu and auxclick for right-click / two-finger tap robustness
+        boardEl.addEventListener('contextmenu', onBoardContextMenuWithTimestamp);
+        boardEl.addEventListener('auxclick', onBoardAuxClick);
+        // Prevent middle-click weirdness
+        boardEl.addEventListener('auxclick', (e) => {
+            if (e.button === 1) e.preventDefault();
+        });
+
+        resetBtn.addEventListener('click', resetGame);
+        sizeSelect.addEventListener('change', onSizeChange);
+
+        // ---------- Initialize game on page load ----------
+        resetGame();
+
+        // For safety: if user right-clicks before any left click, we don't place mines, that's fine.
+        // But we need to ensure that the timer doesn't start on flag, only on left click.
+        // Also, we need to prevent left click on flagged cell from doing anything.
+        // All covered.
+
+    })();
+</script>
+</body>
+</html>

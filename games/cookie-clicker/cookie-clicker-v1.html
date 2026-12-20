@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#24150e">
+  <title>Cookie Clicker</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --text: #f3e5c9;
+      --muted: #c3aa83;
+      --gold: #f3c76b;
+      --wood: #3c2417;
+      --deep-wood: #20130e;
+      --edge: #91643d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      background: radial-gradient(ellipse at 50% 0, #80522f 0, #432b1c 55%, #1d120d 100%);
+    }
+    button { font: inherit; }
+    .game { width: min(1400px, 100%); min-height: 100vh; margin: auto; padding: 12px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      min-height: 47px; padding: 7px 14px; border: 1px solid #a07950;
+      background: linear-gradient(#563720, #2a1a11); box-shadow: inset 0 1px #d0a470, 0 3px 10px #160d08;
+    }
+    .brand { color: #f3dfb3; text-decoration: none; font-weight: bold; font-size: 1.16rem; text-shadow: 0 2px #170d08; }
+    .brand-icon { margin-right: 7px; }
+    .bakery-name { color: var(--muted); font-size: .92rem; font-style: italic; }
+    .reset-button { border: 1px solid #9d754e; padding: 6px 12px; color: var(--text); background: #402a1c; cursor: pointer; }
+    .reset-button:hover { background: #62432b; }
+    .ticker { overflow: hidden; margin: 7px 0 12px; padding: 7px 12px; border: 1px solid #765234; color: #e8d4ad; background: #291a11; font-size: .83rem; white-space: nowrap; text-overflow: ellipsis; box-shadow: inset 0 1px #110b07; }
+    .dashboard { display: grid; grid-template-columns: minmax(250px, .82fr) minmax(250px, 1.12fr) minmax(270px, .92fr); gap: 10px; min-height: 610px; }
+    .panel { min-width: 0; border: 2px solid var(--edge); background: linear-gradient(145deg, #40291b, #281a12); box-shadow: inset 0 0 0 2px #1b110c, 0 8px 24px #120a06a0; }
+    .bake-panel { display: flex; align-items: center; flex-direction: column; padding: 25px 12px 18px; text-align: center; background: radial-gradient(ellipse at 50% 42%, #674628 0, #452c1b 57%, #2d1c12 100%); overflow: hidden; }
+    .eyebrow { margin: 0 0 6px; color: var(--gold); text-transform: uppercase; letter-spacing: .15em; font-family: Arial, sans-serif; font-size: .65rem; font-weight: bold; }
+    h1 { margin: 0; color: #f4e3c1; font-size: clamp(1.3rem, 2.2vw, 2rem); text-shadow: 0 2px #1c1009; }
+    .subtitle { margin: 6px 0 15px; color: var(--muted); font-size: .86rem; }
+    .cookie-count { color: #fff1d5; font-size: clamp(2rem, 4vw, 3rem); font-weight: bold; line-height: 1; text-shadow: 0 3px #29160c; font-variant-numeric: tabular-nums; }
+    .count-label { display: block; margin-top: 6px; color: #dfc39a; font-size: .87rem; font-weight: normal; }
+    .production { margin: 12px 0 3px; color: #dfc695; font: .8rem Arial, sans-serif; }
+    .cookie-button { display: grid; place-items: center; width: min(270px, 82vw); aspect-ratio: 1; margin: 4px 0 6px; border: 0; border-radius: 50%; background: radial-gradient(circle, #a87846 0 59%, #65401f 60% 64%, transparent 65%); cursor: pointer; filter: drop-shadow(0 12px 10px #100804c0); transition: transform .12s ease, filter .12s ease; -webkit-tap-highlight-color: transparent; }
+    .cookie-button:hover { transform: scale(1.035); filter: drop-shadow(0 15px 12px #100804d0) brightness(1.08); }
+    .cookie-button:active { transform: scale(.96); }
+    .cookie-art { display: block; font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-size: clamp(145px, 19vw, 205px); line-height: 1; user-select: none; filter: drop-shadow(0 5px 2px #291509); }
+    .click-hint { margin: 0; color: #d0b48a; font-size: .82rem; }
+    .bakery-panel { display: flex; flex-direction: column; }
+    .section-heading { padding: 13px 15px 11px; border-bottom: 1px solid #87603d; background: linear-gradient(#563922, #3a2619); }
+    .section-heading h2 { margin: 0; color: #f0dfbd; font-size: 1.27rem; text-shadow: 0 2px #21130c; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font: .77rem Arial, sans-serif; }
+    .bakery-interior { position: relative; flex: 1; min-height: 350px; max-height: 650px; margin: 10px; padding: 42px 12px 12px; overflow-y: auto; border: 1px solid #745236; background: radial-gradient(ellipse at center, #37271a, #1c140f 78%); box-shadow: inset 0 0 24px #100b08; }
+    .bakery-interior::before { content: "YOUR COOKIE EMPIRE"; position: sticky; z-index: 1; top: -42px; display: block; margin: -42px -12px 12px; padding: 14px 0 8px; color: #c5a879; text-align: center; font: bold .68rem Arial, sans-serif; letter-spacing: .19em; background: #21170f; }
+    .building-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 8px; }
+    .building-grid .building { min-height: 84px; }
+    .building { display: grid; place-items: center; min-height: 105px; border: 1px solid #59432d; background: linear-gradient(145deg, #302219, #21170f); color: #d7bd91; text-align: center; }
+    .building-icon { display: block; font-size: 2.25rem; filter: drop-shadow(0 3px 2px #100905); }
+    .building-name { display: block; margin-top: 3px; font: .75rem Arial, sans-serif; }
+    .building-owned { color: #f0c96f; font: bold .73rem Arial, sans-serif; }
+    .bakery-note { margin: 0 12px 12px; padding: 10px; border: 1px solid #60442e; color: #d7bd91; background: #281b12; font: .8rem/1.45 Arial, sans-serif; }
+    .shop-panel { padding-bottom: 12px; }
+    .shop-heading { display: flex; align-items: center; justify-content: space-between; }
+    .shop-icon { font-size: 1.8rem; }
+    .upgrade-list { display: grid; gap: 7px; padding: 9px; }
+    #buildingUpgrades { display: grid; gap: 7px; }
+    .upgrade-description .owned { font-size: .66rem; }
+    @media (max-width: 900px) { .bakery-interior { max-height: 570px; } }
+    .upgrade-card { display: grid; grid-template-columns: 39px minmax(0, 1fr) auto; align-items: center; gap: 9px; width: 100%; min-height: 77px; padding: 8px; border: 1px solid #876344; color: var(--text); background: linear-gradient(110deg, #60432b, #3a271a); text-align: left; cursor: pointer; box-shadow: inset 0 1px #aa8055, 0 2px 4px #160d08; transition: transform .12s ease, border-color .12s ease, filter .12s ease; }
+    .upgrade-card:hover:not(:disabled) { transform: translateX(-2px); border-color: #f3c76b; filter: brightness(1.14); }
+    .upgrade-card:disabled { opacity: .53; cursor: not-allowed; filter: saturate(.65); }
+    .upgrade-emoji { display: grid; place-items: center; width: 38px; height: 42px; border: 1px solid #78593b; background: #2a1d14; font-size: 1.45rem; }
+    .upgrade-info { display: grid; gap: 4px; min-width: 0; }
+    .upgrade-name { color: #f2dfbc; font-size: .91rem; font-weight: bold; }
+    .upgrade-description { color: #cbb28c; font: .68rem/1.35 Arial, sans-serif; }
+    .owned { display: block; margin-top: 2px; color: #eac16c; }
+    .upgrade-price { color: var(--gold); font: bold .78rem Arial, sans-serif; white-space: nowrap; }
+    .shop-note { min-height: 39px; margin: 2px 11px 0; padding: 8px; border-top: 1px solid #684a31; color: #dec18d; font: .76rem/1.4 Arial, sans-serif; }
+    footer { padding: 10px 0 0; color: #a9907c; text-align: center; font: .73rem Arial, sans-serif; }
+    footer span { color: #ef8d77; }
+    .floaty { position: fixed; z-index: 3; pointer-events: none; color: #ffe09b; font: bold 1.05rem Arial, sans-serif; animation: rise .75s ease-out forwards; }
+    @keyframes rise { to { transform: translateY(-75px); opacity: 0; } }
+    @media (max-width: 900px) {
+      .dashboard { grid-template-columns: minmax(230px, .85fr) minmax(280px, 1fr); }
+      .bake-panel { grid-row: span 2; }
+      .bakery-panel { min-height: 400px; }
+      .shop-panel { grid-column: 2; }
+    }
+    @media (max-width: 620px) {
+      .game { padding: 8px; }
+      .topbar { padding: 7px 9px; }
+      .bakery-name { display: none; }
+      .dashboard { grid-template-columns: 1fr; gap: 9px; }
+      .bake-panel { grid-row: auto; min-height: 500px; }
+      .cookie-button { width: 235px; }
+      .cookie-art { font-size: 178px; }
+      .bakery-panel, .shop-panel { grid-column: auto; }
+      .bakery-panel { min-height: 440px; }
+      .building-grid { gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Cookie Clicker home"><span class="brand-icon">🍪</span>COOKIE CLICKER</a>
+      <span class="bakery-name">The Cozy Cookie Bakery</span>
+      <button class="reset-button" id="resetButton" type="button">Reset game</button>
+    </header>
+    <div class="ticker" role="status">News: Fresh cookies are coming out of the oven. Your bakery awaits!</div>
+
+    <section class="dashboard" aria-label="Cookie Clicker game">
+      <section class="panel bake-panel" aria-labelledby="gameTitle">
+        <p class="eyebrow">Fresh from the oven</p>
+        <h1 id="gameTitle">The Cozy Cookie Bakery</h1>
+        <p class="subtitle">A little sweetness goes a long way.</p>
+        <div class="cookie-count" aria-live="polite"><span id="cookieCount">0</span><span class="count-label">cookies</span></div>
+        <p class="production"><span aria-hidden="true">✦</span> <span id="perSecond">0</span> cookies per second</p>
+        <button class="cookie-button" id="cookieButton" type="button" aria-label="Bake a cookie"><span class="cookie-art" aria-hidden="true">🍪</span></button>
+        <p class="click-hint">Click the big cookie to bake!</p>
+      </section>
+
+      <section class="panel bakery-panel" aria-labelledby="bakeryTitle">
+        <div class="section-heading"><h2 id="bakeryTitle">Bakery</h2><p>Your cookie empire is just getting started.</p></div>
+        <div class="bakery-interior" aria-label="Your bakery buildings">
+          <div class="building-grid" id="buildingGrid"></div>
+        </div>
+        <p class="bakery-note" id="bakeryMessage">Every great cookie empire starts with one cookie. Hire helpers in the store to grow your bakery.</p>
+      </section>
+
+      <aside class="panel shop-panel" aria-labelledby="shopTitle">
+        <div class="section-heading shop-heading"><div><p class="eyebrow">Spend your cookies</p><h2 id="shopTitle">Store</h2></div><span class="shop-icon" aria-hidden="true">🛍️</span></div>
+        <div class="upgrade-list" id="upgradeList">
+          <button class="upgrade-card" id="cursorUpgrade" type="button"><span class="upgrade-emoji" aria-hidden="true">👆</span><span class="upgrade-info"><span class="upgrade-name">Stronger clicks</span><span class="upgrade-description">+1 cookie per click <span class="owned" id="clickUpgradeCount">Owned: 0</span></span></span><span class="upgrade-price"><span id="clickUpgradeCost">25</span> 🍪</span></button>
+          <div id="buildingUpgrades"></div>
+        </div>
+        <p class="shop-note" id="shopMessage" aria-live="polite">Your first cookie is just a click away.</p>
+      </aside>
+    </section>
+    <footer>Made with <span aria-label="love">♥</span> and a lot of cookies</footer>
+  </main>
+
+  <script>
+    (() => {
+      const buildings = [
+        ['Cursor', '👆', 15, 0.1], ['Grandma', '👵', 100, 1], ['Farm', '🌾', 1100, 8],
+        ['Mine', '⛏️', 12000, 47], ['Factory', '🏭', 130000, 260], ['Bank', '🏦', 1.4e6, 1400],
+        ['Temple', '🏛️', 20e6, 7800], ['Wizard tower', '🧙', 330e6, 44000], ['Shipment', '🚀', 5.1e9, 260000],
+        ['Alchemy lab', '⚗️', 75e9, 1.6e6], ['Portal', '🌀', 1e12, 10e6], ['Time machine', '⏰', 14e12, 65e6],
+        ['Antimatter condenser', '⚛️', 170e12, 430e6], ['Prism', '🔺', 2.1e15, 2.9e9], ['Chancemaker', '🎰', 26e15, 21e9],
+        ['Fractal engine', '🧩', 310e15, 150e9], ['Javascript console', '💻', 71e18, 1.1e12], ['Idleverse', '🌌', 12e21, 8.3e12],
+        ['Cortex baker', '🧠', 1.9e24, 64e12], ['You', '🍪', 540e24, 510e12]
+      ];
+      const initialState = { cookies: 0, clicks: 0, clickCost: 25, buildings: Array(buildings.length).fill(0) };
+      let state = { ...initialState };
+      try {
+        const saved = JSON.parse(localStorage.getItem('cookieClubSave'));
+        if (saved && typeof saved === 'object') {
+          state = { ...initialState, ...saved };
+          if (!Array.isArray(saved.buildings)) {
+            state.buildings = Array(buildings.length).fill(0);
+            state.buildings[1] = Number(saved.grandmas) || 0;
+            state.buildings[2] = Number(saved.farms) || 0;
+          } else {
+            state.buildings = Array.from({ length: buildings.length }, (_, i) => Math.max(0, Number(saved.buildings[i]) || 0));
+          }
+        }
+      } catch (_) { /* Start fresh if saved data is unavailable. */ }
+
+      const byId = (id) => document.getElementById(id);
+      const cookieButton = byId('cookieButton');
+      const shopMessage = byId('shopMessage');
+      const bakeryMessage = byId('bakeryMessage');
+      const format = (number) => Math.floor(number).toLocaleString();
+      const formatRate = (number) => number.toLocaleString(undefined, { maximumFractionDigits: 1 });
+      const costFor = (index) => Math.ceil(buildings[index][2] * Math.pow(1.15, state.buildings[index]));
+      const cps = () => buildings.reduce((total, building, index) => total + building[3] * state.buildings[index], 0);
+
+      buildings.forEach(([name, icon, , rate], index) => {
+        const card = document.createElement('button');
+        card.className = 'upgrade-card';
+        card.type = 'button';
+        card.innerHTML = `<span class="upgrade-emoji" aria-hidden="true">${icon}</span><span class="upgrade-info"><span class="upgrade-name"></span><span class="upgrade-description"></span></span><span class="upgrade-price"></span>`;
+        card.querySelector('.upgrade-name').textContent = name;
+        const description = card.querySelector('.upgrade-description');
+        description.append(document.createTextNode(`Bakes ${formatRate(rate)} cookies per second `));
+        const owned = document.createElement('span');
+        owned.className = 'owned';
+        card.dataset.index = index;
+        description.append(owned);
+        card.addEventListener('click', () => {
+          const cost = costFor(index);
+          if (state.cookies < cost) return;
+          state.cookies -= cost;
+          state.buildings[index] += 1;
+          shopMessage.textContent = `${name} added to your bakery!`;
+          bakeryMessage.textContent = `${name} is baking cookies for your empire.`;
+          render();
+          save();
+        });
+        byId('buildingUpgrades').appendChild(card);
+
+        const display = document.createElement('div');
+        display.className = 'building';
+        display.innerHTML = `<div><span class="building-icon" aria-hidden="true">${icon}</span><span class="building-name"></span><span class="building-owned"></span></div>`;
+        display.querySelector('.building-name').textContent = name;
+        display.dataset.index = index;
+        byId('buildingGrid').appendChild(display);
+      });
+
+      function save() {
+        try { localStorage.setItem('cookieClubSave', JSON.stringify(state)); } catch (_) { /* Saving is optional. */ }
+      }
+      function render() {
+        byId('cookieCount').textContent = format(state.cookies);
+        byId('perSecond').textContent = formatRate(cps());
+        byId('clickUpgradeCount').textContent = `Owned: ${state.clicks}`;
+        byId('clickUpgradeCost').textContent = format(state.clickCost);
+        byId('cursorUpgrade').disabled = state.cookies < state.clickCost;
+        document.querySelectorAll('#buildingUpgrades .upgrade-card').forEach((card) => {
+          const index = Number(card.dataset.index);
+          card.querySelector('.owned').textContent = `Owned: ${format(state.buildings[index])}`;
+          card.querySelector('.upgrade-price').textContent = `${format(costFor(index))} 🍪`;
+          card.disabled = state.cookies < costFor(index);
+          const display = byId('buildingGrid').children[index];
+          display.querySelector('.building-owned').textContent = `${format(state.buildings[index])} owned`;
+        });
+      }
+      function popNumber(text, x, y) {
+        const element = document.createElement('span');
+        element.className = 'floaty';
+        element.textContent = text;
+        element.style.left = `${x}px`;
+        element.style.top = `${y}px`;
+        document.body.appendChild(element);
+        element.addEventListener('animationend', () => element.remove(), { once: true });
+      }
+      cookieButton.addEventListener('keydown', (event) => {
+        if ((event.key === 'Enter' || event.key === ' ') && event.repeat) event.preventDefault();
+      });
+      cookieButton.addEventListener('click', (event) => {
+        const amount = 1 + state.clicks;
+        state.cookies += amount;
+        render();
+        save();
+        popNumber(`+${amount} 🍪`, event.clientX, event.clientY);
+      });
+      byId('cursorUpgrade').addEventListener('click', () => {
+        if (state.cookies < state.clickCost) return;
+        state.cookies -= state.clickCost;
+        state.clicks += 1;
+        state.clickCost = Math.ceil(state.clickCost * 1.7);
+        shopMessage.textContent = 'Your clicks are getting stronger!';
+        bakeryMessage.textContent = 'Your clicks are getting stronger!';
+        render();
+        save();
+      });
+      byId('resetButton').addEventListener('click', () => {
+        if (!confirm('Reset all your cookies and upgrades?')) return;
+        state = { ...initialState, buildings: Array(buildings.length).fill(0) };
+        shopMessage.textContent = 'Your first cookie is just a click away.';
+        bakeryMessage.textContent = 'Every great cookie empire starts with one cookie. Hire helpers in the store to grow your bakery.';
+        save();
+        render();
+      });
+      setInterval(() => {
+        const production = cps();
+        if (!production) return;
+        state.cookies += production;
+        render();
+        save();
+      }, 1000);
+      render();
+    })();
+  </script>
+</body>
+</html>

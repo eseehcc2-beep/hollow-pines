@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Midnight Run</title>
+  <style>
+    :root { color-scheme: dark; --cyan: #5cf4ff; --orange: #ff9b52; --panel: rgba(7, 15, 25, .88); }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; overflow: hidden; background: #050912; color: #f0f7ff; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .game-shell { position: relative; width: 100vw; height: 100vh; min-height: 520px; background: #050912; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .topbar { position: absolute; z-index: 2; top: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: min(980px, calc(100% - 32px)); }
+    .brand, .stat, .control-hint { border: 1px solid rgba(164, 208, 223, .18); background: var(--panel); box-shadow: 0 8px 28px #0005; backdrop-filter: blur(10px); }
+    .brand { padding: 10px 15px; border-radius: 12px; font-size: 12px; font-weight: 900; letter-spacing: .16em; color: var(--cyan); white-space: nowrap; }
+    .stats { display: flex; gap: 8px; flex: 1; justify-content: flex-end; }
+    .stat { min-width: 92px; padding: 8px 12px; border-radius: 11px; }
+    .stat span { display: block; color: #91a5b5; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .stat strong { display: block; margin-top: 2px; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stat.points strong { color: #ffd36b; }
+    .stat.heat strong { color: #ff5c70; letter-spacing: .05em; font-size: 14px; line-height: 1.3; }
+    .stat.combo strong { color: #9aff96; }
+    .bottom-hud { position: absolute; z-index: 2; right: max(20px, calc((100vw - 980px) / 2)); bottom: 22px; width: min(280px, 45vw); padding: 14px; border: 1px solid rgba(164, 208, 223, .18); border-radius: 14px; background: var(--panel); backdrop-filter: blur(10px); }
+    .bar-label { display:flex; justify-content:space-between; margin-bottom: 7px; color:#a8bbc8; font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+    .bar { height: 8px; overflow:hidden; border-radius:8px; background:#253541; }
+    .bar i { display:block; width:100%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#54e9c2,#9aff96); transition:width .15s; }
+    .bar.nitro i { background:linear-gradient(90deg,#4bdfff,#788cff); }
+    .bottom-hud .bar-label:not(:first-child) { margin-top:12px; }
+    .hint { position:absolute; left: max(20px, calc((100vw - 980px) / 2)); bottom:25px; color:#bacbd3; font-size:12px; line-height:1.8; text-shadow:0 2px 8px #000; }
+    kbd { padding:3px 6px; border:1px solid #526774; border-radius:5px; background:#13232d; color:#eefaff; font:inherit; font-size:10px; }
+    .upgrade-panel, .message-panel { position:absolute; z-index:5; inset:0; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(1, 7, 12, .72); backdrop-filter:blur(7px); }
+    .upgrade-panel.open, .message-panel.open { display:flex; }
+    .upgrade-card { width:min(690px, 100%); max-height:calc(100vh - 36px); overflow:auto; padding:24px; border:1px solid #34505e; border-radius:20px; background:linear-gradient(145deg,#11232e,#09121b 80%); box-shadow:0 24px 90px #000b; }
+    .upgrade-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:15px; margin-bottom:18px; }
+    .eyebrow { margin:0 0 5px; color:var(--cyan); font-size:10px; font-weight:900; letter-spacing:.17em; text-transform:uppercase; }
+    h1 { margin:0; font-size:27px; letter-spacing:-.04em; }
+    .upgrade-balance { padding:9px 12px; border:1px solid #5c4a24; border-radius:10px; background:#282214; color:#ffd36b; font-size:13px; font-weight:800; white-space:nowrap; }
+    .upgrade-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .upgrade-item { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid #263d49; border-radius:12px; background:#101d27; }
+    .upgrade-icon { display:grid; flex:0 0 38px; height:38px; place-items:center; border-radius:10px; background:#1c333d; font-size:19px; }
+    .upgrade-copy { flex:1; min-width:0; }
+    .upgrade-copy strong { display:block; font-size:13px; }
+    .upgrade-copy small { display:block; margin-top:3px; color:#9eb1bd; font-size:10px; line-height:1.4; }
+    button { border:0; cursor:pointer; font:inherit; }
+    .buy { min-width:76px; padding:8px 9px; border-radius:8px; background:#143b44; color:#7ef5ff; font-size:11px; font-weight:900; }
+    .buy:hover:not(:disabled) { background:#1c5961; }
+    .buy:disabled { cursor:not-allowed; opacity:.38; }
+    .panel-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:16px; color:#91a5b5; font-size:11px; }
+    .close-button, .primary-button { padding:10px 16px; border-radius:9px; background:var(--cyan); color:#07151b; font-weight:900; }
+    .message-card { width:min(420px,100%); padding:30px; border:1px solid #34505e; border-radius:18px; background:#0d1b25; text-align:center; box-shadow:0 24px 90px #000b; }
+    .message-card h2 { margin:0 0 8px; font-size:30px; }
+    .message-card p { color:#a9bbc6; line-height:1.6; }
+    .message-card .extra { margin:-4px 0 18px; font-size:13px; color:#ffd36b; }
+    @media(max-width:650px) {
+      .topbar { top:10px; width:calc(100% - 20px); gap:6px; flex-wrap:wrap; }
+      .brand { padding:9px; font-size:10px; }
+      .stats { gap:5px; }
+      .stat { min-width:0; flex:1; padding:7px; }
+      .stat span { font-size:8px; }
+      .stat strong { font-size:14px; }
+      .hint { bottom:112px; left:14px; font-size:10px; }
+      .bottom-hud { right:14px; bottom:16px; width:190px; padding:11px; }
+      .upgrade-card { padding:17px; }
+      .upgrade-grid { grid-template-columns:1fr; }
+      .upgrade-heading h1 { font-size:23px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="game" aria-label="Top-down police chase driving game"></canvas>
+    <header class="topbar">
+      <div class="brand">MIDNIGHT RUN</div>
+      <div class="stats">
+        <div class="stat"><span>Speed</span><strong><b id="speed">0</b> mph</strong></div>
+        <div class="stat"><span>Distance</span><strong><b id="distance">0.0</b> mi</strong></div>
+        <div class="stat heat"><span>Heat</span><strong id="heat">★☆☆☆☆</strong></div>
+        <div class="stat combo"><span>Combo</span><strong id="combo">—</strong></div>
+        <div class="stat points"><span>Upgrade points</span><strong id="points">0</strong></div>
+      </div>
+    </header>
+    <div class="hint"><kbd>W</kbd>/<kbd>↑</kbd> accelerate &nbsp; <kbd>S</kbd>/<kbd>↓</kbd> brake<br><kbd>A</kbd>/<kbd>D</kbd> steer &nbsp; <kbd>Shift</kbd> nitro &nbsp; <kbd>Space</kbd> missiles<br><kbd>Tab</kbd> upgrades &nbsp; <kbd>M</kbd> sound</div>
+    <section class="bottom-hud" aria-label="Car condition">
+      <div class="bar-label"><span>Car condition</span><span id="healthText">100%</span></div><div class="bar"><i id="healthBar"></i></div>
+      <div class="bar-label"><span>Nitro boost</span><span id="nitroText">100%</span></div><div class="bar nitro"><i id="nitroBar"></i></div>
+    </section>
+    <section class="upgrade-panel" id="upgradePanel" aria-label="Car upgrades">
+      <div class="upgrade-card">
+        <div class="upgrade-heading"><div><p class="eyebrow">Garage · press Tab to close</p><h1>Build your getaway car</h1></div><div class="upgrade-balance">✦ <span id="panelPoints">0</span> points</div></div>
+        <div class="upgrade-grid" id="upgradeGrid"></div>
+        <div class="panel-footer"><span>Earn points for miles, near misses and takedowns. The garage resets each run.</span><button class="close-button" id="closeUpgrades">Back to the road</button></div>
+      </div>
+    </section>
+    <section class="message-panel" id="gameOverPanel">
+      <div class="message-card"><p class="eyebrow">Run ended</p><h2>Car wrecked</h2><p>You made it <strong id="finalDistance">0.0</strong> miles.</p><p class="extra" id="finalExtra"></p><button class="primary-button" id="restartButton">Take another run · R</button></div>
+    </section>
+  </main>
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const ui = {
+    speed:$('speed'), distance:$('distance'), points:$('points'), heat:$('heat'), combo:$('combo'),
+    panelPoints:$('panelPoints'), healthText:$('healthText'), healthBar:$('healthBar'),
+    nitroText:$('nitroText'), nitroBar:$('nitroBar'), panel:$('upgradePanel'),
+    grid:$('upgradeGrid'), gameOver:$('gameOverPanel'), finalExtra:$('finalExtra')
+  };
+
+  const PX = 3.4;          // screen pixels per mph per second (world scroll)
+  const LANES = 4;
+  const TAU = Math.PI * 2;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  const upgrades = [
+    { id:'engine', name:'Engine tune', icon:'⚙️', description:'+22 mph top speed and quicker acceleration.', cost:30, max:8 },
+    { id:'tires', name:'Grip tires', icon:'🛞', description:'Sharper steering and better control at speed.', cost:25, max:6 },
+    { id:'armor', name:'Reinforced body', icon:'🛡️', description:'More condition and extra protection from crashes.', cost:35, max:7 },
+    { id:'nitro', name:'NOS boost', icon:'💨', description:'Bigger tank and stronger nitro acceleration.', cost:30, max:7 },
+    { id:'guns', name:'Twin guns', icon:'🔫', description:'Auto-fire at police cars and roadblocks while you drive.', cost:45, max:5 },
+    { id:'missiles', name:'Missile rack', icon:'🚀', description:'Press Space to launch a missile with a big blast radius.', cost:55, max:5 },
+    { id:'magnet', name:'Point magnet', icon:'✦', description:'Earn 2 extra upgrade points for every mile.', cost:60, max:5 },
+    { id:'cooling', name:'Cooling system', icon:'❄️', description:'Recover from hits faster and lose less speed.', cost:40, max:5 }
+  ];
+
+  const KINDS = {
+    cruiser:     { w:34, h:58, hp:2, max:235, lat:140, pts:3 },
+    interceptor: { w:34, h:58, hp:2, max:290, lat:230, pts:5 },
+    swat:        { w:44, h:80, hp:8, max:228, lat:100, pts:10 },
+    block:       { w:36, h:60, hp:2, max:0,   lat:0,   pts:2 }
+  };
+  const CIV_COLORS = ['#8a93a3','#a63d4a','#3d6fa6','#c7b44a','#4a9a6a','#7a5aa6','#d8dde3','#2d3a46','#c9712e'];
+
+  const state = {
+    w:0,h:0,dpr:1,playerX:0,playerVX:0,speed:0,distance:0,points:0,health:100,nitro:100,roadOffset:0,boostVis:0,
+    cops:[],traffic:[],bullets:[],particles:[],hazards:[],scene:[],streaks:[],rings:[],popups:[],
+    levels:{},keys:{},paused:false,over:false,hitTimer:0,shake:0,jukeTimer:0,jukeText:'',jukeColor:'#ffd36b',
+    elapsed:0,spawnTimer:3,gunTimer:0,missileTimer:0,lastTime:0,
+    trafficDist:0,sceneDist:0,lampDist:0,lampSide:1,combo:0,comboTimer:0,bestCombo:0,takedowns:0,nearMisses:0,
+    heat:1,heatPrev:1,copTier:0,blockTimer:20,spikeTimer:14,pending:null,noTraffic:0,flat:0,banner:{text:'',color:'#fff',t:0,dur:1}
+  };
+  upgrades.forEach(item => state.levels[item.id] = 0);
+
+  /* ───────────── layout ───────────── */
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.w = rect.width; state.h = rect.height;
+    canvas.width = Math.round(state.w * state.dpr); canvas.height = Math.round(state.h * state.dpr);
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    if (!state.playerX) state.playerX = state.w / 2;
+  }
+  window.addEventListener('resize', resize); resize();
+  function road() { const width = Math.min(state.w * .52, 420); return { left:(state.w-width)/2, right:(state.w+width)/2, width }; }
+  function laneX(i) { const r = road(); return r.left + r.width * (i + .5) / LANES; }
+  const playerY = () => state.h * .77;
+  function overlap(a, b, s = 0) { return Math.abs(a.x-b.x) < (a.w+b.w)/2 - s && Math.abs(a.y-b.y) < (a.h+b.h)/2 - s; }
+
+  for (let i = 0; i < 80; i++) state.streaks.push({ x:Math.random(), y:Math.random(), len:rand(40,170), m:rand(.9,1.8) });
+
+  /* ───────────── audio ───────────── */
+  const audio = { ctx:null, muted:false };
+  function initAudio() {
+    if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume(); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const c = new AC(), a = {};
+      a.master = c.createGain(); a.master.gain.value = audio.muted ? 0 : .55; a.master.connect(c.destination);
+      const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      a.noise = buf;
+      a.musicG = c.createGain(); a.musicG.gain.value = 0; a.musicG.connect(a.master);
+      a.musicStep = 0; a.musicNext = c.currentTime + .05;
+      a.guitarHP = c.createBiquadFilter(); a.guitarHP.type = 'highpass'; a.guitarHP.frequency.value = 75;
+      a.guitarF = c.createBiquadFilter(); a.guitarF.type = 'lowpass'; a.guitarF.frequency.value = 3400;
+      a.guitarDist = c.createWaveShaper();
+      const curve = new Float32Array(512);
+      for (let i = 0; i < curve.length; i++) { const x = i * 2 / (curve.length - 1) - 1; curve[i] = Math.tanh(x * 9); }
+      a.guitarDist.curve = curve; a.guitarDist.oversample = '4x';
+      a.guitarDist.connect(a.guitarHP); a.guitarHP.connect(a.guitarF); a.guitarF.connect(a.musicG);
+      a.engG = c.createGain(); a.engG.gain.value = 0;
+      a.engF = c.createBiquadFilter(); a.engF.type = 'lowpass'; a.engF.frequency.value = 600;
+      a.eng = c.createOscillator(); a.eng.type = 'sawtooth';
+      a.eng2 = c.createOscillator(); a.eng2.type = 'square';
+      a.eng.connect(a.engF); a.eng2.connect(a.engF); a.engF.connect(a.engG); a.engG.connect(a.master);
+      a.eng.start(); a.eng2.start();
+      const ws = c.createBufferSource(); ws.buffer = buf; ws.loop = true;
+      a.windF = c.createBiquadFilter(); a.windF.type = 'bandpass'; a.windF.frequency.value = 900;
+      a.windG = c.createGain(); a.windG.gain.value = 0;
+      ws.connect(a.windF); a.windF.connect(a.windG); a.windG.connect(a.master); ws.start();
+      a.sirenO = c.createOscillator(); a.sirenO.type = 'triangle';
+      a.sirenG = c.createGain(); a.sirenG.gain.value = 0;
+      a.sirenO.connect(a.sirenG); a.sirenG.connect(a.master); a.sirenO.start();
+      Object.assign(audio, a, { ctx:c });
+    } catch (e) { audio.ctx = null; }
+  }
+  function pluckedStringBuffer(c, frequency) {
+    const duration = .42, sampleRate = c.sampleRate;
+    const buffer = c.createBuffer(1, Math.ceil(sampleRate * duration), sampleRate);
+    const samples = buffer.getChannelData(0), period = sampleRate / frequency;
+    const delay = Math.max(2, Math.floor(period));
+    for (let i = 0; i < delay; i++) {
+      const pluckShape = .35 + .65 * Math.sin(Math.PI * i / delay) ** 2;
+      samples[i] = (Math.random() * 2 - 1) * pluckShape;
+    }
+    for (let i = delay; i < samples.length; i++) {
+      const previous = (i - delay - 1 + delay) % delay;
+      samples[i] = (samples[i - delay] + samples[previous]) * .499875;
+    }
+    return buffer;
+  }
+  function scheduleMetalStep(a, time, step) {
+    const c = a.ctx, eighth = 60 / 150 / 2;
+    const riff = [38, null, 38, 41, 43, null, 41, 38, 36, null, 38, 41, 43, 45, 41, null];
+    const midi = riff[step];
+    if (midi !== null) {
+      // Plucked string buffers create the vibrating-string attack before the amp distortion.
+      const chord = [midi, midi + 7, midi + 12];
+      chord.forEach((note, index) => {
+        const freq = 440 * Math.pow(2, (note - 69) / 12);
+        const string = pluckedStringBuffer(c, freq);
+        const gain = c.createGain();
+        const peak = index === 0 ? .18 : .12;
+        gain.gain.setValueAtTime(.0001, time);
+        gain.gain.exponentialRampToValueAtTime(peak, time + .003);
+        gain.gain.setValueAtTime(peak * .72, time + eighth * .55);
+        gain.gain.exponentialRampToValueAtTime(.0001, time + eighth * 1.35);
+        gain.connect(a.guitarDist);
+        for (const detune of [-5, 5]) {
+          const source = c.createBufferSource();
+          source.buffer = string;
+          source.playbackRate.value = Math.pow(2, detune / 1200);
+          source.connect(gain); source.start(time); source.stop(time + eighth * 1.4);
+        }
+      });
+    }
+    if (step % 4 === 0) {
+      const kick = c.createOscillator(), kg = c.createGain();
+      kick.type = 'sine'; kick.frequency.setValueAtTime(125, time); kick.frequency.exponentialRampToValueAtTime(42, time + .12);
+      kg.gain.setValueAtTime(.32, time); kg.gain.exponentialRampToValueAtTime(.0001, time + .14);
+      kick.connect(kg); kg.connect(a.musicG); kick.start(time); kick.stop(time + .15);
+    } else if (step % 4 === 2) {
+      const snare = c.createBufferSource(), filter = c.createBiquadFilter(), sg = c.createGain();
+      snare.buffer = a.noise; filter.type = 'highpass'; filter.frequency.value = 1300;
+      sg.gain.setValueAtTime(.13, time); sg.gain.exponentialRampToValueAtTime(.0001, time + .11);
+      snare.connect(filter); filter.connect(sg); sg.connect(a.musicG); snare.start(time, Math.random(), .12);
+    }
+    const hat = c.createBufferSource(), hf = c.createBiquadFilter(), hg = c.createGain();
+    hat.buffer = a.noise; hf.type = 'highpass'; hf.frequency.value = 7500;
+    hg.gain.setValueAtTime(step % 2 === 0 ? .035 : .018, time); hg.gain.exponentialRampToValueAtTime(.0001, time + .035);
+    hat.connect(hf); hf.connect(hg); hg.connect(a.musicG); hat.start(time, Math.random(), .04);
+  }
+  function updateAudio() {
+    const a = audio; if (!a.ctx) return;
+    try {
+      const t = a.ctx.currentTime, active = !state.paused && !state.over, sp = state.speed;
+      a.musicG.gain.setTargetAtTime(active ? .14 : 0, t, .12);
+      if (active) {
+        const stepDuration = 60 / 150 / 2;
+        if (a.musicNext < t) a.musicNext = t + .025;
+        while (a.musicNext < t + .12) {
+          scheduleMetalStep(a, a.musicNext, a.musicStep);
+          a.musicNext += stepDuration; a.musicStep = (a.musicStep + 1) % 16;
+        }
+      } else a.musicNext = t + .05;
+      const f = 38 + sp * .42 + state.boostVis * 28;
+      a.eng.frequency.setTargetAtTime(f, t, .05); a.eng2.frequency.setTargetAtTime(f * .5, t, .05);
+      a.engF.frequency.setTargetAtTime(280 + sp * 5 + state.boostVis * 500, t, .08);
+      a.engG.gain.setTargetAtTime(active ? .11 + state.boostVis * .06 : 0, t, .1);
+      a.windG.gain.setTargetAtTime(active ? Math.min(.2, sp / 1900) + state.boostVis * .08 : 0, t, .1);
+      a.windF.frequency.setTargetAtTime(500 + sp * 3, t, .1);
+      const near = state.cops.some(c => c.kind !== 'block' && c.y < state.h + 150);
+      a.sirenO.frequency.setTargetAtTime(700 + Math.sin(state.elapsed * 5) * 260, t, .02);
+      a.sirenG.gain.setTargetAtTime(active && near ? .016 : 0, t, .1);
+    } catch (e) {}
+  }
+  function sfx(type) {
+    const a = audio; if (!a.ctx || a.muted) return;
+    try {
+      const c = a.ctx, t = c.currentTime;
+      const noise = (dur, freq, gain, ft = 'lowpass') => {
+        const s = c.createBufferSource(); s.buffer = a.noise;
+        const f = c.createBiquadFilter(); f.type = ft; f.frequency.value = freq;
+        const g = c.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+        s.connect(f); f.connect(g); g.connect(a.master); s.start(t, Math.random()); s.stop(t + dur);
+      };
+      const tone = (f0, f1, dur, gain, wave = 'square') => {
+        const o = c.createOscillator(); o.type = wave;
+        o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        const g = c.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+        o.connect(g); g.connect(a.master); o.start(t); o.stop(t + dur);
+      };
+      if (type === 'shot') tone(1100, 260, .07, .04);
+      else if (type === 'missile') { noise(.5, 1800, .2, 'bandpass'); tone(300, 90, .4, .08, 'sawtooth'); }
+      else if (type === 'boom') { noise(.6, 500, .55); tone(120, 35, .5, .3, 'sine'); }
+      else if (type === 'crash') { noise(.35, 1400, .5, 'bandpass'); tone(90, 40, .3, .3, 'sine'); }
+      else if (type === 'near') tone(500, 1400, .12, .06, 'sine');
+      else if (type === 'nitro') noise(.5, 2500, .12, 'highpass');
+      else if (type === 'warn') tone(880, 880, .22, .06);
+      else if (type === 'pop') noise(.25, 3000, .3, 'bandpass');
+    } catch (e) {}
+  }
+
+  /* ───────────── helpers ───────────── */
+  function announce(text, color = '#ff5364', dur = 1.6) { state.banner = { text, color, t:dur, dur }; }
+  function juke(text, color = '#ffd36b') { state.jukeText = text; state.jukeColor = color; state.jukeTimer = 1.1; }
+  function popup(x, y, text, color = '#ffd36b') { state.popups.push({ x, y, text, color, t:.9 }); }
+  function burst(x, y, color, n = 12, speed = 170, world = true) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, s = rand(.2, 1) * speed;
+      state.particles.push({ x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, life:rand(.6, 1), size:rand(2, 5), color, decay:1, world });
+    }
+  }
+  function explode(x, y, radius = 60) {
+    burst(x, y, '#ffb457', 22, 260); burst(x, y, '#ff5a2e', 16, 200); burst(x, y, '#ffe9a0', 8, 120);
+    state.rings.push({ x, y, r:6, max:radius, t:1 });
+    state.shake = Math.min(1, state.shake + radius / 140);
+    sfx('boom');
+  }
+  function resetCombo() { state.combo = 0; state.comboTimer = 0; }
+
+  /* ───────────── entities ───────────── */
+  function makeCop(kind, x, y) {
+    const k = KINDS[kind], tier = Math.floor(state.distance / 10);
+    const hp = k.hp + tier * (kind === 'swat' ? 2 : 1);
+    return { kind, x, y, w:k.w, h:k.h, hp, maxHp:hp, maxSpeed:k.max + tier * 18,
+      lat:k.lat * (1 + Math.min(tier * .08, .8)), flash:0, side:Math.random() < .5 ? -1 : 1, steering:0,
+      speed:state.speed, chaseGap:rand(70, 190), lungeT:rand(2.5, 5), lunging:0 };
+  }
+  function copCount() { return state.cops.filter(c => c.kind !== 'block').length; }
+  function pickKind() {
+    const r = Math.random(), h = state.heat;
+    if (h >= 3 && r < .22) return 'swat';
+    if (h >= 2 && r < .55) return 'interceptor';
+    return 'cruiser';
+  }
+  function spawnTraffic() {
+    const lanesToUse = [0,1,2,3].sort(() => Math.random() - .5).slice(0, Math.random() < .28 ? 2 : 1);
+    lanesToUse.forEach(l => {
+      const x = laneX(l);
+      if (state.traffic.some(c => !c.dead && Math.abs(c.x - x) < 20 && c.y < 130)) return;
+      const big = Math.random() < .14;
+      state.traffic.push({ x, y:-110 - Math.random() * 40, w:big ? 40 : 34, h:big ? 84 : 58, speed:Math.min(rand(52, 112), state.speed - 18),
+        color:CIV_COLORS[Math.floor(Math.random() * CIV_COLORS.length)], big, dead:false, vx:0, vy:0, rot:0, spin:0, close:false, counted:false });
+    });
+  }
+  function wreckTraffic(c, dir) {
+    c.dead = true; c.vx = dir * rand(160, 320); c.vy = rand(-120, 80); c.spin = dir * rand(3, 8);
+    burst(c.x, c.y, '#ffd9a0', 8, 160);
+  }
+
+  /* ───────────── drawing ───────────── */
+  function rr(x, y, w, h, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); }
+  function carBody(w, h, body, roof, glass) {
+    rr(-w/2, -h/2, w, h, 9, body);
+    rr(-w*.36, -h*.27, w*.72, h*.35, 5, glass);
+    rr(-w*.34, h*.14, w*.68, h*.22, 4, roof);
+    rr(-w*.42, -h*.42, w*.22, 7, 2, '#effaff'); rr(w*.20, -h*.42, w*.22, 7, 2, '#effaff');
+    rr(-w*.42, h*.34, w*.22, 6, 2, '#ff4a4a'); rr(w*.20, h*.34, w*.22, 6, 2, '#ff4a4a');
+  }
+  function drawCivilian(c) {
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+    if (c.dead) ctx.globalAlpha = clamp(1 - Math.abs(c.rot) / 14, .35, 1);
+    if (c.big) {
+      rr(-c.w/2, -c.h/2, c.w, c.h, 7, c.color); rr(-c.w*.4, -c.h*.46, c.w*.8, c.h*.2, 4, '#c9e4ee');
+      rr(-c.w*.4, -c.h*.2, c.w*.8, c.h*.62, 3, 'rgba(0,0,0,.25)');
+      rr(-c.w*.4, c.h*.43, c.w*.26, 5, 2, '#ff4a4a'); rr(c.w*.14, c.h*.43, c.w*.26, 5, 2, '#ff4a4a');
+    } else carBody(c.w, c.h, c.color, 'rgba(0,0,0,.28)', '#8fb4c4');
+    ctx.restore();
+  }
+  function drawPolice(c) {
+    const k = c.kind;
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate((c.steering || 0) * .1);
+    ctx.shadowColor = '#ff374e'; ctx.shadowBlur = 13;
+    const w = c.w, h = c.h;
+    if (k === 'interceptor') { rr(-w/2, -h/2, w, h, 9, '#e4ecf1'); ctx.shadowBlur = 0; rr(-w*.36, -h*.27, w*.72, h*.35, 5, '#243541'); rr(-w*.34, h*.14, w*.68, h*.22, 4, '#1c2730'); rr(-3, -h/2, 6, h, 1, '#1c2730'); }
+    else if (k === 'swat') { rr(-w/2, -h/2, w, h, 8, '#1b2227'); ctx.shadowBlur = 0; rr(-w*.4, -h*.38, w*.8, h*.2, 4, '#4a5a64'); rr(-w*.4, -h*.12, w*.8, h*.5, 3, '#232d33'); rr(-w/2, -h*.02, w, 5, 0, '#ffcc33'); rr(-w/2, h*.2, w, 5, 0, '#ffcc33'); }
+    else { rr(-w/2, -h/2, w, h, 9, '#202a31'); ctx.shadowBlur = 0; rr(-w*.36, -h*.27, w*.72, h*.35, 5, '#b7d5e3'); rr(-w*.34, h*.14, w*.68, h*.22, 4, '#53636a'); }
+    ctx.shadowBlur = 0;
+    rr(-w*.42, -h*.42, w*.22, 7, 2, c.lunging > 0 ? '#ff6a6a' : '#e9f6ff'); rr(w*.20, -h*.42, w*.22, 7, 2, c.lunging > 0 ? '#ff6a6a' : '#e9f6ff');
+    rr(-w*.42, h*.40 - 6, w*.22, 6, 2, '#ff4a4a'); rr(w*.20, h*.40 - 6, w*.22, 6, 2, '#ff4a4a');
+    const flash = Math.floor(state.elapsed * 12) % 2 === 0;
+    ctx.fillStyle = '#ff4057'; ctx.fillRect(-w*.36, -3, w*.72, 6);
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = flash ? '#ff3158' : '#35cfff'; ctx.shadowColor = ctx.fillStyle; ctx.fillRect(-w*.34, -h*.06, w*.3, 5);
+    ctx.fillStyle = flash ? '#35cfff' : '#ff3158'; ctx.shadowColor = ctx.fillStyle; ctx.fillRect(w*.04, -h*.06, w*.3, 5);
+    ctx.shadowBlur = 0;
+    if (c.flash > 0) { ctx.globalAlpha = Math.min(.8, c.flash * 7); rr(-w/2, -h/2, w, h, 9, '#fff'); ctx.globalAlpha = 1; }
+    if (c.maxHp > 2 && c.kind !== 'block') { ctx.fillStyle = '#0008'; ctx.fillRect(-w/2, -h/2 - 9, w, 4); ctx.fillStyle = '#ff5364'; ctx.fillRect(-w/2, -h/2 - 9, w * c.hp / c.maxHp, 4); }
+    ctx.restore();
+  }
+  function drawPlayer() {
+    const px = state.playerX, py = playerY(), w = 34, h = 58;
+    ctx.save(); ctx.translate(px, py);
+    ctx.rotate(clamp(state.playerVX / 2600, -.2, .2));
+    if (state.boostVis > .05) {
+      const len = 26 + state.boostVis * 34 + Math.random() * 12;
+      const g = ctx.createLinearGradient(0, h/2, 0, h/2 + len);
+      g.addColorStop(0, 'rgba(255,230,160,.95)'); g.addColorStop(.35, 'rgba(255,110,40,.7)'); g.addColorStop(1, 'rgba(90,200,255,0)');
+      ctx.fillStyle = g;
+      [-9, 9].forEach(ox => { ctx.beginPath(); ctx.moveTo(ox - 5, h/2 - 2); ctx.lineTo(ox + 5, h/2 - 2); ctx.lineTo(ox, h/2 + len); ctx.fill(); });
+    }
+    ctx.shadowColor = state.boostVis > .3 ? '#7ce8ff' : '#4deeff'; ctx.shadowBlur = 18 + state.boostVis * 16;
+    rr(-w/2, -h/2, w, h, 9, '#25c5d4'); ctx.shadowBlur = 0;
+    rr(-w*.36, -h*.27, w*.72, h*.35, 5, '#a6f8ff'); rr(-w*.34, h*.14, w*.68, h*.22, 4, '#147e91');
+    rr(-w*.42, -h*.42, w*.22, 7, 2, '#efffff'); rr(w*.20, -h*.42, w*.22, 7, 2, '#efffff');
+    rr(-w*.42, h*.34, w*.22, 6, 2, '#ff4a4a'); rr(w*.20, h*.34, w*.22, 6, 2, '#ff4a4a');
+    rr(-2, -h/2, 4, h, 1, 'rgba(255,255,255,.35)');
+    ctx.restore();
+  }
+
+  function draw() {
+    const w = state.w, h = state.h, r = road(), py = playerY();
+    const sp = state.speed, intensity = clamp((sp - 60) / 260, 0, 1);
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    if (state.shake > 0) ctx.translate((Math.random() - .5) * state.shake * 24, (Math.random() - .5) * state.shake * 18);
+    const zoom = 1 + state.boostVis * .05 + intensity * .02;
+    ctx.translate(w / 2, py); ctx.scale(zoom, zoom); ctx.translate(-w / 2, -py);
+
+    // night ground
+    ctx.fillStyle = '#050912'; ctx.fillRect(-60, -60, w + 120, h + 120);
+    // scenery
+    for (const s of state.scene) {
+      const x = s.side < 0 ? r.left - s.off - s.w : r.right + s.off;
+      if (s.type === 'tree') {
+        ctx.fillStyle = '#0a1a16'; ctx.beginPath(); ctx.arc(x + s.w/2, s.y + s.h/2, s.w/2, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#10302a'; ctx.beginPath(); ctx.arc(x + s.w/2 - 3, s.y + s.h/2 - 3, s.w/3, 0, TAU); ctx.fill();
+      } else if (s.type === 'building') {
+        ctx.fillStyle = '#0a1019'; ctx.fillRect(x, s.y, s.w, s.h);
+        ctx.fillStyle = `hsl(${s.hue} 85% 60% / .55)`; ctx.fillRect(x, s.y, s.w, 2);
+        ctx.fillStyle = `hsl(${s.hue} 80% 60% / .28)`;
+        const cols = Math.floor((s.w - 8) / 12), rows = Math.floor((s.h - 8) / 14), seed = Math.floor(s.seed);
+        for (let cx = 0; cx < cols; cx++) for (let cy = 0; cy < rows; cy++) if ((cx * 31 + cy * 17 + seed) % 5 < 2) ctx.fillRect(x + 6 + cx * 12, s.y + 6 + cy * 14, 6, 7);
+      } else if (s.type === 'sign') {
+        ctx.fillStyle = '#10161f'; ctx.fillRect(x + s.w/2 - 2, s.y, 4, s.h + 18);
+        ctx.shadowColor = `hsl(${s.hue} 100% 60%)`; ctx.shadowBlur = 14; ctx.fillStyle = `hsl(${s.hue} 100% 62%)`;
+        ctx.fillRect(x, s.y, s.w, s.h); ctx.shadowBlur = 0;
+      } else if (s.type === 'lamp') {
+        ctx.fillStyle = '#ffe3a0'; ctx.shadowColor = '#ffcf70'; ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(s.side < 0 ? r.left - 8 : r.right + 8, s.y, 4, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+      }
+    }
+
+    // road
+    ctx.fillStyle = '#141a22'; ctx.fillRect(r.left, -60, r.width, h + 120);
+    const off = state.roadOffset;
+    ctx.fillStyle = '#0d1219';
+    for (let y = -160 + (off % 160); y < h + 60; y += 160) ctx.fillRect(r.left, y, r.width, 3);
+    for (let y = -48 + (off % 48); y < h + 48; y += 48) {
+      ctx.fillStyle = '#ff9b52'; ctx.fillRect(r.left - 5, y, 5, 24); ctx.fillRect(r.right, y, 5, 24);
+    }
+    ctx.fillStyle = 'rgba(233,238,242,.75)'; ctx.fillRect(r.left + 4, -60, 3, h + 120); ctx.fillRect(r.right - 7, -60, 3, h + 120);
+    for (let i = 1; i < LANES; i++) {
+      const x = r.left + r.width * i / LANES;
+      if (i === LANES / 2) { ctx.fillStyle = '#ffd36b'; ctx.fillRect(x - 3, -60, 2, h + 120); ctx.fillRect(x + 1, -60, 2, h + 120); }
+      else { ctx.fillStyle = 'rgba(233,238,242,.6)'; for (let y = -90 + (off % 90); y < h + 90; y += 90) ctx.fillRect(x - 1.5, y, 3, 46); }
+    }
+    // lamp light pools + headlights (additive)
+    ctx.globalCompositeOperation = 'lighter';
+    for (const s of state.scene) if (s.type === 'lamp') {
+      const lx = s.side < 0 ? r.left - 8 : r.right + 8;
+      const g = ctx.createRadialGradient(lx, s.y, 4, lx, s.y, 190);
+      g.addColorStop(0, 'rgba(255,205,120,.2)'); g.addColorStop(1, 'rgba(255,205,120,0)');
+      ctx.fillStyle = g; ctx.fillRect(lx - 190, s.y - 190, 380, 380);
+    }
+    if (!state.over) {
+      const g = ctx.createLinearGradient(0, py - 30, 0, py - 360);
+      g.addColorStop(0, 'rgba(190,245,255,.30)'); g.addColorStop(1, 'rgba(190,245,255,0)');
+      ctx.fillStyle = g; ctx.beginPath();
+      ctx.moveTo(state.playerX - 14, py - 30); ctx.lineTo(state.playerX + 14, py - 30);
+      ctx.lineTo(state.playerX + 110, py - 360); ctx.lineTo(state.playerX - 110, py - 360); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // hazards
+    for (const hz of state.hazards) {
+      ctx.fillStyle = '#2b333b'; ctx.fillRect(hz.x - hz.w/2, hz.y - hz.h/2, hz.w, hz.h);
+      ctx.fillStyle = '#d7e3ea';
+      for (let sx = hz.x - hz.w/2 + 4; sx < hz.x + hz.w/2 - 4; sx += 9) { ctx.beginPath(); ctx.moveTo(sx - 3, hz.y + hz.h/2); ctx.lineTo(sx, hz.y - hz.h/2 - 2); ctx.lineTo(sx + 3, hz.y + hz.h/2); ctx.fill(); }
+    }
+    state.traffic.forEach(drawCivilian);
+    state.cops.forEach(drawPolice);
+    if ((state.hitTimer <= 0 || Math.floor(state.elapsed * 22) % 2 === 0) && !state.over) drawPlayer();
+
+    // bullets
+    for (const b of state.bullets) {
+      ctx.fillStyle = b.missile ? '#ffb44e' : '#8df7ff'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.missile ? 5 : 3, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+    }
+    // particles
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of state.particles) { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    // shockwaves
+    for (const ring of state.rings) { ctx.strokeStyle = `rgba(255,190,110,${ring.t * .8})`; ctx.lineWidth = 4 * ring.t + 1; ctx.beginPath(); ctx.arc(ring.x, ring.y, ring.r, 0, TAU); ctx.stroke(); }
+
+    // speed streaks
+    if (sp > 70) {
+      ctx.lineCap = 'round';
+      const a = .08 + intensity * .5 + state.boostVis * .2;
+      ctx.strokeStyle = state.boostVis > .3 ? `rgba(150,215,255,${a})` : `rgba(205,235,255,${a * .7})`;
+      ctx.lineWidth = 1 + intensity * 1.6;
+      ctx.beginPath();
+      for (const s of state.streaks) {
+        const x = s.x * w, y = s.y * h, l = s.len * (.4 + intensity * 1.6 + state.boostVis);
+        ctx.moveTo(x, y); ctx.lineTo(x, y + l);
+      }
+      ctx.stroke(); ctx.lineCap = '*****';
+    }
+    ctx.restore();
+
+    // vignette + boost edge glow (screen space)
+    const vg = ctx.createRadialGradient(w/2, h*.6, Math.min(w, h) * .35, w/2, h*.6, Math.max(w, h) * .75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${.35 + intensity * .35})`);
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+    if (state.boostVis > .02) {
+      const bg = ctx.createRadialGradient(w/2, h*.6, Math.min(w, h) * .3, w/2, h*.6, Math.max(w, h) * .7);
+      bg.addColorStop(0, 'rgba(60,200,255,0)'); bg.addColorStop(1, `rgba(60,200,255,${.22 * state.boostVis})`);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    }
+
+    // roadblock warning overlay
+    if (state.pending) {
+      const pulse = .5 + Math.sin(state.elapsed * 18) * .3;
+      for (let i = 0; i < LANES; i++) {
+        const x0 = r.left + r.width * i / LANES, lw = r.width / LANES;
+        if (i === state.pending.gap) {
+          ctx.fillStyle = `rgba(90,255,150,${.10 + pulse * .12})`; ctx.fillRect(x0, 0, lw, h * .5);
+          ctx.fillStyle = '#7dffa8'; ctx.textAlign = 'center'; ctx.font = '900 26px system-ui'; ctx.fillText('▼', x0 + lw/2, 90 + pulse * 18);
+        } else {
+          ctx.fillStyle = `rgba(255,50,70,${.10 + pulse * .16})`; ctx.fillRect(x0, 0, lw, h * .5);
+          ctx.fillStyle = '#ff5364'; ctx.textAlign = 'center'; ctx.font = '900 26px system-ui'; ctx.fillText('✖', x0 + lw/2, 90);
+        }
+      }
+    }
+    // banners
+    if (state.banner.t > 0) {
+      const b = state.banner, a = Math.min(1, b.t * 3, (b.dur - b.t) * 8 + .2);
+      ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.textAlign = 'center'; ctx.font = '900 30px system-ui';
+      ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 20; ctx.fillText(b.text, w/2, h * .22); ctx.restore();
+    }
+    if (state.jukeTimer > 0) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, state.jukeTimer * 3); ctx.textAlign = 'center'; ctx.font = '900 22px system-ui';
+      ctx.fillStyle = state.jukeColor; ctx.shadowColor = state.jukeColor; ctx.shadowBlur = 16; ctx.fillText(state.jukeText, w/2, h * .43); ctx.restore();
+    }
+    for (const p of state.popups) {
+      ctx.save(); ctx.globalAlpha = clamp(p.t * 2, 0, 1); ctx.textAlign = 'center'; ctx.font = '900 15px system-ui';
+      ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 8; ctx.fillText(p.text, p.x, p.y); ctx.restore();
+    }
+    if (state.hitTimer > 0) { ctx.fillStyle = `rgba(255,45,55,${Math.min(.22, state.hitTimer * .25)})`; ctx.fillRect(0, 0, w, h); }
+    if (state.health / (100 + state.levels.armor * 10) < .3 && !state.over) {
+      const pulse = .5 + Math.sin(state.elapsed * 7) * .5;
+      const dg = ctx.createRadialGradient(w/2, h/2, Math.min(w, h) * .3, w/2, h/2, Math.max(w, h) * .7);
+      dg.addColorStop(0, 'rgba(255,0,30,0)'); dg.addColorStop(1, `rgba(255,0,30,${.12 + pulse * .2})`);
+      ctx.fillStyle = dg; ctx.fillRect(0, 0, w, h);
+    }
+    if (state.paused && !ui.panel.classList.contains('open')) {
+      ctx.fillStyle = '#071019aa'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#effaff'; ctx.textAlign = 'center'; ctx.font = '800 24px system-ui'; ctx.fillText('PAUSED', w/2, h/2);
+    }
+  }
+
+  /* ───────────── garage ───────────── */
+  function refreshUpgrades() {
+    ui.grid.innerHTML = '';
+    upgrades.forEach(item => {
+      const level = state.levels[item.id], cost = Math.round(item.cost * (1 + level * .55));
+      const card = document.createElement('div'); card.className = 'upgrade-item';
+      card.innerHTML = `<div class="upgrade-icon">${item.icon}</div><div class="upgrade-copy"><strong>${item.name} <span style="color:#65e9ee">Lv. ${level}/${item.max}</span></strong><small>${item.description}</small></div><button class="buy" ${level >= item.max || state.points < cost ? 'disabled' : ''}>${level >= item.max ? 'MAX' : `✦ ${cost}`}</button>`;
+      card.querySelector('button').addEventListener('click', () => buyUpgrade(item)); ui.grid.appendChild(card);
+    });
+    ui.panelPoints.textContent = state.points;
+  }
+  function buyUpgrade(item) {
+    const level = state.levels[item.id], cost = Math.round(item.cost * (1 + level * .55));
+    if (level >= item.max || state.points < cost) return;
+    state.points -= cost; state.levels[item.id]++;
+    if (item.id === 'armor') state.health = Math.min(100 + state.levels.armor * 10, state.health + 25);
+    refreshUpgrades(); updateHud();
+  }
+  function togglePanel() {
+    if (state.over) return;
+    state.paused = !state.paused; ui.panel.classList.toggle('open', state.paused);
+    if (state.paused) refreshUpgrades();
+  }
+  $('closeUpgrades').addEventListener('click', togglePanel);
+  $('restartButton').addEventListener('click', restart);
+
+  /* ───────────── input ───────────── */
+  window.addEventListener('keydown', e => {
+    initAudio();
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Tab'].includes(e.key)) e.preventDefault();
+    if (e.key === 'Tab') { if (!e.repeat) togglePanel(); return; }
+    if (e.key === ' ' && !e.repeat) launchMissile();
+    if (key === 'r' && state.over) restart();
+    if (key === 'm' && !e.repeat) { audio.muted = !audio.muted; if (audio.master) audio.master.gain.value = audio.muted ? 0 : .55; announce(audio.muted ? 'SOUND OFF' : 'SOUND ON', '#9bd3e6', 1); }
+    state.keys[key] = true;
+  });
+  window.addEventListener('keyup', e => { const key = e.key.length === 1 ? e.key.toLowerCase() : e.key; state.keys[key] = false; });
+  window.addEventListener('blur', () => { state.keys = {}; });
+  window.addEventListener('pointerdown', initAudio);
+
+  /* ───────────── combat ───────────── */
+  function nearestCop(x, y) {
+    let best = null, bd = 1e9;
+    for (const c of state.cops) { if (c.y < -30 || c.y > state.h + 60) continue; const d = Math.hypot(c.x - x, c.y - y); if (d < bd) { bd = d; best = c; } }
+    return best;
+  }
+  function launchMissile() {
+    if (state.paused || state.over || state.levels.missiles <= 0 || state.missileTimer > 0) return;
+    const target = nearestCop(state.playerX, playerY()); if (!target) return;
+    state.bullets.push({ x:state.playerX, y:playerY() - 30, target, missile:true, speed:760, dmg:4 });
+    state.missileTimer = Math.max(.35, 1.5 - state.levels.missiles * .2); sfx('missile');
+  }
+  function damageCop(cop, dmg) {
+    const i = state.cops.indexOf(cop); if (i < 0) return;
+    cop.hp -= dmg; cop.flash = .12;
+    if (cop.hp > 0) { burst(cop.x, cop.y, '#ffe9a0', 4, 120); return; }
+    state.cops.splice(i, 1);
+    const k = KINDS[cop.kind];
+    explode(cop.x, cop.y, cop.kind === 'swat' ? 80 : 55);
+    state.points += k.pts; state.takedowns++;
+    state.comboTimer = Math.max(state.comboTimer, 2.5);
+    popup(cop.x, cop.y - 20, `+${k.pts} ✦`, '#ffd36b');
+    juke(cop.kind === 'block' ? 'BLOCKER DOWN' : cop.kind === 'swat' ? 'SWAT TAKEDOWN' : 'TAKEDOWN', '#ff9b52');
+  }
+  function missileBlast(x, y, main) {
+    explode(x, y, 95);
+    for (const c of state.cops.slice()) if (c !== main && Math.hypot(c.x - x, c.y - y) < 95) damageCop(c, 3);
+    for (const t of state.traffic) if (!t.dead && Math.hypot(t.x - x, t.y - y) < 80) wreckTraffic(t, t.x < x ? -1 : 1);
+  }
+
+  /* ───────────── hud ───────────── */
+  function updateHud() {
+    ui.speed.textContent = Math.round(state.speed); ui.distance.textContent = state.distance.toFixed(1); ui.points.textContent = state.points;
+    ui.heat.textContent = '★'.repeat(state.heat) + '☆'.repeat(5 - state.heat);
+    ui.combo.textContent = state.combo > 1 ? `x${state.combo}` : '—';
+    const maxHealth = 100 + state.levels.armor * 10, hp = Math.max(0, state.health / maxHealth * 100);
+    ui.healthText.textContent = `${Math.round(hp)}%`; ui.healthBar.style.width = `${hp}%`;
+    const maxNitro = 100 + state.levels.nitro * 12, np = clamp(state.nitro / maxNitro * 100, 0, 100);
+    ui.nitroText.textContent = `${Math.round(np)}%`; ui.nitroBar.style.width = `${np}%`;
+    ui.healthBar.style.background = hp < 35 ? 'linear-gradient(90deg,#ff4d5e,#ff8c62)' : 'linear-gradient(90deg,#54e9c2,#9aff96)';
+  }
+
+  /* ───────────── player hit / death ───────────── */
+  function hitPlayer(damage, speedKeep, knockDir, shake = 1) {
+    const L = state.levels;
+    state.health -= damage; state.hitTimer = .6 + L.cooling * .12; state.shake = Math.max(state.shake, shake);
+    state.speed *= clamp(speedKeep + L.cooling * .03, 0, .95);
+    state.playerVX += knockDir * 420; resetCombo();
+    burst(state.playerX, playerY(), '#ff655c', 14, 220); sfx('crash');
+    if (state.health <= 0) die();
+  }
+  function die() {
+    state.health = 0; state.over = true;
+    explode(state.playerX, playerY(), 120); burst(state.playerX, playerY(), '#4deeff', 24, 300);
+    let best = 0; try { best = parseFloat(localStorage.getItem('midnightRunBest') || '0'); if (state.distance > best) { best = state.distance; localStorage.setItem('midnightRunBest', String(best)); } } catch (e) {}
+    $('finalDistance').textContent = state.distance.toFixed(1);
+    ui.finalExtra.textContent = `${state.takedowns} takedowns · ${state.nearMisses} near misses · best combo x${state.bestCombo}${best ? ` · best run ${best.toFixed(1)} mi` : ''}`;
+    setTimeout(() => ui.gameOver.classList.add('open'), 650);
+  }
+
+  /* ───────────── update ───────────── */
+  function advanceWorld(dt) {
+    const d = state.speed * PX * dt;
+    state.roadOffset += d;
+    state.sceneDist += d; state.lampDist += d;
+    let n = 0;
+    while (state.sceneDist > 70 && n < 6) {
+      state.sceneDist -= 70; n++;
+      const r = road(), room = Math.max(30, (state.w - r.width) / 2 - 20), t = Math.random(), s = { side:Math.random() < .5 ? -1 : 1, off:rand(18, room * .9), seed:Math.random() * 1000, hue:[190,280,330,30,160][Math.floor(Math.random() * 5)] };
+      if (t < .45) { s.type = 'tree'; s.w = s.h = rand(18, 40); }
+      else if (t < .82) { s.type = 'building'; s.w = rand(50, 130); s.h = rand(80, 230); s.off = Math.max(s.off, 30); }
+      else { s.type = 'sign'; s.w = 46; s.h = rand(14, 30); }
+      s.y = -s.h - 40 - n * 6; state.scene.push(s);
+    }
+    if (state.lampDist > 260) { state.lampDist -= 260; state.lampSide *= -1; state.scene.push({ type:'lamp', side:state.lampSide, off:0, w:0, h:0, y:-30 }); }
+    for (let i = state.scene.length - 1; i >= 0; i--) { const s = state.scene[i]; s.y += d; if (s.y > state.h + 260) state.scene.splice(i, 1); }
+    for (const s of state.streaks) { s.y += d / state.h * s.m * 1.5; if (s.y > 1.2) { s.y = -.2; s.x = Math.random(); } }
+  }
+  function updateParticles(dt) {
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt + (p.world ? state.speed * PX * dt : 0); p.life -= dt * (p.decay || 1);
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+    for (let i = state.rings.length - 1; i >= 0; i--) {
+      const g = state.rings[i]; g.r += (g.max - g.r) * Math.min(1, dt * 9) + 40 * dt; g.t -= dt * 2.2; g.y += state.speed * PX * dt * .5; if (g.t <= 0) state.rings.splice(i, 1);
+    }
+    for (let i = state.popups.length - 1; i >= 0; i--) { const p = state.popups[i]; p.t -= dt; p.y -= 40 * dt; if (p.t <= 0) state.popups.splice(i, 1); }
+  }
+
+  function update(dt) {
+    state.elapsed += dt;
+    state.shake = Math.max(0, state.shake - dt * 1.8);
+    state.jukeTimer = Math.max(0, state.jukeTimer - dt);
+    state.banner.t = Math.max(0, state.banner.t - dt);
+    state.hitTimer = Math.max(0, state.hitTimer - dt);
+    if (state.paused) return;
+    if (state.over) { state.speed = Math.max(0, state.speed - 260 * dt); state.boostVis *= .9; advanceWorld(dt); updateParticles(dt); return; }
+
+    const L = state.levels, py = playerY();
+    const maxSpeed = (260 + L.engine * 22) * (state.flat > 0 ? .85 : 1);
+    const accelerating = state.keys.ArrowUp || state.keys.w;
+    const braking = state.keys.ArrowDown || state.keys.s;
+    const boosting = (state.keys.Shift || state.keys.ShiftLeft || state.keys.ShiftRight) && state.nitro > 0 && !braking;
+    const maxNitro = 100 + L.nitro * 12;
+    if (boosting && state.boostVis < .2) sfx('nitro');
+    state.boostVis += ((boosting ? 1 : 0) - state.boostVis) * Math.min(1, dt * 6);
+    const acceleration = 62 + L.engine * 9;
+    if (accelerating) state.speed += acceleration * dt; else state.speed -= 13 * dt;
+    if (!accelerating && !braking && state.speed < 70) state.speed += 45 * dt;
+    if (braking) state.speed -= 120 * dt;
+    if (boosting) { state.speed += (95 + L.nitro * 12) * dt; state.nitro = Math.max(0, state.nitro - 31 * dt); }
+    else state.nitro = Math.min(maxNitro, state.nitro + 9 * dt);
+    state.speed = Math.max(0, Math.min(maxSpeed + (boosting ? 80 + L.nitro * 8 : 0), state.speed));
+    state.flat = Math.max(0, state.flat - dt);
+
+    // steering with inertia
+    const steer = (state.keys.ArrowLeft || state.keys.a ? -1 : 0) + (state.keys.ArrowRight || state.keys.d ? 1 : 0);
+    const grip = (1 + L.tires * .16) * (state.flat > 0 ? .55 : 1);
+    const targetVX = steer * (210 + state.speed * 1.1) * grip;
+    const rate = (steer ? 3000 : 3600) * Math.min(1.5, grip);
+    state.playerVX += clamp(targetVX - state.playerVX, -rate * dt, rate * dt);
+    state.playerX += state.playerVX * dt;
+    const r = road(), half = 17, minX = r.left + half + 8, maxX = r.right - half - 8;
+    if (state.playerX < minX || state.playerX > maxX) {
+      const side = state.playerX < minX ? -1 : 1;
+      state.playerX = clamp(state.playerX, minX, maxX);
+      if (Math.abs(state.playerVX) > 40) state.playerVX *= -.25;
+      if (state.speed > 60) {
+        state.speed = Math.max(0, state.speed - 45 * dt); state.shake = Math.max(state.shake, .25);
+        for (let i = 0; i < 2; i++) state.particles.push({ x:state.playerX + side * 17, y:py + rand(-20, 20), vx:-side * rand(30, 120), vy:rand(60, 260), life:rand(.3, .6), size:rand(1.5, 3), color:'#ffd27a', decay:1.2, world:false });
+      }
+    }
+
+    // exhaust
+    if (boosting) for (let i = 0; i < 3; i++) state.particles.push({ x:state.playerX + rand(-10, 10), y:py + 30, vx:rand(-30, 30), vy:rand(240, 460), life:rand(.4, .7), size:rand(3, 6), color:['#ffb34a','#ff6a2a','#6ad8ff'][Math.floor(Math.random() * 3)], decay:2, world:false });
+    else if (state.speed > 160 && Math.random() < .5) state.particles.push({ x:state.playerX + rand(-9, 9), y:py + 30, vx:rand(-10, 10), vy:rand(120, 220), life:.4, size:2, color:'#6ad8ff', decay:2.2, world:false });
+
+    advanceWorld(dt);
+
+    // distance & points
+    const miles = state.speed * dt / 600, oldMiles = Math.floor(state.distance);
+    state.distance += miles;
+    const newMiles = Math.floor(state.distance);
+    if (newMiles > oldMiles) state.points += (newMiles - oldMiles) * (10 + L.magnet * 2);
+    const newCopTier = Math.floor(state.distance / 10);
+    if (newCopTier > state.copTier) {
+      const tiersGained = newCopTier - state.copTier;
+      state.copTier = newCopTier;
+      for (const cop of state.cops) if (cop.kind !== 'block') {
+        const bonusHp = tiersGained * (cop.kind === 'swat' ? 2 : 1);
+        cop.hp += bonusHp; cop.maxHp += bonusHp;
+        cop.maxSpeed += tiersGained * 18;
+        cop.lat = Math.min(cop.lat * Math.pow(1.08, tiersGained), KINDS[cop.kind].lat * 1.8);
+      }
+      announce(`POLICE ESCALATION · ${newCopTier * 10} MILES`, '#ff5364', 2.4); sfx('warn');
+    }
+
+    // heat
+    state.heat = Math.min(5, 1 + Math.floor((state.elapsed / 26 + state.takedowns * .5) / 2));
+    if (state.heat > state.heatPrev) {
+      state.heatPrev = state.heat; sfx('warn');
+      announce(`HEAT ${state.heat} — ${['','','INTERCEPTORS INBOUND','SWAT DEPLOYED','THEY WANT YOU DEAD','FULL LOCKDOWN'][state.heat]}`, '#ff5364', 2.2);
+    }
+
+    // combo timer
+    if (state.combo > 0) { state.comboTimer -= dt; if (state.comboTimer <= 0) resetCombo(); }
+
+    // traffic spawning (density scales with how fast you're going)
+    state.noTraffic = Math.max(0, state.noTraffic - dt);
+    if (state.speed > 95 && state.noTraffic <= 0) {
+      state.trafficDist += Math.max(0, state.speed - 85) * PX * dt;
+      const spacing = 230 - state.heat * 12;
+      if (state.trafficDist > spacing) { state.trafficDist = -rand(0, spacing * .5); spawnTraffic(); }
+    }
+
+    // cop spawning
+    state.spawnTimer -= dt;
+    if (state.spawnTimer <= 0) {
+      if (copCount() < 1 + state.heat) {
+        const cop = makeCop(pickKind(), laneX(Math.floor(Math.random() * LANES)), state.h + rand(90, 160));
+        cop.speed = state.speed; state.cops.push(cop);
+      }
+      state.spawnTimer = Math.max(1.1, 3.3 - state.heat * .45) + Math.random() * .7;
+    }
+
+    // roadblocks
+    state.blockTimer -= dt;
+    if (state.blockTimer <= 0 && state.heat >= 2 && !state.pending && state.speed > 100) {
+      state.pending = { t:1.7, gap:Math.floor(Math.random() * LANES) };
+      state.noTraffic = 4; announce('ROADBLOCK AHEAD', '#ff5364', 1.7); sfx('warn');
+      state.blockTimer = Math.max(11, 24 - state.heat * 2) + Math.random() * 8;
+    }
+    if (state.pending) {
+      state.pending.t -= dt;
+      if (state.pending.t <= 0) {
+        for (let i = 0; i < LANES; i++) if (i !== state.pending.gap) { const c = makeCop('block', laneX(i), -90); c.speed = 0; state.cops.push(c); }
+        state.pending = null;
+      }
+    }
+    // spike strips
+    state.spikeTimer -= dt;
+    if (state.spikeTimer <= 0 && state.heat >= 3 && state.speed > 100) {
+      const l = Math.floor(Math.random() * (LANES - 1)), lw = r.width / LANES;
+      state.hazards.push({ x:(laneX(l) + laneX(l + 1)) / 2, y:-30, w:lw * 2 - 14, h:14, hit:false });
+      announce('SPIKE STRIP!', '#ffd36b', 1.3); sfx('warn');
+      state.spikeTimer = 10 + Math.random() * 7;
+    }
+    for (let i = state.hazards.length - 1; i >= 0; i--) {
+      const hz = state.hazards[i]; hz.y += state.speed * PX * dt;
+      if (!hz.hit && state.hitTimer <= 0 && overlap({ x:state.playerX, y:py, w:30, h:50 }, hz, 2)) {
+        hz.hit = true; state.flat = 2.6; state.speed *= .55; state.shake = 1; resetCombo();
+        burst(state.playerX, py + 10, '#ffd27a', 18, 240); sfx('crash'); announce('TIRES SHREDDED', '#ffd36b', 1.4);
+      }
+      if (hz.y > state.h + 60) state.hazards.splice(i, 1);
+    }
+
+    // traffic update + collisions
+    const pr = { x:state.playerX, y:py, w:34, h:58 };
+    for (let i = state.traffic.length - 1; i >= 0; i--) {
+      const c = state.traffic[i];
+      if (c.dead) { c.x += c.vx * dt; c.y += (state.speed - c.speed) * PX * dt + c.vy * dt; c.rot += c.spin * dt; if (Math.random() < .4) burst(c.x, c.y, '#ffb457', 1, 60); }
+      else c.y += (state.speed - c.speed) * PX * dt;
+      if (c.y > state.h + 220 || c.y < -420 || c.x < -100 || c.x > state.w + 100) { state.traffic.splice(i, 1); continue; }
+      if (c.dead) continue;
+      if (overlap(pr, c, 3)) {
+        wreckTraffic(c, state.playerX < c.x ? 1 : -1);
+        if (state.hitTimer <= 0) hitPlayer(Math.max(5, 12 - L.armor * 1), .68, state.playerX < c.x ? -1 : 1, .8);
+        continue;
+      }
+      // near miss detection
+      const dx = Math.abs(c.x - pr.x), dy = Math.abs(c.y - pr.y);
+      if (dy < 60 && dx < 64) c.close = true;
+      if (c.close && !c.counted && c.y > py + 62) {
+        c.counted = true;
+        if (state.speed > 90 && state.hitTimer <= 0) {
+          state.combo++; state.comboTimer = 3.2; state.nearMisses++; state.bestCombo = Math.max(state.bestCombo, state.combo);
+          const pts = 1 + Math.floor(state.combo / 5); state.points += pts;
+          state.nitro = Math.min(maxNitro, state.nitro + 6);
+          popup(c.x, py - 60, `+${pts} ✦`, '#9aff96'); juke(state.combo > 1 ? `NEAR MISS  x${state.combo}` : 'NEAR MISS', '#9aff96'); sfx('near');
+        }
+      }
+    }
+
+    // cops
+    for (let i = state.cops.length - 1; i >= 0; i--) {
+      const cop = state.cops[i], k = KINDS[cop.kind];
+      cop.flash = Math.max(0, cop.flash - dt);
+      if (cop.kind === 'block') {
+        cop.y += state.speed * PX * dt;
+        if (cop.y > state.h + 140) { state.cops.splice(i, 1); continue; }
+      } else {
+        cop.lungeT -= dt;
+        if (cop.lungeT <= 0) { cop.lunging = 1.1; cop.lungeT = rand(3, 5.5); }
+        cop.lunging = Math.max(0, cop.lunging - dt);
+        const lunge = cop.lunging > 0;
+        const targetX = lunge ? state.playerX + state.playerVX * .25 : state.playerX + cop.side * 52;
+        const maxStep = (lunge ? cop.lat * 1.5 : cop.lat) * dt;
+        const step = clamp(targetX - cop.x, -maxStep, maxStep);
+        cop.x += step; cop.steering = dt > 0 ? step / (cop.lat * dt) : 0;
+        const gap = cop.y - py;
+        let want = state.speed + clamp(((lunge ? -10 : cop.chaseGap) - gap) * -.4, -70, 90);
+        const cap = cop.maxSpeed + state.heat * 8 + (gap > 300 ? 60 : 0);
+        want = Math.min(want, cap);
+        cop.speed += clamp(want - cop.speed, -220 * dt, 220 * dt);
+        cop.y += (state.speed - cop.speed) * PX * dt;
+        cop.x = clamp(cop.x, r.left + 18, r.right - 18);
+        if (cop.y > state.h + 760 || cop.y < -260) { state.cops.splice(i, 1); continue; }
+        // pile-ups with civilians
+        for (const t of state.traffic) if (!t.dead && overlap(cop, t, 3)) {
+          wreckTraffic(t, cop.x < t.x ? 1 : -1); damageCop(cop, 2);
+          if (state.cops.indexOf(cop) < 0) { popup(cop.x, cop.y - 20, 'WRECKED', '#ff9b52'); break; }
+        }
+        if (state.cops.indexOf(cop) < 0) continue;
+      }
+      if (state.hitTimer <= 0 && overlap(pr, cop, 4)) {
+        const isBlock = cop.kind === 'block';
+        const base = isBlock ? 24 : cop.kind === 'swat' ? 20 : 15;
+        hitPlayer(Math.max(7, base + state.copTier * 2 - L.armor * 1.25), isBlock ? .45 : .72, state.playerX < cop.x ? -1 : 1, 1);
+        damageCop(cop, isBlock ? 2 : 2);
+        if (state.cops.indexOf(cop) >= 0 && !isBlock) cop.y += 70;
+        if (state.over) break;
+      }
+    }
+
+    // weapons
+    state.gunTimer -= dt; state.missileTimer = Math.max(0, state.missileTimer - dt);
+    if (L.guns > 0 && state.gunTimer <= 0) {
+      const target = nearestCop(state.playerX, py);
+      if (target) {
+        [-9, 9].forEach(ox => state.bullets.push({ x:state.playerX + ox, y:py - 30, target, missile:false, speed:820, dmg:L.guns >= 3 ? 2 : 1 }));
+        state.gunTimer = Math.max(.12, .65 - L.guns * .09); sfx('shot');
+      }
+    }
+    for (let i = state.bullets.length - 1; i >= 0; i--) {
+      const b = state.bullets[i];
+      if (!state.cops.includes(b.target)) { b.target = nearestCop(b.x, b.y); if (!b.target) { state.bullets.splice(i, 1); continue; } }
+      const dx = b.target.x - b.x, dy = b.target.y - b.y, dist = Math.hypot(dx, dy) || 1, step = b.speed * dt;
+      if (b.missile) state.particles.push({ x:b.x, y:b.y + 6, vx:rand(-20, 20), vy:rand(20, 60), life:.5, size:3.5, color:'#ff9b52', decay:1.8, world:true });
+      if (dist < step + b.target.h * .4) {
+        if (b.missile) { const tg = b.target; state.bullets.splice(i, 1); damageCop(tg, b.dmg); missileBlast(b.x, b.y, tg); }
+        else { damageCop(b.target, b.dmg); state.bullets.splice(i, 1); }
+        continue;
+      }
+      b.x += dx / dist * step; b.y += dy / dist * step;
+      if (b.missile) b.speed = Math.min(1100, b.speed + 500 * dt);
+    }
+
+    updateParticles(dt);
+    updateAudio();
+    updateHud();
+  }
+
+  function restart() {
+    Object.assign(state, {
+      playerX:state.w / 2, playerVX:0, speed:0, distance:0, health:100, nitro:100, boostVis:0, cops:[], traffic:[], bullets:[], particles:[], hazards:[], rings:[], popups:[],
+      over:false, paused:false, hitTimer:0, shake:0, jukeTimer:0, spawnTimer:3, points:0, combo:0, comboTimer:0, bestCombo:0, takedowns:0, nearMisses:0,
+      heat:1, heatPrev:1, copTier:0, blockTimer:20, spikeTimer:14, pending:null, noTraffic:0, flat:0, trafficDist:0, elapsed:0, missileTimer:0, gunTimer:0
+    });
+    state.banner = { text:'', color:'#fff', t:0, dur:1 };
+    Object.keys(state.levels).forEach(id => state.levels[id] = 0);
+    ui.gameOver.classList.remove('open'); ui.panel.classList.remove('open'); updateHud();
+  }
+  function frame(time) {
+    const dt = Math.min((time - state.lastTime) / 1000 || 0, .04); state.lastTime = time;
+    update(dt); if (state.paused || state.over) updateAudio(); draw(); requestAnimationFrame(frame);
+  }
+  updateHud(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

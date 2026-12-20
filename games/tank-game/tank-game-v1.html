@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steel Arena</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #101820; color: #f3f5e9; font-family: system-ui, sans-serif; }
+  .shell { position: fixed; inset: 0; }
+  header { position: absolute; z-index: 1; inset: 14px 18px auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
+  h1 { margin: 0; font-size: clamp(20px, 4vw, 30px); letter-spacing: 2px; color: #e9c46a; }
+  .stats { display: flex; gap: 16px; font-weight: 700; font-size: 14px; }
+  .stats span { color: #9ad7b0; }
+  .game { position: fixed; inset: 0; overflow: hidden; background: #27352f; }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  .help { position: fixed; z-index: 1; inset: auto 0 10px; margin: 0; color: #b8c3b4; font-size: 13px; text-align: center; pointer-events: none; }
+  .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: #101820bb; text-align: center; padding: 20px; }
+  .overlay.hidden { display: none; }
+  .upgrade-menu { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; overflow-y: auto; background: #101820eF; padding: 18px; }
+  .upgrade-menu.hidden { display: none; }
+  .upgrade-card { width: min(100%, 620px); }
+  .upgrade-card h2 { margin: 0 0 6px; color: #e9c46a; }
+  .upgrade-card p { margin: 0 0 14px; }
+  .upgrade-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .upgrade-option { padding: 10px; border: 1px solid #46534c; border-radius: 8px; background: #27352f; }
+  .upgrade-option small { display: block; margin-top: 4px; font-weight: 500; }
+  .upgrade-actions { display: flex; gap: 6px; margin-top: 9px; }
+  .upgrade-actions button { flex: 1; padding: 7px; font-size: 13px; }
+  .card { max-width: 440px; }
+  .card h2 { color: #e9c46a; font-size: 34px; margin: 0 0 6px; }
+  .card p { line-height: 1.5; color: #e0e5da; }
+  button { border: 0; border-radius: 8px; padding: 12px 22px; background: #e9c46a; color: #17211b; font: inherit; font-weight: 800; cursor: pointer; }
+  button:hover { background: #f4d98f; }
+  #bulletToggle { pointer-events: auto; padding: 8px 11px; font-size: 12px; white-space: nowrap; }
+  @media (max-width: 600px) { header { align-items: flex-start; } .stats { gap: 8px; font-size: 12px; flex-wrap: wrap; justify-content: flex-end; } .help { font-size: 11px; } #bulletToggle { padding: 7px 9px; font-size: 11px; } }
+  @media (max-width: 420px) { .upgrade-options { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <h1>STEEL ARENA</h1>
+    <div class="stats"><div>HULL <span id="health">100</span></div><div>WAVE <span id="wave">1</span></div><div>SCORE <span id="score">0</span></div><div>UPGRADE PTS <span id="upgradePoints">0</span></div></div>
+    <button id="bulletToggle" type="button" aria-pressed="false">BULLETS: ON</button>
+  </header>
+  <div class="game">
+    <canvas id="arena" width="1280" height="800" aria-label="Tank battle arena"></canvas>
+    <div class="overlay" id="overlay"><div class="card"><h2 id="title">STEEL ARENA</h2><p id="message">Survive the enemy waves. Move with <b>WASD</b> or arrow keys, aim with your mouse, and click or press <b>Space</b> to fire.</p><button id="start">START BATTLE</button></div></div>
+    <div class="upgrade-menu hidden" id="upgradeMenu"><div class="upgrade-card"><h2>UPGRADE READY</h2><p>Spend upgrade points on a single upgrade, or buy the maximum you can afford. Press Tab to open this menu when you have points.</p><div class="upgrade-options" id="upgradeOptions"></div></div></div>
+  </div>
+  <p class="help">WASD / arrows: drive &nbsp; · &nbsp; Mouse: aim &nbsp; · &nbsp; Click / Space: fire &nbsp; · &nbsp; P: mini-tank free-roam</p>
+</main>
+<script>
+(() => {
+  const canvas = document.getElementById('arena');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  const upgradeMenu = document.getElementById('upgradeMenu');
+  const upgradeOptions = document.getElementById('upgradeOptions');
+  const startButton = document.getElementById('start');
+  const bulletToggle = document.getElementById('bulletToggle');
+  const keys = {};
+  let W = canvas.width, H = canvas.height, cameraX = 0, cameraY = 0;
+  const ALLY_FREE_RADIUS = 260;
+  let player, enemies, allies, bullets, particles, obstacles, navNodes, wave, score, upgradePoints = 0, running = false, lastTime = 0, spawnTimer = 0, enemiesToSpawn = 0, waveBreak = 0, bulletsVisible = true, generatedChunks = new Set(), mouse = { x: W / 2, y: H / 2 };
+
+  function resizeCanvas() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    if (player) { cameraX = player.x - W / 2; cameraY = player.y - H / 2; draw(); }
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  const upgrades = [
+    { name: 'Bullet Speed', description: 'Bullets travel 20% faster.', apply: () => { player.bulletSpeed *= 1.2; } },
+    { name: 'Health', description: '+25 maximum hull and restore 25.', apply: () => { player.maxHp += 25; player.hp = Math.min(player.maxHp, player.hp + 25); } },
+    { name: 'Regeneration', description: 'Restore 2 hull every second.', apply: () => { player.regen += 2; } },
+    { name: 'Speed', description: 'Move 15% faster.', apply: () => { player.speed *= 1.15; } },
+    { name: 'Heavy Rounds', description: 'Deal 25% more bullet damage.', apply: () => { player.damage *= 1.25; } },
+    { name: 'Rapid Fire', description: 'Fire cooldown reduced by 15%.', apply: () => { player.fireRate *= 0.85; } },
+    { name: 'Auto Spin', description: 'Automatically spin and fire your cannon.', apply: () => { player.autoSpin = true; } },
+    { name: 'Reinforced Hull', description: 'Take 15% less damage.', apply: () => { player.armor *= 0.85; } },
+    { name: 'Quick Recovery', description: 'Recover from hits 20% sooner.', apply: () => { player.recovery *= 0.8; } },
+    { name: 'Mini-Tank Squad', description: 'Deploy two allies; each upgrade cuts the spawn interval by 1 second (minimum 1 second).', apply: () => { if (!player.allySquadUnlocked) { player.allySquadUnlocked = true; player.allySpawnInterval = 30; player.allySpawnTimer = 30; } player.allySpawnInterval = Math.max(1, player.allySpawnInterval - 1); player.allySpawnTimer = Math.max(0, player.allySpawnTimer - 1); spawnAllies(2); } },
+    { name: 'Mini-Tank Armor', description: 'Mini-tanks gain 25% maximum hull.', apply: () => { player.allyMaxHp *= 1.25; for (const ally of allies) { ally.maxHp *= 1.25; ally.hp *= 1.25; } } },
+    { name: 'Mini-Tank Cannons', description: 'Mini-tanks deal 25% more damage.', apply: () => { player.allyDamage *= 1.25; for (const ally of allies) ally.damage *= 1.25; } },
+    { name: 'Mini-Tank Turbo', description: 'Mini-tanks move 15% faster.', apply: () => { player.allySpeed *= 1.15; for (const ally of allies) ally.speed *= 1.15; } },
+    { name: 'Mini-Tank Rapid Fire', description: 'Mini-tanks fire 15% faster.', apply: () => { player.allyFireRate *= 0.85; for (const ally of allies) ally.fireRate *= 0.85; } }
+  ];
+
+  function reset() {
+    player = { x: W / 2, y: H / 2, angle: 0, hp: 100, maxHp: 100, cooldown: 0, invulnerable: 0, speed: 190, bulletSpeed: 470, damage: 25, fireRate: 1, armor: 1, recovery: 1, regen: 0, autoSpin: false, allyMaxHp: 60, allySpeed: 145, allyDamage: 12, allyFireRate: 0.85, allyOrbitAngle: 0, allyFreeMode: false };
+    cameraX = player.x - W / 2; cameraY = player.y - H / 2; mouse = { x: W / 2, y: H / 2 };
+    enemies = []; allies = []; bullets = []; particles = []; wave = 1; score = 0; upgradePoints = 0; spawnTimer = 0.5;
+    enemiesToSpawn = 5 + wave * 2; waveBreak = 0;
+    upgradeMenu.classList.add('hidden');
+    obstacles = [];
+    generatedChunks = new Set();
+    ensureWorld();
+    updateHud();
+  }
+  function updateHud() {
+    document.getElementById('health').textContent = Math.max(0, Math.ceil(player?.hp ?? 100));
+    document.getElementById('wave').textContent = wave;
+    document.getElementById('score').textContent = score;
+    document.getElementById('upgradePoints').textContent = upgradePoints;
+  }
+  function openUpgradeMenu() {
+    running = false;
+    upgradeOptions.replaceChildren();
+    for (const upgrade of upgrades) {
+      const option = document.createElement('div');
+      option.className = 'upgrade-option';
+      const name = document.createElement('strong');
+      name.textContent = upgrade.name;
+      const description = document.createElement('small');
+      description.textContent = upgrade.description;
+      const actions = document.createElement('div');
+      actions.className = 'upgrade-actions';
+      const buyOne = document.createElement('button');
+      buyOne.textContent = 'Buy 1';
+      buyOne.addEventListener('click', () => purchaseUpgrade(upgrade, 1));
+      const buyMax = document.createElement('button');
+      buyMax.textContent = `Buy Max (${upgradePoints})`;
+      buyMax.addEventListener('click', () => purchaseUpgrade(upgrade, upgradePoints));
+      actions.append(buyOne, buyMax);
+      option.append(name, description, actions);
+      upgradeOptions.appendChild(option);
+    }
+    upgradeMenu.classList.remove('hidden');
+  }
+  function purchaseUpgrade(upgrade, amount) {
+    const purchases = Math.min(amount, upgradePoints);
+    for (let i = 0; i < purchases; i++) upgrade.apply();
+    upgradePoints -= purchases;
+    updateHud();
+    upgradeMenu.classList.add('hidden');
+    if (upgradePoints >= 1) openUpgradeMenu();
+    else { running = true; lastTime = performance.now(); requestAnimationFrame(loop); }
+  }
+  function startGame() {
+    reset(); running = true; overlay.classList.add('hidden'); lastTime = performance.now(); requestAnimationFrame(loop);
+  }
+  startButton.addEventListener('click', startGame);
+  bulletToggle.addEventListener('click', () => {
+    bulletsVisible = !bulletsVisible;
+    bulletToggle.textContent = `BULLETS: ${bulletsVisible ? 'ON' : 'OFF'}`;
+    bulletToggle.setAttribute('aria-pressed', String(!bulletsVisible));
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() === 'p' && !e.repeat && player?.allySquadUnlocked) {
+      player.allyFreeMode = !player.allyFreeMode;
+      return;
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      if (running && upgradePoints >= 1 && upgradeMenu.classList.contains('hidden')) openUpgradeMenu();
+      return;
+    }
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+    keys[e.key.toLowerCase()] = true;
+    if (e.key === ' ' && running) shoot(player, true);
+  });
+  window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+  function pointerPosition(e) {
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = (e.clientX - rect.left) * W / rect.width;
+    mouse.y = (e.clientY - rect.top) * H / rect.height;
+  }
+  canvas.addEventListener('pointermove', pointerPosition);
+  canvas.addEventListener('pointerdown', e => { pointerPosition(e); if (running) shoot(player, true); });
+
+  function shoot(tank, friendly) {
+    if (tank.cooldown > 0) return;
+    tank.cooldown = friendly ? 0.32 * tank.fireRate : tank.fireDelay;
+    const angle = tank.angle;
+    const bulletSpeed = friendly ? tank.bulletSpeed : 300;
+    bullets.push({ x: tank.x + Math.cos(angle) * 27, y: tank.y + Math.sin(angle) * 27, vx: Math.cos(angle) * bulletSpeed, vy: Math.sin(angle) * bulletSpeed, friendly, life: tank.isAlly ? Infinity : 1.7, damage: tank.damage });
+    burst(tank.x + Math.cos(angle) * 28, tank.y + Math.sin(angle) * 28, '#ffd166', 3);
+  }
+  function burst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, speed = 35 + Math.random() * 130;
+      particles.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: 0.25 + Math.random() * 0.35, max: 0.6, color, size: 2 + Math.random() * 4 });
+    }
+  }
+  function blocked(x, y, radius = 18) {
+    return obstacles.some(o => x + radius > o.x && x - radius < o.x + o.w && y + radius > o.y && y - radius < o.y + o.h);
+  }
+  function clearPath(a, b) {
+    const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 16);
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      if (blocked(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) return false;
+    }
+    return true;
+  }
+  function ensureWorld() {
+    if (!player) return;
+    const chunkSize = 900, centerX = Math.floor(player.x / chunkSize), centerY = Math.floor(player.y / chunkSize);
+    const wantedChunks = new Set();
+    let changed = false;
+    for (let cy = centerY - 1; cy <= centerY + 1; cy++) {
+      for (let cx = centerX - 1; cx <= centerX + 1; cx++) {
+        const key = `${cx},${cy}`;
+        wantedChunks.add(key);
+        if (generatedChunks.has(key)) continue;
+        changed = true;
+        let seed = (Math.imul(cx, 374761393) + Math.imul(cy, 668265263)) | 0;
+        seed ^= seed >>> 13;
+        seed = Math.imul(seed, 1274126177);
+        const random = () => {
+          seed += 0x6D2B79F5;
+          let value = seed;
+          value = Math.imul(value ^ (value >>> 15), value | 1);
+          value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+          return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+        };
+        const chunkObstacles = [];
+        for (let attempt = 0; attempt < 30 && chunkObstacles.length < 3; attempt++) {
+          const obstacle = {
+            x: cx * chunkSize + 70 + random() * (chunkSize - 250),
+            y: cy * chunkSize + 70 + random() * (chunkSize - 180),
+            w: 95 + random() * 85,
+            h: 48 + random() * 35,
+            chunkX: cx,
+            chunkY: cy
+          };
+          const nearSpawn = Math.hypot(obstacle.x + obstacle.w / 2 - player.x, obstacle.y + obstacle.h / 2 - player.y) < 280;
+          const overlaps = [...obstacles, ...chunkObstacles].some(other =>
+            obstacle.x < other.x + other.w + 35 && obstacle.x + obstacle.w + 35 > other.x &&
+            obstacle.y < other.y + other.h + 35 && obstacle.y + obstacle.h + 35 > other.y
+          );
+          if (!nearSpawn && !overlaps) chunkObstacles.push(obstacle);
+        }
+        obstacles.push(...chunkObstacles);
+      }
+    }
+    if (generatedChunks.size !== wantedChunks.size || [...generatedChunks].some(key => !wantedChunks.has(key))) changed = true;
+    if (changed) {
+      obstacles = obstacles.filter(obstacle => wantedChunks.has(`${obstacle.chunkX},${obstacle.chunkY}`));
+      generatedChunks = wantedChunks;
+      buildNavigationGraph();
+    }
+  }
+  function buildNavigationGraph() {
+    navNodes = [];
+    for (const o of obstacles) {
+      for (const x of [o.x - 26, o.x + o.w + 26]) {
+        for (const y of [o.y - 26, o.y + o.h + 26]) {
+          const node = { x, y, edges: [] };
+          if (!blocked(x, y)) navNodes.push(node);
+        }
+      }
+    }
+    for (let i = 0; i < navNodes.length; i++) {
+      for (let j = i + 1; j < navNodes.length; j++) {
+        if (clearPath(navNodes[i], navNodes[j])) {
+          const distance = Math.hypot(navNodes[i].x - navNodes[j].x, navNodes[i].y - navNodes[j].y);
+          navNodes[i].edges.push({ index: j, distance });
+          navNodes[j].edges.push({ index: i, distance });
+        }
+      }
+    }
+  }
+  function nextWaypoint(from, target) {
+    if (clearPath(from, target)) return target;
+    const distances = navNodes.map(() => Infinity), firstSteps = navNodes.map(() => -1), visited = navNodes.map(() => false);
+    for (let i = 0; i < navNodes.length; i++) {
+      if (clearPath(from, navNodes[i])) {
+        distances[i] = Math.hypot(from.x - navNodes[i].x, from.y - navNodes[i].y);
+        firstSteps[i] = i;
+      }
+    }
+    let bestCost = Infinity, bestFirst = -1;
+    for (let pass = 0; pass < navNodes.length; pass++) {
+      let current = -1;
+      for (let i = 0; i < navNodes.length; i++) {
+        if (!visited[i] && (current < 0 || distances[i] < distances[current])) current = i;
+      }
+      if (current < 0 || distances[current] === Infinity || distances[current] >= bestCost) break;
+      visited[current] = true;
+      const node = navNodes[current];
+      if (clearPath(node, target)) {
+        const cost = distances[current] + Math.hypot(node.x - target.x, node.y - target.y);
+        if (cost < bestCost) { bestCost = cost; bestFirst = firstSteps[current]; }
+      }
+      for (const edge of node.edges) {
+        const candidate = distances[current] + edge.distance;
+        if (candidate < distances[edge.index]) {
+          distances[edge.index] = candidate;
+          firstSteps[edge.index] = firstSteps[current];
+        }
+      }
+    }
+    return bestFirst >= 0 ? navNodes[bestFirst] : target;
+  }
+  function spawnAllies(count) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      let x = player.x + Math.cos(angle) * 42, y = player.y + Math.sin(angle) * 42;
+      if (blocked(x, y)) { x = player.x; y = player.y; }
+      allies.push({ x, y, angle, hp: player.allyMaxHp, maxHp: player.allyMaxHp, speed: player.allySpeed, damage: player.allyDamage, bulletSpeed: 390, fireRate: player.allyFireRate, cooldown: Math.random() * 0.4, waypoint: null, pathTimer: 0, isAlly: true });
+    }
+  }
+  function spawnEnemy(force = false) {
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 650 + Math.random() * 200;
+    const pos = { x: player.x + Math.cos(angle) * distance, y: player.y + Math.sin(angle) * distance };
+    if (!force && Math.hypot(pos.x - player.x, pos.y - player.y) < 240) { spawnTimer = 0.5; return; }
+    const killTier = Math.floor(score / 2);
+    const hp = 50 + wave * 5 + killTier * 10;
+    enemies.push({
+      ...pos, angle: 0, hp, maxHp: hp,
+      speed: 65 + Math.min(wave * 3, 45) + killTier * 2,
+      damage: 12 + killTier,
+      fireDelay: Math.max(0.5, 1.15 - killTier * 0.025),
+      cooldown: 1 + Math.random() * 1.5, waypoint: null, pathTimer: 0
+    });
+  }
+  function spawnBossWave() {
+    const angle = Math.random() * Math.PI * 2;
+    const pos = { x: player.x + Math.cos(angle) * 700, y: player.y + Math.sin(angle) * 700 };
+    const bossTier = Math.floor(wave / 10);
+    const hp = 2500 + wave * 150 + (bossTier - 1) * 1500;
+    enemies.push({
+      ...pos, angle: 0, hp, maxHp: hp, radius: 42, boss: true,
+      speed: 42 + Math.min(wave, 30) + (bossTier - 1) * 6,
+      damage: 30 + (bossTier - 1) * 12,
+      fireDelay: Math.max(0.35, 0.7 - (bossTier - 1) * 0.07),
+      cooldown: 1, waypoint: null, pathTimer: 0
+    });
+  }
+  function moveTank(tank, dx, dy) {
+    if (!blocked(tank.x + dx, tank.y)) tank.x += dx;
+    if (!blocked(tank.x, tank.y + dy)) tank.y += dy;
+  }
+  function update(dt) {
+    player.cooldown = Math.max(0, player.cooldown - dt); player.invulnerable = Math.max(0, player.invulnerable - dt);
+    player.hp = Math.min(player.maxHp, player.hp + player.regen * dt);
+    if (player.allySquadUnlocked) {
+      player.allySpawnTimer -= dt;
+      if (player.allySpawnTimer <= 0) { spawnAllies(1); player.allySpawnTimer += player.allySpawnInterval; }
+    }
+    let dx = 0, dy = 0;
+    if (keys.w || keys.arrowup) dy--; if (keys.s || keys.arrowdown) dy++;
+    if (keys.a || keys.arrowleft) dx--; if (keys.d || keys.arrowright) dx++;
+    if (dx || dy) { const length = Math.hypot(dx, dy); dx /= length; dy /= length; moveTank(player, dx * player.speed * dt, dy * player.speed * dt); }
+    ensureWorld();
+    cameraX = player.x - W / 2; cameraY = player.y - H / 2;
+    if (player.autoSpin) {
+      player.angle += 3 * dt;
+      shoot(player, true);
+    } else {
+      player.angle = Math.atan2(mouse.y + cameraY - player.y, mouse.x + cameraX - player.x);
+    }
+    if (keys[' ']) shoot(player, true);
+
+    if (enemiesToSpawn > 0) {
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnEnemy();
+        enemiesToSpawn--;
+        spawnTimer = Math.max(0.45, 2.2 - wave * 0.08);
+      }
+    }
+
+    for (const enemy of enemies) {
+      let target = player, distance = Math.hypot(player.x - enemy.x, player.y - enemy.y);
+      for (const ally of allies) {
+        const allyDistance = Math.hypot(ally.x - enemy.x, ally.y - enemy.y);
+        if (allyDistance < distance) { target = ally; distance = allyDistance; }
+      }
+      const a = Math.atan2(target.y - enemy.y, target.x - enemy.x);
+      enemy.angle = a; enemy.cooldown -= dt; enemy.pathTimer -= dt;
+      if (enemy.pathTimer <= 0 || !enemy.waypoint || Math.hypot(enemy.x - enemy.waypoint.x, enemy.y - enemy.waypoint.y) < 24) {
+        enemy.waypoint = nextWaypoint(enemy, target);
+        enemy.pathTimer = 0.35;
+      }
+      if (distance > 205 || !clearPath(enemy, target)) {
+        const heading = Math.atan2(enemy.waypoint.y - enemy.y, enemy.waypoint.x - enemy.x);
+        const ex = Math.cos(heading) * enemy.speed * dt, ey = Math.sin(heading) * enemy.speed * dt;
+        if (!blocked(enemy.x + ex, enemy.y)) enemy.x += ex;
+        if (!blocked(enemy.x, enemy.y + ey)) enemy.y += ey;
+      } else if (enemy.cooldown <= 0) shoot(enemy, false);
+      if (target === player && distance < (enemy.radius || 18) + 16 && player.invulnerable <= 0) { player.hp -= 16 * player.armor; player.invulnerable = 0.65 * player.recovery; burst(player.x, player.y, '#ff6b6b', 10); }
+      else if (target !== player && distance < (enemy.radius || 18) + 12) target.hp -= 20 * dt;
+    }
+    player.allyOrbitAngle += 0.8 * dt;
+    for (const [index, ally] of allies.entries()) {
+      ally.cooldown = Math.max(0, ally.cooldown - dt); ally.pathTimer -= dt;
+      const orbitAngle = player.allyOrbitAngle + index * Math.PI * 2 / Math.max(1, allies.length);
+      const orbitTarget = { x: player.x + Math.cos(orbitAngle) * 72, y: player.y + Math.sin(orbitAngle) * 72 };
+      let target = null, nearest = Infinity;
+      for (const enemy of enemies) {
+        const distance = Math.hypot(enemy.x - ally.x, enemy.y - ally.y);
+        if (distance < nearest) { nearest = distance; target = enemy; }
+      }
+      if (target) ally.angle = Math.atan2(target.y - ally.y, target.x - ally.x);
+      else ally.angle = orbitAngle + Math.PI / 2;
+
+      let movementTarget = orbitTarget;
+      if (player.allyFreeMode) {
+        movementTarget = { x: ally.x, y: ally.y };
+        if (target) {
+          const dx = target.x - player.x, dy = target.y - player.y;
+          const distance = Math.hypot(dx, dy) || 1;
+          const reach = Math.min(distance, ALLY_FREE_RADIUS - 24);
+          movementTarget = { x: player.x + dx / distance * reach, y: player.y + dy / distance * reach };
+        }
+        const fromPlayer = Math.hypot(ally.x - player.x, ally.y - player.y);
+        if (fromPlayer > ALLY_FREE_RADIUS) {
+          ally.x = player.x + (ally.x - player.x) / fromPlayer * ALLY_FREE_RADIUS;
+          ally.y = player.y + (ally.y - player.y) / fromPlayer * ALLY_FREE_RADIUS;
+        }
+      }
+      if (ally.pathTimer <= 0 || !ally.waypoint || Math.hypot(ally.x - ally.waypoint.x, ally.y - ally.waypoint.y) < 24) {
+        ally.waypoint = nextWaypoint(ally, movementTarget);
+        ally.pathTimer = 0.35;
+      }
+      if (Math.hypot(ally.x - movementTarget.x, ally.y - movementTarget.y) > 10) {
+        const heading = Math.atan2(ally.waypoint.y - ally.y, ally.waypoint.x - ally.x);
+        const moveX = Math.cos(heading) * ally.speed * dt, moveY = Math.sin(heading) * ally.speed * dt;
+        moveTank(ally, moveX, moveY);
+        if (player.allyFreeMode) {
+          const offsetX = ally.x - player.x, offsetY = ally.y - player.y;
+          const distance = Math.hypot(offsetX, offsetY);
+          if (distance > ALLY_FREE_RADIUS) {
+            ally.x = player.x + offsetX / distance * ALLY_FREE_RADIUS;
+            ally.y = player.y + offsetY / distance * ALLY_FREE_RADIUS;
+          }
+        }
+      }
+      if (target && clearPath(ally, target) && ally.cooldown <= 0) shoot(ally, true);
+    }
+    for (const b of bullets) {
+      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+      if (blocked(b.x, b.y, 3)) b.life = 0;
+      if (b.friendly) {
+        for (const enemy of enemies) if (b.life > 0 && Math.hypot(b.x - enemy.x, b.y - enemy.y) < (enemy.radius || 21)) { enemy.hp -= b.damage; b.life = 0; burst(b.x, b.y, '#f4a261', 5); }
+      } else if (b.life > 0) {
+        const ally = allies.find(unit => Math.hypot(b.x - unit.x, b.y - unit.y) < 18);
+        if (ally) { ally.hp -= b.damage; b.life = 0; burst(ally.x, ally.y, '#ff6b6b', 6); }
+        else if (Math.hypot(b.x - player.x, b.y - player.y) < 20 && player.invulnerable <= 0) {
+          player.hp -= b.damage * player.armor; player.invulnerable = 0.45 * player.recovery; b.life = 0; burst(player.x, player.y, '#ff6b6b', 8);
+        }
+      }
+    }
+    bullets = bullets.filter(b => b.life > 0);
+    allies = allies.filter(ally => ally.hp > 0);
+    enemies = enemies.filter(e => { if (e.hp <= 0) { score++; upgradePoints++; burst(e.x, e.y, '#e76f51', 18); return false; } return true; });
+    if (enemiesToSpawn === 0 && enemies.length === 0) {
+      if (waveBreak === 0) waveBreak = 2.5;
+      else {
+        waveBreak -= dt;
+        if (waveBreak <= 0) {
+          wave++;
+          enemiesToSpawn = 5 + wave * 2;
+          spawnTimer = 0.5;
+          waveBreak = 0;
+          if (wave % 10 === 0) spawnBossWave();
+        }
+      }
+    }
+    for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.vx *= 0.97; p.vy *= 0.97; }
+    particles = particles.filter(p => p.life > 0);
+    if (player.hp <= 0) {
+      running = false; document.getElementById('title').textContent = 'TANK DESTROYED';
+      document.getElementById('message').innerHTML = `Final score: <b>${score}</b> · You reached wave <b>${wave}</b>.`;
+      startButton.textContent = 'PLAY AGAIN'; overlay.classList.remove('hidden');
+    }
+    updateHud();
+  }
+  function drawTank(tank, color, isPlayer = false, isAlly = false) {
+    ctx.save(); ctx.translate(tank.x, tank.y); ctx.rotate(tank.angle);
+    if (tank.boss) ctx.scale(2.2, 2.2);
+    else if (isAlly) ctx.scale(0.68, 0.68);
+    ctx.fillStyle = '#18221e'; ctx.fillRect(-18, -16, 36, 32);
+    ctx.fillStyle = color; ctx.fillRect(-14, -13, 28, 26);
+    ctx.fillStyle = isPlayer || isAlly ? '#d3dfac' : '#ffd6a5'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#202923'; ctx.fillRect(3, -4, 27, 8);
+    ctx.fillStyle = '#ffffff30'; ctx.fillRect(-11, -11, 18, 3);
+    ctx.restore();
+    if (!isPlayer) {
+      const width = tank.boss ? 140 : isAlly ? 30 : 40;
+      const barY = tank.boss ? tank.y - 58 : tank.y - 24;
+      ctx.fillStyle = '#181f1b'; ctx.fillRect(tank.x - width / 2, barY, width, 5);
+      ctx.fillStyle = isAlly ? '#69c9df' : tank.boss ? '#e9c46a' : '#e76f51';
+      ctx.fillRect(tank.x - width / 2, barY, width * Math.max(0, tank.hp / tank.maxHp), 5);
+      if (tank.boss) {
+        ctx.fillStyle = '#f3f5e9'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('BOSS', tank.x, barY - 7);
+      }
+    }
+  }
+  function draw() {
+    ctx.fillStyle = '#293a32'; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(-cameraX, -cameraY);
+    ctx.fillStyle = '#293a32'; ctx.fillRect(cameraX, cameraY, W, H);
+    ctx.strokeStyle = '#ffffff0a'; ctx.lineWidth = 1;
+    const startX = Math.floor(cameraX / 40) * 40, startY = Math.floor(cameraY / 40) * 40;
+    for (let x = startX; x < cameraX + W; x += 40) { ctx.beginPath(); ctx.moveTo(x, cameraY); ctx.lineTo(x, cameraY + H); ctx.stroke(); }
+    for (let y = startY; y < cameraY + H; y += 40) { ctx.beginPath(); ctx.moveTo(cameraX, y); ctx.lineTo(cameraX + W, y); ctx.stroke(); }
+    if (player?.allyFreeMode) {
+      ctx.beginPath(); ctx.arc(player.x, player.y, ALLY_FREE_RADIUS, 0, Math.PI * 2);
+      ctx.strokeStyle = '#69c9df88'; ctx.lineWidth = 2; ctx.setLineDash([10, 8]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    for (const o of obstacles) {
+      ctx.fillStyle = '#19251f'; ctx.fillRect(o.x + 4, o.y + 5, o.w, o.h);
+      ctx.fillStyle = '#66745d'; ctx.fillRect(o.x, o.y, o.w, o.h);
+      ctx.fillStyle = '#87916f'; ctx.fillRect(o.x + 5, o.y + 5, o.w - 10, 7);
+      ctx.strokeStyle = '#3e4e40'; ctx.strokeRect(o.x, o.y, o.w, o.h);
+    }
+    if (bulletsVisible) {
+      for (const b of bullets) { ctx.fillStyle = b.friendly ? '#ffe08a' : '#ff8b73'; ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, Math.PI * 2); ctx.fill(); }
+    }
+    for (const e of enemies) drawTank(e, e.boss ? '#9b3f7a' : '#bf5b48');
+    for (const ally of allies) drawTank(ally, '#55b8c9', false, true);
+    if (player && (player.invulnerable <= 0 || Math.floor(performance.now() / 90) % 2 === 0)) drawTank(player, '#87b879', true);
+    for (const p of particles) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.restore();
+  }
+  function loop(time) {
+    if (!running) return;
+    const dt = Math.min((time - lastTime) / 1000, 0.04); lastTime = time;
+    update(dt); draw();
+    if (running) requestAnimationFrame(loop);
+  }
+  reset(); draw();
+})();
+</script>
+</body>
+</html>

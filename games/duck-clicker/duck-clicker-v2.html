@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8e9b9">
+  <title>Duck Clicker</title>
+
+  <style>
+    /* Change these values to quickly adjust the game's color palette. */
+    :root {
+      color-scheme: light;
+      --ink: #403426;
+      --muted: #85765f;
+      --cream: #fffaf0;
+      --gold: #f5bd46;
+      --green: #63885b;
+      --line: #eadfc8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      margin: 0;
+      padding: 28px 20px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 50% 4%, #fff9df 0, #f8e9b9 55%, #efdaa4 100%);
+      font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .game {
+      display: flex;
+      flex-direction: column;
+      width: min(100%, 960px);
+      height: 100%;
+      min-height: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border: 2px solid #fff;
+      border-radius: 15px;
+      background: #ffe7a0;
+      font-size: 27px;
+      box-shadow: 0 4px 0 #e7d09a;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 4vw, 30px);
+      letter-spacing: -1.2px;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .reset {
+      padding: 9px 13px;
+      border: 1px solid #e6d8b9;
+      border-radius: 12px;
+      color: var(--muted);
+      background: #fff9eb;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .reset:hover {
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .layout {
+      display: grid;
+      flex: 1;
+      min-height: 0;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 24px;
+      background: var(--cream);
+      box-shadow: 0 12px 35px rgba(108, 78, 27, 0.11), 0 3px 0 rgba(181, 143, 65, 0.13);
+    }
+
+    .pond {
+      position: relative;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 27px 20px 20px;
+      background: linear-gradient(180deg, #fff9e8 0%, #fff4d5 72%, #f5e2ad 100%);
+    }
+
+    .pond::before,
+    .pond::after {
+      position: absolute;
+      content: "";
+      pointer-events: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .pond::before {
+      top: 25%;
+      left: 7%;
+      width: 150px;
+      height: 38px;
+      transform: rotate(-19deg);
+    }
+
+    .pond::after {
+      top: 35%;
+      right: 8%;
+      width: 105px;
+      height: 27px;
+      transform: rotate(17deg);
+    }
+
+    .score-label {
+      z-index: 1;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .score {
+      z-index: 1;
+      width: 100%;
+      margin: 4px 0 0;
+      font-size: clamp(46px, 9vw, 72px);
+      line-height: 1.06;
+      letter-spacing: -0.055em;
+      text-align: center;
+      white-space: nowrap;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-unit {
+      margin: 5px 0 4px;
+      color: #a28d67;
+      font-size: 14px;
+    }
+
+    .duck-button {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 235px;
+      height: 235px;
+      margin: 4px 0 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .duck-button::before {
+      position: absolute;
+      inset: 23px;
+      content: "";
+      border: 3px dashed rgba(202, 166, 87, 0.35);
+      border-radius: 50%;
+      transition: transform 0.25s ease;
+    }
+
+    .duck-button:hover::before {
+      transform: rotate(12deg) scale(1.04);
+    }
+
+    .duck-art {
+      display: block;
+      width: 190px;
+      height: 190px;
+      overflow: visible;
+      filter: drop-shadow(0 13px 5px rgba(118, 83, 33, 0.15));
+      transform-origin: 50% 68%;
+      transition: transform 0.13s ease;
+      user-select: none;
+    }
+
+    .duck-button:hover .duck-art {
+      transform: translateY(-5px) rotate(-5deg);
+    }
+
+    .duck-button:active .duck-art,
+    .duck-button.boop .duck-art {
+      transform: scale(0.88) rotate(8deg);
+    }
+
+    .inline-icon {
+      display: inline-block;
+      width: 17px;
+      height: 17px;
+      vertical-align: -3px;
+    }
+
+    .brand-art {
+      width: 32px;
+      height: 32px;
+    }
+
+    .upgrade-icon svg {
+      width: 27px;
+      height: 27px;
+      fill: none;
+      stroke: #84632e;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .hint {
+      z-index: 1;
+      margin: 0;
+      color: #98825b;
+      font-size: 13px;
+    }
+
+    .stats {
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 17px;
+    }
+
+    .rebirth-area {
+      z-index: 1;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .rebirth-area p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .rebirth-area button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stat-pill {
+      padding: 8px 12px;
+      border: 1px solid #f0e3c5;
+      border-radius: 999px;
+      color: #796747;
+      background: rgba(255, 255, 255, 0.65);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .shop-menus {
+      display: grid;
+      align-content: start;
+      gap: 18px;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .shop-menus[hidden] {
+      display: none;
+    }
+
+    .layout.upgrades-closed {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    }
+
+    .shop {
+      padding: 23px;
+    }
+
+    .shop-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      margin-bottom: 17px;
+    }
+
+    .shop h2 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.6px;
+    }
+
+    .shop-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .income {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .upgrade-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .upgrade {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      min-height: 76px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: var(--ink);
+      background: #fffdf8;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .upgrade:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #e4bf68;
+      background: #fff9e9;
+    }
+
+    .upgrade:disabled {
+      opacity: 0.57;
+      cursor: not-allowed;
+    }
+
+    .upgrade-icon {
+      flex: 0 0 42px;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: #fff0c8;
+      font-size: 23px;
+    }
+
+    .upgrade-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .upgrade-name,
+    .upgrade-desc,
+    .upgrade-level,
+    .upgrade-cost {
+      display: block;
+    }
+
+    .upgrade-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .upgrade-desc {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .upgrade-right {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .upgrade-level {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .upgrade-cost {
+      margin-top: 3px;
+      color: #a26b18;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .milestone {
+      margin-top: 17px;
+      padding: 14px;
+      border-radius: 15px;
+      background: #f5f0e3;
+    }
+
+    .milestone-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: #786b55;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .bar {
+      height: 8px;
+      margin-top: 9px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #e3dac6;
+    }
+
+    .bar-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #f3c24e, #f39c45);
+      transition: width 0.25s;
+    }
+
+    .footer {
+      margin: 14px 4px 0;
+      color: #958363;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .float {
+      position: absolute;
+      z-index: 4;
+      color: #9a6515;
+      font-size: 20px;
+      font-weight: 900;
+      text-shadow: 0 2px white;
+      pointer-events: none;
+      animation: float-up 0.75s ease-out forwards;
+    }
+
+    @keyframes float-up {
+      from {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(0.8);
+      }
+
+      to {
+        opacity: 0;
+        transform: translate(-50%, -78px) scale(1.15);
+      }
+    }
+
+    @media (max-width: 690px) {
+      body {
+        padding: 18px 13px;
+        place-items: start center;
+      }
+
+      .layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .layout.upgrades-closed {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .layout.upgrades-closed > .shop-menus:first-child {
+        grid-column: 1 / -1;
+      }
+
+      .pond {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        min-height: 0;
+        justify-content: safe center;
+      }
+
+      .duck-button {
+        width: 205px;
+        height: 205px;
+      }
+
+      .duck-art {
+        width: 168px;
+        height: 168px;
+      }
+
+      .shop {
+        padding: 19px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    :root {
+      --ink: #f5f5f5;
+      --muted: #aaa;
+      --cream: #171717;
+      --gold: #fff;
+      --green: #b8d9b4;
+      --line: #383838;
+    }
+
+    body {
+      color: var(--ink);
+      background: radial-gradient(ellipse at 50% 4%, #292929 0, #111 58%, #050505 100%);
+    }
+
+    .brand-icon {
+      border-color: #555;
+      background: #252525;
+      box-shadow: 0 4px 0 #080808;
+    }
+
+    .reset {
+      border-color: #444;
+      color: #bbb;
+      background: #202020;
+    }
+
+    .reset:hover {
+      color: #fff;
+      background: #303030;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .admin-dialog {
+      width: min(90vw, 360px);
+      padding: 24px;
+      border: 1px solid #444;
+      border-radius: 20px;
+      color: var(--ink);
+      background: #202020;
+    }
+
+    .admin-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.7);
+    }
+
+    .admin-dialog h2 {
+      margin: 0 0 16px;
+    }
+
+    .admin-dialog form:not([hidden]) {
+      display: grid;
+      gap: 10px;
+    }
+
+    .admin-dialog input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #555;
+      border-radius: 10px;
+      color: #fff;
+      background: #111;
+      font: inherit;
+    }
+
+    .admin-message {
+      min-height: 1.2em;
+      color: #f0ce82;
+      font-size: 13px;
+    }
+
+    .admin-close {
+      margin-top: 12px;
+    }
+
+    .card {
+      border-color: #333;
+      background: #171717;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), 0 3px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .pond {
+      background: linear-gradient(180deg, #252525 0%, #1a1a1a 72%, #111 100%);
+    }
+
+    .pond::before,
+    .pond::after {
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .score-unit,
+    .hint,
+    .footer {
+      color: #aaa;
+    }
+
+    .duck-button::before {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .duck-art {
+      filter: drop-shadow(0 13px 5px rgba(0, 0, 0, 0.45));
+    }
+
+    .stat-pill {
+      border-color: #3a3a3a;
+      color: #ccc;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .upgrade {
+      border-color: #383838;
+      color: #f5f5f5;
+      background: #222;
+    }
+
+    .upgrade:hover:not(:disabled) {
+      border-color: #777;
+      background: #2d2d2d;
+    }
+
+    .upgrade:disabled {
+      opacity: 0.48;
+    }
+
+    .upgrade-icon {
+      background: #333;
+    }
+
+    .upgrade-icon svg {
+      stroke: #eee;
+    }
+
+    .upgrade-cost {
+      color: #f0ce82;
+    }
+
+    .milestone {
+      background: #242424;
+    }
+
+    .milestone-top {
+      color: #ccc;
+    }
+
+    .bar {
+      background: #444;
+    }
+
+    .bar-fill {
+      background: linear-gradient(90deg, #eee, #999);
+    }
+
+    .float {
+      color: #fff;
+      text-shadow: 0 2px #111;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #444;
+      border-radius: 12px;
+      color: #bbb;
+      background: #202020;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .tab[aria-selected="true"] {
+      border-color: #aaa;
+      color: #fff;
+      background: #383838;
+    }
+
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .pond {
+      grid-column: 1;
+      grid-row: 1;
+      justify-content: safe center;
+    }
+
+    .pond[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg class="brand-art" viewBox="0 0 48 48"><path d="M7 29c0-8 7-14 17-14 6 0 10 2 13 7 2 3 3 7 2 11-2 7-9 11-19 11-8 0-13-5-13-15Z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><circle cx="33" cy="23" r="2" fill="#111"/><path d="m39 27 8 3-8 3" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <h1>Duck Clicker</h1>
+          <p class="subtitle">A tiny pond. A very productive duck.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="reset" id="admin-open" type="button">Admin</button>
+        <button class="reset" id="reset" type="button" title="Start a fresh pond">↻ Start over</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Game sections">
+      <button class="tab" id="duck-tab" type="button" role="tab" aria-selected="true" aria-controls="pond">Duck</button>
+      <button class="tab" id="shop-tab" type="button" role="tab" aria-selected="false" aria-controls="duck-shop" tabindex="-1">Duck shop</button>
+      <button class="tab" id="upgrades-tab" type="button" role="tab" aria-selected="false" aria-controls="shop-menus" tabindex="-1">Upgrades</button>
+    </nav>
+
+    <div class="layout" id="layout">
+      <div class="shop-menus" id="duck-shop" role="tabpanel" aria-labelledby="shop-tab" hidden>
+        <section class="card shop">
+          <div class="shop-head">
+            <div>
+              <h2>Duck shop</h2>
+              <p>Put those ducks to work.</p>
+            </div>
+            <span class="income" id="income">+0.0 ducks / sec</span>
+          </div>
+
+          <div class="upgrade-list" id="upgrades"></div>
+
+          <div class="milestone">
+            <div class="milestone-top">
+              <span id="milestone-title">Next: First dozen</span>
+              <span id="milestone-count">0 / 12</span>
+            </div>
+            <div class="bar"><div class="bar-fill" id="progress"></div></div>
+          </div>
+
+          <p class="footer">Your pond is saved automatically <svg class="inline-icon" viewBox="0 0 24 24" aria-label="nest"><path d="M3 14c2 5 5 7 9 7s7-2 9-7M5 12c3 3 11 3 14 0M8 10c2 2 6 2 8 0M10 8l2-3 2 3" fill="none" stroke="#a47d3c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        </section>
+      </div>
+
+      <section class="card pond" id="pond" role="tabpanel" aria-labelledby="duck-tab">
+        <div class="score-label">Your duck flock</div>
+        <div class="score" id="eggs">0</div>
+        <div class="score-unit">ducks</div>
+
+        <button class="duck-button" id="duck" type="button" aria-label="Click the duck to collect eggs">
+          <svg class="duck-art" viewBox="0 0 241 171" role="img" aria-label="A simple white duck with an orange bill">
+            <path d="M110 119c-5 5-8 12-8 20-8-1-15 3-15 11 0 6 5 11 11 11 8 0 13-6 13-14 9 1 15-5 15-14v-10Z" fill="#f5ae18"/>
+            <path d="M142 60 96 49C69 41 46 56 46 81c0 19 12 32 31 37l56 14c25 6 44-7 46-31l3-28c9-3 15-11 15-22 0-17-14-32-30-32-15 0-26 11-26 25Z" fill="#fff" stroke="#a6a690" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M189 40c13-1 29 4 29 15 0 10-10 16-21 14l-10-2c-8-2-12-7-11-13 1-8 5-12 13-14Z" fill="#ffa900"/>
+            <circle cx="183" cy="32" r="6" fill="#000"/>
+            <circle cx="174" cy="44" r="6" fill="#000"/>
+          </svg>
+        </button>
+
+                  <p class="hint">Click your duck to collect ducks!</p>
+        <div class="stats">
+          <span class="stat-pill" id="click-rate">2 per click</span>
+          <span class="stat-pill" id="dps-rate">0.0 DPS</span>
+          <span class="stat-pill" id="total-stat">0 ducks collected</span>
+        </div>
+        <div class="rebirth-area">
+          <button class="reset" id="rebirth" type="button" disabled>Rebirth</button>
+          <p id="rebirth-info">0 rebirths · 1× clicks and DPS · Requires 10,000 ducks</p>
+        </div>
+      </section>
+
+      <div class="shop-menus" id="shop-menus" role="tabpanel" aria-labelledby="upgrades-tab" hidden>
+        <section class="card shop" aria-label="Click upgrades">
+          <div class="shop-head">
+            <div>
+              <h2>Click upgrades</h2>
+              <p>Collect more ducks with every click.</p>
+            </div>
+          </div>
+          <div class="upgrade-list" id="click-upgrades"></div>
+        </section>
+
+      <section class="card shop" id="producer-bonuses" aria-label="Duck production upgrades" hidden>
+        <div class="shop-head">
+          <div>
+            <h2>Duck production upgrades</h2>
+            <p>Boost the ducks you already own.</p>
+          </div>
+        </div>
+        <div class="upgrade-list" id="producer-upgrades"></div>
+      </section>
+
+      </div>
+    </div>
+  </main>
+
+  <dialog class="admin-dialog" id="admin-dialog" aria-labelledby="admin-title">
+    <h2 id="admin-title">Admin</h2>
+    <form id="admin-login">
+      <label for="admin-password">Password</label>
+      <input id="admin-password" type="password" autocomplete="off" required>
+      <button class="reset" type="submit">Unlock</button>
+    </form>
+    <form id="admin-controls" hidden>
+      <label for="admin-amount">Ducks to add</label>
+      <input id="admin-amount" type="number" min="1" max="1000000000000" step="1" value="1000" required>
+      <button class="reset" type="submit">Add ducks</button>
+    </form>
+    <p class="admin-message" id="admin-message" role="status"></p>
+    <button class="reset admin-close" id="admin-close" type="button">Close</button>
+  </dialog>
+
+  <script>
+    (() => {
+      // GAME SETTINGS: edit these values to customize upgrades and milestones.
+      const SAVE_KEY = 'duck-clicker-save-v1';
+      const UPGRADES = [
+        { id: 'click', name: 'Stronger Click', description: '2× ducks per click', baseCost: 25, costGrowth: 10, clickPower: 2 },
+        { id: 'duckling', name: 'Duckling', description: '+0.2 DPS (ducks per second)', baseCost: 10, costGrowth: 1.5, dps: 0.2 },
+        { id: 'duck', name: 'Duck', description: '+1 DPS (ducks per second)', baseCost: 100, costGrowth: 1.5, dps: 1 },
+        { id: 'pond', name: 'Duck Pond', description: '+10 DPS (ducks per second)', baseCost: 1000, costGrowth: 1.5, dps: 10 },
+        { id: 'mine', name: 'Duck Mine', description: '+25 DPS (ducks per second)', baseCost: 10000, costGrowth: 1.5, dps: 25 },
+        { id: 'ducklingBonus', name: 'Duckling Training', description: '+1% total DPS per duckling', baseCost: 50, costGrowth: 2, bonusTarget: 'duckling', bonusMultiplier: 0.01 },
+        { id: 'duckBonus', name: 'Duck Training', description: '+1% total DPS per duck', baseCost: 500, costGrowth: 2, bonusTarget: 'duck', bonusMultiplier: 0.01 },
+        { id: 'pondBonus', name: 'duck pond', description: '+1% total DPS per duck pond', baseCost: 5000, costGrowth: 2, bonusTarget: 'pond', bonusMultiplier: 0.01 }
+      ];
+      const MILESTONES = [12, 50, 150, 500, 1500, 5000, 15000, 50000, 150000, 500000];
+      const REBIRTH_BASE_COST = 10000;
+      const TICK_INTERVAL_MS = 1000;
+      const MAX_OFFLINE_TICK_SECONDS = 5;
+      const eggIcon = '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.2 0 7 6.2 7 11a7 7 0 1 1-14 0c0-4.8 3.8-11 7-11Z" fill="#fff" stroke="#b99554" stroke-width="1.8"/></svg>';
+
+      const createFreshState = () => ({
+        eggs: 0,
+        total: 0,
+        rebirths: 0,
+        levels: Object.fromEntries(UPGRADES.map((upgrade) => [upgrade.id, 0]))
+      });
+
+      let state = createFreshState();
+
+      // Restore the saved game when browser storage is available.
+      try {
+        const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (saved && Number.isFinite(saved.eggs) && Number.isFinite(saved.total) && saved.levels) {
+          state.eggs = Math.max(0, saved.eggs);
+          state.total = Math.max(0, saved.total);
+          if (Number.isSafeInteger(saved.rebirths) && saved.rebirths >= 0) {
+            state.rebirths = saved.rebirths;
+          }
+
+          for (const upgrade of UPGRADES) {
+            state.levels[upgrade.id] = Math.max(0, Math.floor(Number(saved.levels[upgrade.id]) || 0));
+          }
+        }
+      } catch (_) {
+        // Storage can be unavailable; the game still works for this session.
+      }
+
+      const getElement = (id) => document.getElementById(id);
+      const formatNumber = (number) => Math.floor(number).toLocaleString();
+
+      const getUpgradeCost = (upgrade) =>
+        Math.ceil(upgrade.baseCost * Math.pow(upgrade.costGrowth, state.levels[upgrade.id]));
+
+      const getRebirthMultiplier = () => state.rebirths + 1;
+      const getRebirthCost = () => REBIRTH_BASE_COST * 10 ** state.rebirths;
+      const getClickPower = () => 2 * 2 ** state.levels.click * getRebirthMultiplier();
+      const getEggsPerSecond = () => {
+        const baseDps = UPGRADES.reduce(
+          (total, upgrade) => total + state.levels[upgrade.id] * (
+            (upgrade.dps || 0) + (upgrade.bonusTarget ? state.levels[upgrade.bonusTarget] * (upgrade.bonusDps || 0) : 0)
+          ),
+          0
+        );
+        const bonus = UPGRADES.reduce(
+          (total, upgrade) => total + state.levels[upgrade.id] * (
+            (upgrade.dpsMultiplier || 0) + (upgrade.bonusTarget ? state.levels[upgrade.bonusTarget] * (upgrade.bonusMultiplier || 0) : 0)
+          ),
+          0
+        );
+        return baseDps * (1 + bonus) * getRebirthMultiplier();
+      };
+      const formatRate = (number) => number.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+      function saveGame() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        } catch (_) {
+          // Ignore blocked storage.
+        }
+      }
+
+      function getUpgradeArt(id) {
+        const drawings = {
+          click: '<svg viewBox="0 0 32 32"><path d="M12 15V7a3 3 0 0 1 6 0v7h4a5 5 0 0 1 5 5v3a7 7 0 0 1-7 7h-5a7 7 0 0 1-6-3l-4-6a3 3 0 0 1 4-4l3 2Z"/><path d="M22 5v5M19.5 7.5h5"/></svg>',
+          duck: '<svg viewBox="0 0 32 32"><path d="M3 20c0-5 5-9 11-9 3 0 5 1 7 3 1-4 3-7 6-7s5 2 5 5c0 3-2 5-5 5 2 2 3 4 3 6 0 4-5 7-13 7S3 27 3 23v-3Z" fill="#fff"/><circle cx="27" cy="11" r="1" fill="#111"/><path d="m31 15 1 2-1 2" fill="#fff"/></svg>',
+          nest: '<svg viewBox="0 0 32 32"><path d="M5 18c2 7 7 10 12 10s10-3 12-10M7 17c4 3 14 3 18 0M10 12c4 2 8 2 12 0M12 9l4-5 4 5"/><path d="M12 20c1-3 3-5 5-5s4 2 5 5"/></svg>',
+          duckling: '<svg viewBox="0 0 32 32"><path d="M5 22c0-6 5-10 11-10s11 4 11 10-5 8-11 8S5 28 5 22Z" fill="#fff"/><circle cx="21" cy="9" r="6" fill="#fff"/><path d="m26 9 5 2-5 2" fill="#fff"/><circle cx="22" cy="8" r="1" fill="#111"/></svg>',
+          pond: '<svg viewBox="0 0 32 32"><path d="M4 25c7-4 17-4 24 0M7 20c5-3 13-3 18 0"/><path d="M16 20V7m0 7c-5-1-7-4-7-8 5 0 8 3 7 8Zm0 4c5-1 7-4 7-8-5 0-8 3-7 8Z" fill="#b5c77a"/></svg>',
+          mine: '<svg viewBox="0 0 32 32"><path d="M3 27V13L16 5l13 8v14H3Z"/><path d="M10 27v-8a6 6 0 0 1 12 0v8M6 13h20"/></svg>'
+        };
+        return drawings[id] || '';
+      }
+
+      function renderUpgradeList(elementId, upgrades) {
+        getElement(elementId).innerHTML = upgrades.map((upgrade) => {
+          const cost = getUpgradeCost(upgrade);
+          const level = state.levels[upgrade.id];
+          const disabled = state.eggs < cost ? 'disabled' : '';
+
+          return `
+            <button class="upgrade" type="button" data-upgrade="${upgrade.id}" ${disabled}
+              aria-label="Buy ${upgrade.name} for ${formatNumber(cost)} ducks">
+              <span class="upgrade-icon" aria-hidden="true">${getUpgradeArt(upgrade.bonusTarget || upgrade.id)}</span>
+              <span class="upgrade-copy">
+                <span class="upgrade-name">${upgrade.name}</span>
+                <span class="upgrade-desc">${upgrade.description}</span>
+              </span>
+              <span class="upgrade-right">
+                <span class="upgrade-level">Lv. ${level}</span>
+                <span class="upgrade-cost">${eggIcon} ${formatNumber(cost)}</span>
+              </span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderUpgrades() {
+        renderUpgradeList('click-upgrades', UPGRADES.filter((upgrade) => upgrade.clickPower));
+        renderUpgradeList('upgrades', UPGRADES.filter((upgrade) => upgrade.dps || upgrade.dpsMultiplier));
+        const unlockedBonuses = UPGRADES.filter((upgrade) => upgrade.bonusTarget && state.levels[upgrade.bonusTarget] > 0);
+        getElement('producer-bonuses').hidden = unlockedBonuses.length === 0;
+        renderUpgradeList('producer-upgrades', unlockedBonuses);
+      }
+
+      function renderMilestone() {
+        const nextMilestone = MILESTONES.find((goal) => state.total < goal);
+        const milestoneIndex = MILESTONES.indexOf(nextMilestone);
+        const previousMilestone = milestoneIndex > 0 ? MILESTONES[milestoneIndex - 1] : 0;
+        const progress = nextMilestone
+          ? Math.min(100, ((state.total - previousMilestone) / (nextMilestone - previousMilestone)) * 100)
+          : 100;
+
+        getElement('milestone-title').textContent = nextMilestone
+          ? `Next: ${formatNumber(nextMilestone)} eggs`
+          : 'Egg legend! Keep going!';
+        getElement('milestone-count').textContent = nextMilestone
+          ? `${formatNumber(state.total)} / ${formatNumber(nextMilestone)}`
+          : `${formatNumber(state.total)} eggs`;
+        getElement('progress').style.width = `${progress}%`;
+      }
+
+      function fitScore() {
+        const score = getElement('eggs');
+        score.style.fontSize = '';
+        const maxSize = parseFloat(getComputedStyle(score).fontSize);
+        if (!score.clientWidth || score.scrollWidth <= score.clientWidth) return;
+
+        let low = 1;
+        let high = maxSize;
+        for (let i = 0; i < 12; i++) {
+          const size = (low + high) / 2;
+          score.style.fontSize = `${size}px`;
+          if (score.scrollWidth <= score.clientWidth) low = size;
+          else high = size;
+        }
+        score.style.fontSize = `${low}px`;
+      }
+
+      function render() {
+        getElement('eggs').textContent = formatNumber(state.eggs);
+        fitScore();
+        getElement('click-rate').textContent = `${formatNumber(getClickPower())} per click`;
+        getElement('dps-rate').textContent = `${formatRate(getEggsPerSecond())} DPS`;
+        getElement('total-stat').textContent = `${formatNumber(state.total)} ducks collected`;
+        getElement('income').textContent = `+${formatRate(getEggsPerSecond())} ducks / sec`;
+        getElement('rebirth').disabled = state.eggs < getRebirthCost();
+        getElement('rebirth-info').textContent = `${formatNumber(state.rebirths)} rebirths · ${formatNumber(getRebirthMultiplier())}× clicks and DPS · Requires ${formatNumber(getRebirthCost())} ducks`;
+
+        renderUpgrades();
+        renderMilestone();
+      }
+
+      function showEggPopup(amount, x, y) {
+        const popup = document.createElement('span');
+        popup.className = 'float';
+        popup.textContent = `+${formatNumber(amount)} ducks`;
+        popup.style.left = `${x}px`;
+        popup.style.top = `${y}px`;
+        getElement('pond').appendChild(popup);
+        popup.addEventListener('animationend', () => popup.remove(), { once: true });
+      }
+
+      function collectEggs(amount, x, y) {
+        state.eggs += amount;
+        state.total += amount;
+        render();
+        saveGame();
+
+        if (x !== undefined && y !== undefined) {
+          showEggPopup(amount, x, y);
+        }
+      }
+
+      getElement('duck').addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && event.repeat) event.preventDefault();
+      });
+
+      getElement('duck').addEventListener('click', (event) => {
+        const pondBounds = getElement('pond').getBoundingClientRect();
+        collectEggs(
+          getClickPower(),
+          event.clientX - pondBounds.left,
+          event.clientY - pondBounds.top
+        );
+
+        const duckButton = getElement('duck');
+        duckButton.classList.remove('boop');
+        void duckButton.offsetWidth;
+        duckButton.classList.add('boop');
+      });
+
+      getElement('layout').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-upgrade]');
+        if (!button) return;
+
+        const upgrade = UPGRADES.find((item) => item.id === button.dataset.upgrade);
+        if (!upgrade) return;
+
+        const cost = getUpgradeCost(upgrade);
+        if (state.eggs < cost) return;
+
+        state.eggs -= cost;
+        state.levels[upgrade.id]++;
+        render();
+        saveGame();
+      });
+
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      function selectTab(selected) {
+        for (const tab of tabs) {
+          const active = tab === selected;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          getElement(tab.getAttribute('aria-controls')).hidden = !active;
+        }
+        if (selected.id === 'duck-tab') fitScore();
+      }
+
+      for (const tab of tabs) {
+        tab.addEventListener('click', () => selectTab(tab));
+        tab.addEventListener('keydown', (event) => {
+          const index = tabs.indexOf(tab);
+          let next;
+          if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+          else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          selectTab(tabs[next]);
+          tabs[next].focus();
+        });
+      }
+
+      const adminDialog = getElement('admin-dialog');
+      const adminLogin = getElement('admin-login');
+      const adminControls = getElement('admin-controls');
+      const adminMessage = getElement('admin-message');
+
+      getElement('admin-open').addEventListener('click', () => adminDialog.showModal());
+      getElement('admin-close').addEventListener('click', () => adminDialog.close());
+      adminDialog.addEventListener('close', () => {
+        adminLogin.reset();
+        adminControls.reset();
+        adminLogin.hidden = false;
+        adminControls.hidden = true;
+        adminMessage.textContent = '';
+      });
+
+      adminLogin.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const password = getElement('admin-password').value;
+        const key = [69, 75, 94, 71, 79, 75, 70];
+        const valid = password.length === key.length &&
+          key.every ( (value, index) => (password.charCodeAt(index) ^ 42) === value );
+        getElement('admin-password').value = '';
+        if (!valid) {
+          adminMessage.textContent = 'Incorrect password.';
+          return;
+        }
+        adminLogin.hidden = true;
+        adminControls.hidden = false;
+        adminMessage.textContent = '';
+        getElement('admin-amount').focus();
+      });
+
+      adminControls.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const amount = Number(getElement('admin-amount').value);
+        if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1000000000000) return;
+        collectEggs(amount);
+        adminMessage.textContent = `Added ${formatNumber(amount)} ducks.`;
+      });
+
+      getElement('rebirth').addEventListener('click', () => {
+        if (state.eggs < getRebirthCost()) return;
+        if (!window.confirm('Rebirth? Your ducks, collected total, and upgrades will reset. Your click power and DPS multiplier will permanently increase by 1×.')) return;
+
+        const rebirths = state.rebirths + 1;
+        state = createFreshState();
+        state.rebirths = rebirths;
+        lastTick = Date.now();
+        saveGame();
+        render();
+      });
+
+      getElement('reset').addEventListener('click', () => {
+        if (!window.confirm('Start over? Your ducks, upgrades, and rebirths will be reset.')) return;
+
+        state = createFreshState();
+        lastTick = Date.now();
+        saveGame();
+        render();
+      });
+
+      // Passive egg production. Capping elapsed time avoids huge jumps after a long pause.
+      let lastTick = Date.now();
+      window.setInterval(() => {
+        const now = Date.now();
+        const elapsedSeconds = Math.min(
+          (now - lastTick) / 1000,
+          MAX_OFFLINE_TICK_SECONDS
+        );
+        lastTick = now;
+
+        const earned = getEggsPerSecond() * elapsedSeconds;
+        if (earned > 0) {
+          state.eggs += earned;
+          state.total += earned;
+          render();
+          saveGame();
+        }
+      }, TICK_INTERVAL_MS);
+
+      render();
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(fitScore).observe(getElement('pond'));
+      } else {
+        window.addEventListener('resize', fitScore);
+      }
+    })();
+  </script>
+</body>
+</html>
