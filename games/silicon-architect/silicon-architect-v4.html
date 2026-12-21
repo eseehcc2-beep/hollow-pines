@@ -1,0 +1,969 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Silicon Architect V4</title><style>:root{--bg:#121318;--bg2:#17181f;--panel:#1c1e26;--panel2:#22252f;--line:#2c3040;--line2:#3a3f52;--tx:#d9dce6;--tx2:#9aa0b4;--tx3:#6b7187;--acc:#8b7cf6;--acc2:#5b9cf5;--ok:#3ecf8e;--warn:#f0b54a;--bad:#f2546e;--hi:#4da3ff;font-size:13px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,Ubuntu,"DejaVu Sans",sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line2);border-radius:5px;padding:5px 10px;cursor:pointer;color:var(--tx)}
+button:hover{border-color:var(--acc);background:#272a36}
+button.pri{background:linear-gradient(180deg,#6d5ef0,#5848d6);border-color:#7a6cf5;color:#fff}
+button.pri:hover{background:linear-gradient(180deg,#7b6df5,#6152e0)}
+button.sm{padding:2px 7px;font-size:12px}
+button.on{border-color:var(--acc);color:#fff;background:#2c2747}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{background:#14151b;border:1px solid var(--line2);border-radius:4px;padding:4px 6px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+input[type=color]{padding:0;width:34px;height:26px}
+input[type=range]{padding:0}
+textarea{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:12px}
+.mono{font-family:"DejaVu Sans Mono",Consolas,monospace}
+#hdr{height:42px;display:flex;align-items:center;gap:14px;padding:0 12px;background:linear-gradient(180deg,#1b1c24,#15161c);border-bottom:1px solid var(--line)}
+#brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:2px;font-size:13px;color:#e8e6ff;white-space:nowrap}
+#brand i{display:inline-block;width:18px;height:18px;border:2px solid var(--acc);border-radius:3px;position:relative;box-shadow:0 0 8px #8b7cf655}
+#brand i:after{content:"";position:absolute;inset:3px;background:var(--acc2);border-radius:1px}
+#nav{display:flex;gap:2px;flex:1;overflow-x:auto}
+#nav button{background:none;border:none;border-bottom:2px solid transparent;border-radius:0;padding:12px 10px 10px;color:var(--tx2);white-space:nowrap}
+#nav button:hover{color:var(--tx)}
+#nav button.on{color:#fff;border-bottom-color:var(--acc)}
+#hstat{display:flex;gap:12px;color:var(--tx2);font-size:12px;white-space:nowrap;align-items:center}
+#hstat b{color:var(--tx)}
+#main{position:absolute;top:42px;left:0;right:0;bottom:0}
+.sec{position:absolute;inset:0;display:none;overflow:auto}
+.sec.on{display:block}
+.pad{padding:16px 20px}
+.subnav{display:flex;gap:4px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--bg2);position:sticky;top:0;z-index:3}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:14px;color:#ecebff;font-weight:600}
+h2{font-size:18px;margin:0 0 4px;font-weight:600;color:#f0efff}
+.sub{color:var(--tx2);margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.row label{color:var(--tx2);min-width:110px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px}
+.kv span:nth-child(odd){color:var(--tx2)}
+.kv span:nth-child(even){font-family:"DejaVu Sans Mono",Consolas,monospace;color:#e6e8f2}
+table.t{border-collapse:collapse;width:100%}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}
+table.t th{color:var(--tx2);font-weight:500;font-size:12px}
+.tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;background:#272a36;color:var(--tx2);border:1px solid var(--line2)}
+.tag.ok{color:var(--ok);border-color:#2a6b52}.tag.bad{color:var(--bad);border-color:#7a2c3c}.tag.warn{color:var(--warn);border-color:#6d5522}.tag.acc{color:#c4b9ff;border-color:#4c43a0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--tx3)}
+.big{font-size:22px;font-weight:600;font-family:"DejaVu Sans Mono",Consolas,monospace}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.stat small{display:block;color:var(--tx2);font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+/* workspace */
+#ws{display:none;position:absolute;inset:0}
+#ws.on{display:flex}
+#pal{width:150px;background:var(--bg2);border-right:1px solid var(--line);overflow-y:auto;padding:6px}
+#pal h4{margin:10px 4px 4px;font-size:10px;letter-spacing:1.2px;color:var(--tx3);text-transform:uppercase;font-weight:600}
+#pal button{display:block;width:100%;text-align:left;margin:2px 0;padding:4px 8px;font-size:12px;background:var(--panel)}
+#pal button.on{border-color:var(--acc);background:#2a2545}
+#wsmid{flex:1;display:flex;flex-direction:column;min-width:0}
+#wsbar{display:flex;gap:6px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--line);background:var(--bg2);flex-wrap:wrap}
+#wsbar .sep{width:1px;height:20px;background:var(--line2);margin:0 3px}
+#cwrap{flex:1;position:relative;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:default}
+#crumb{position:absolute;left:10px;top:8px;background:#1c1e26e8;border:1px solid var(--line2);border-radius:6px;padding:4px 10px;display:none;gap:8px;align-items:center}
+#hint{position:absolute;left:10px;bottom:8px;color:var(--tx3);font-size:11px;pointer-events:none}
+#insp{width:260px;background:var(--bg2);border-left:1px solid var(--line);overflow-y:auto;padding:10px}
+#insp h4{margin:12px 0 6px;font-size:10px;letter-spacing:1.2px;color:var(--tx3);text-transform:uppercase}
+#insp .kv{font-size:12px}
+.warnlist{font-size:12px;max-height:140px;overflow:auto}
+.warnlist div{padding:2px 0;border-bottom:1px dashed var(--line)}
+/* toast, modal */
+#toast{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;z-index:50}
+#toast div{background:#23263a;border:1px solid var(--acc);border-radius:6px;padding:8px 12px;max-width:360px;box-shadow:0 6px 20px #0008}
+#modal{position:fixed;inset:0;background:#05060acc;display:none;align-items:center;justify-content:center;z-index:40}
+#modal.on{display:flex}
+#mbox{background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:18px;min-width:380px;max-width:760px;max-height:86vh;overflow:auto;box-shadow:0 20px 60px #000a}
+#mbox h3{margin:0 0 12px}
+.list{display:flex;flex-direction:column;gap:6px}
+.li{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.li .grow{flex:1;min-width:0}
+.li b{color:#eeeeff}
+.li small{color:var(--tx2)}
+.tt td.p{background:#173a2c}.tt td.f{background:#4a1c26}
+.chk div{padding:3px 0}
+.chk .y:before{content:"✔ ";color:var(--ok)}.chk .n:before{content:"○ ";color:var(--tx3)}.chk .x:before{content:"✖ ";color:var(--bad)}
+canvas.ed{background:#101116;border:1px solid var(--line);border-radius:6px;display:block}
+.lay{display:flex;gap:12px;align-items:flex-start}
+.help p{max-width:820px;line-height:1.55;color:#c6c9d6}
+.help h3{margin-top:18px}
+.tree{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.tnode{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px}
+.tnode.done{border-color:#2a6b52}.tnode.avail{border-color:#4c43a0}
+.bar{height:6px;background:#2a2d3a;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2c3040;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+
+@media(max-width:1440px){#nav button{padding:12px 7px 10px;font-size:13px}#brand{letter-spacing:1px}}
+
+@media (max-width:1600px){#nav button{padding:12px 4px 10px;font-size:12.5px}#nav{gap:1px}#hstat{gap:8px}#hdr{gap:10px}}
+</style></head><body><div id="hdr">
+  <div id="brand"><i></i>SILICON ARCHITECT</div>
+  <div id="nav"></div>
+  <div id="hstat"><span id="hco" class="dim">No company</span><span>Week <b id="hweek">0</b></span><span>Cash <b id="hcash">$0</b></span><button class="sm" id="hsave" title="Save now (Ctrl+S)">Save</button></div>
+</div>
+<div id="main">
+  <div id="ws" class="sec">
+    <div id="pal"></div>
+    <div id="wsmid">
+      <div id="wsbar"></div>
+      <div id="cwrap"><canvas id="cv"></canvas><div id="crumb"></div><div id="hint">Wheel: zoom · Right/middle-drag or Space+drag: pan · Drag from a pin: wire · R rotate · Del delete · Ctrl+C/V/Z/Y</div></div>
+    </div>
+    <div id="insp"></div>
+  </div>
+  <div id="s-notebook" class="sec"></div>
+  <div id="s-blueprints" class="sec"></div>
+  <div id="s-bench" class="sec"></div>
+  <div id="s-hw" class="sec"></div>
+  <div id="s-mfg" class="sec"></div>
+  <div id="s-company" class="sec"></div>
+  <div id="s-sales" class="sec"></div>
+  <div id="s-pc" class="sec"></div>
+  <div id="s-help" class="sec"></div>
+</div>
+<div id="modal"><div id="mbox"></div></div>
+<div id="toast"></div>
+<input type="file" id="fimp" accept=".json,application/json" style="display:none">
+<script>"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt$=n=>(n<0?'-':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const SA={};window.SA=SA;
+let G;
+function freshState(){return{v:1,nid:1,designs:{main:{id:'main',name:'Main',comps:[],wires:[]}},cur:{kind:'d',id:'main'},
+ blueprints:{},bench:{},notebook:{mode:'simple',done:{}},
+ company:null,products:[],week:0,cash:250000,history:[],reviews:[],news:[],
+ gpu:{cus:8,sp:64,clock:900,vram:'GDDR5',vsize:4,bus:128,bp:''},ram:{cell:'DRAM',rows:4096,cols:1024,banks:8,chips:8,rate:1600,cl:11},
+ cooler:{type:'Tower air',fin:40,pipes:4,fan:120,rpm:1500},box:{panels:{front:'',back:'',left:'',right:'',top:'',bottom:''},prod:''},
+ comp:[{name:'Quantix Semi',rep:62,perf:260,price:79,eff:1.0},{name:'Northbridge Micro',rep:55,perf:420,price:149,eff:0.9},{name:'Helios Logic',rep:70,perf:700,price:289,eff:1.1}]};}
+function uid(p){return (p||'c')+(G.nid++)}
+function toast(m){const d=document.createElement('div');d.textContent=m;$('#toast').appendChild(d);setTimeout(()=>d.remove(),3200)}
+function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+SA.closeModal=closeModal;
+// ---------- save/load ----------
+const SKEY='silicon_architect_save_v1';
+function save(quiet){try{G.savedAt=Date.now();const s=JSON.stringify(G);localStorage.setItem(SKEY,s);idbPut(s);if(!quiet)toast('Saved');}catch(e){toast('Save failed: '+e.message)}}
+function idbPut(s){try{const r=indexedDB.open('silicon_architect',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{const tx=r.result.transaction('s','readwrite');tx.objectStore('s').put(s,'save');}}catch(e){}}
+function idbGet(cb){try{const r=indexedDB.open('silicon_architect',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{const q=r.result.transaction('s').objectStore('s').get('save');q.onsuccess=()=>cb(q.result||null);q.onerror=()=>cb(null)};r.onerror=()=>cb(null)}catch(e){cb(null)}}
+function load(cb){let ls=null;try{ls=localStorage.getItem(SKEY)}catch(e){}
+ idbGet(ib=>{let best=null;for(const s of [ls,ib]){if(!s)continue;try{const o=JSON.parse(s);if(!best||(o.savedAt||0)>(best.savedAt||0))best=o}catch(e){}}cb(best)})}
+SA.exportJSON=function(){const b=new Blob([JSON.stringify(G,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='silicon-architect-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+SA.importJSON=function(){$('#fimp').click()};
+function hdr(){$('#hweek').textContent=G.week;$('#hcash').textContent=fmt$(G.cash);$('#hco').textContent=G.company?G.company.name:'No company';$('#hcash').className=G.cash<0?'bad':''}
+// ---------- nav ----------
+const TABS=[['ws','Workspace'],['notebook','Notebook'],['blueprints','Blueprints'],['bench','Benchmarks'],['hw','Hardware'],['mfg','Manufacturing'],['company','Company'],['sales','Products & Sales'],['pc','PC Build'],['help','How to play']];
+let curTab='ws';
+function show(t){curTab=t;document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+ const el=t==='ws'?$('#ws'):$('#s-'+t);el.classList.add('on');
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ if(t==='ws'){ED.resize();ED.inspector()}else if(RENDER[t])RENDER[t]();hdr()}
+SA.show=show;
+const RENDER={};
+
+// ---------- component definitions (grid units, GS px each) ----------
+const GS=20;
+const DELAY={BUF:18,NOT:12,NAND:16,NOR:20,AND:26,OR:30,XOR:40,XNOR:42,NMOS:6,PMOS:6};
+const TRN={BUF:4,NOT:2,NAND:4,NOR:4,AND:6,OR:6,XOR:12,XNOR:12,NMOS:1,PMOS:1};
+const ENERGY={BUF:1.8,NOT:1,NAND:1.2,NOR:1.3,AND:2,OR:2.2,XOR:3.2,XNOR:3.3,NMOS:.3,PMOS:.3};
+const GATES=['AND','OR','NOT','NAND','NOR','XOR','XNOR','BUF'];
+function bpPins(bp){const ins=[],outs=[];if(!bp)return{ins,outs};
+ const cs=bp.design.comps.slice().sort((a,b)=>a.y-b.y||a.x-b.x);
+ for(const c of cs){if(c.t==='SWITCH'&&c.label)ins.push(c.label);if(c.t==='LED'&&c.label)outs.push(c.label)}return{ins,outs}}
+function compDef(c){const t=c.t;
+ if(GATES.includes(t)){if(t==='NOT'||t==='BUF')return{w:3,h:2,pins:[{n:'a',x:0,y:1,d:'i'},{n:'y',x:3,y:1,d:'o'}]};
+  return{w:4,h:2,pins:[{n:'a',x:0,y:0,d:'i'},{n:'b',x:0,y:2,d:'i'},{n:'y',x:4,y:1,d:'o'}]}}
+ switch(t){
+ case'SWITCH':case'CLOCK':return{w:2,h:2,pins:[{n:'y',x:2,y:1,d:'o'}]};
+ case'LED':return{w:2,h:2,pins:[{n:'a',x:0,y:1,d:'i'}]};
+ case'VDD':return{w:2,h:2,pins:[{n:'y',x:1,y:2,d:'o'}]};
+ case'GND':return{w:2,h:2,pins:[{n:'y',x:1,y:0,d:'o'}]};
+ case'NMOS':case'PMOS':return{w:2,h:2,pins:[{n:'g',x:0,y:1,d:'i'},{n:'d',x:2,y:0,d:'io'},{n:'s',x:2,y:2,d:'io'}]};
+ case'SEG7':return{w:4,h:7,pins:'abcdefg'.split('').map((n,i)=>({n,x:0,y:i,d:'i'}))};
+ case'HEX':return{w:3,h:4,pins:[0,1,2,3].map(i=>({n:'d'+i,x:0,y:i,d:'i'}))};
+ case'JUNC':return{w:0,h:0,pins:[{n:'p',x:0,y:0,d:'io'}]};
+ case'BP':{const p=bpPins(G.blueprints[c.bp]);const h=Math.max(p.ins.length,p.outs.length)+1;
+  return{w:6,h,pins:p.ins.map((n,i)=>({n,x:0,y:i+1,d:'i'})).concat(p.outs.map((n,i)=>({n,x:6,y:i+1,d:'o'})))}}
+ }return{w:2,h:2,pins:[]}}
+function rotPt(c,x,y){const d=compDef(c),r=c.rot||0;let cx=Math.round(d.w/2),cy=Math.round(d.h/2),dx=x-cx,dy=y-cy;
+ for(let i=0;i<r;i++){const t=dx;dx=-dy;dy=t}return{x:c.x+cx+dx,y:c.y+cy+dy}}
+function pinPos(c,pn){const p=compDef(c).pins.find(p=>p.n===pn);return p?rotPt(c,p.x,p.y):null}
+// ---------- flatten hierarchy to primitive netlist ----------
+function flatten(design){
+ const par={};const f=k=>{while(par[k]!==undefined&&par[k]!==k){par[k]=par[par[k]]!==undefined?par[par[k]]:par[k];k=par[k]}return k};
+ const mk=k=>{if(par[k]===undefined)par[k]=k};const un=(a,b)=>{mk(a);mk(b);a=f(a);b=f(b);if(a!==b)par[a]=b};
+ const prims=[];const top={};
+ function walk(d,pre,depth,stack){if(depth>12)throw new Error('Blueprint nesting too deep');
+  for(const c of d.comps){const k=pre+c.id;for(const p of compDef(c).pins)mk(k+':'+p.n);
+   if(c.t==='BP'){const bp=G.blueprints[c.bp];if(!bp||stack.includes(c.bp))continue;
+    const inner=walk(bp.design,k+'/',depth+1,stack.concat(c.bp));
+    for(const ic of bp.design.comps){if(ic.label&&(ic.t==='SWITCH'||ic.t==='LED')){un(k+':'+ic.label,k+'/'+ic.id+':'+(ic.t==='SWITCH'?'y':'a'));inner.pinSw[ic.id]=1}}
+   }else if(c.t!=='JUNC')prims.push({c,k,pre,isTop:pre===''})}
+  for(const w of d.wires)un(pre+w.a.c+':'+w.a.p,pre+w.b.c+':'+w.b.p);
+  return{pinSw:PINSW[pre]=PINSW[pre]||{}}}
+ const PINSW={};walk(design,'',0,[]);
+ const netOf={};let nn=0;const nid=k=>{mk(k);const r=f(k);if(netOf[r]===undefined)netOf[r]=nn++;return netOf[r]};
+ const P=[];
+ for(const pr of prims){const c=pr.c,k=pr.k;const o={t:c.t,c,top:pr.isTop,k};
+  if(c.t==='SWITCH'&&!pr.isTop&&PINSW[pr.pre]&&PINSW[pr.pre][c.id])continue;
+  if(c.t==='LED'&&!pr.isTop&&PINSW[pr.pre]&&PINSW[pr.pre][c.id])continue;
+  const pins=compDef(c).pins;o.n={};for(const p of pins)o.n[p.n]=nid(k+':'+p.n);P.push(o)}
+ const pinNet=(cid,pn)=>{const k=cid+':'+pn;return par[k]===undefined?-1:nid(k)};
+ return{P,N:nn,pinNet}}
+// ---------- simulator: 0,1,X=2,Z=3; strengths 0 Z,2 weak,3 strong,4 supply ----------
+class Sim{constructor(nl){this.nl=nl;const N=nl.N;this.N=N;this.val=new Uint8Array(N).fill(3);this.str=new Uint8Array(N);this.cont=new Uint8Array(N);
+ this.drv=Array.from({length:N},()=>[]);this.rd=Array.from({length:N},()=>[]);this.mos=[];this.mosAt=Array.from({length:N},()=>[]);
+ this.gates=0;this.trans=0;this.t=0;this.q=new Map();this.times=[];this.toggles=0;this.energy=0;this.flash=new Float32Array(N);this.lastT=0;
+ nl.P.forEach((p,i)=>{p.i=i;p.out=2;p.pend=2;p.ins=[];
+  if(GATES.includes(p.t)){this.gates++;this.trans+=TRN[p.t];p.ins=p.t==='NOT'||p.t==='BUF'?[p.n.a]:[p.n.a,p.n.b];p.ins.forEach(n=>this.rd[n].push(p));this.drv[p.n.y].push(p);p.d=DELAY[p.t]}
+  else if(p.t==='SWITCH'){p.out=p.c.v?1:0;this.drv[p.n.y].push(p);p.s=3}
+  else if(p.t==='CLOCK'){p.out=p.c.v?1:0;this.drv[p.n.y].push(p);p.s=3}
+  else if(p.t==='VDD'||p.t==='GND'){p.out=p.t==='VDD'?1:0;p.s=4;this.drv[p.n.y].push(p)}
+  else if(p.t==='NMOS'||p.t==='PMOS'){this.trans++;this.gates++;p.st=2;this.mos.push(p);this.rd[p.n.g].push(p);this.mosAt[p.n.d].push(p);this.mosAt[p.n.s].push(p);p.d=DELAY[p.t]}});
+ // clusters
+ const cl=new Int32Array(N).map((_,i)=>i);const f=i=>{while(cl[i]!==i){cl[i]=cl[cl[i]];i=cl[i]}return i};
+ for(const m of this.mos){const a=f(m.n.d),b=f(m.n.s);if(a!==b)cl[a]=b}
+ this.cl=new Int32Array(N);this.members={};for(let i=0;i<N;i++){const r=f(i);this.cl[i]=r;(this.members[r]=this.members[r]||[]).push(i)}
+ this.dirty=new Set();for(let i=0;i<N;i++)this.dirty.add(this.cl[i]);
+ for(const p of nl.P)if(p.ins.length)this.evalGate(p,null);for(const m of this.mos)this.evalMos(m);
+ this.resolve();}
+ sched(t,ev){if(!this.q.has(t)){this.q.set(t,[]);this.times.push(t);this.times.sort((a,b)=>a-b)}this.q.get(t).push(ev)}
+ inV(n){const v=this.val[n];return v===3?2:v}
+ gateFn(t,v){const a=v[0],b=v[1];switch(t){case'BUF':return a;case'NOT':return a>1?2:1-a;
+  case'AND':return(a===0||b===0)?0:(a===1&&b===1?1:2);case'NAND':return(a===0||b===0)?1:(a===1&&b===1?0:2);
+  case'OR':return(a===1||b===1)?1:(a===0&&b===0?0:2);case'NOR':return(a===1||b===1)?0:(a===0&&b===0?1:2);
+  case'XOR':return a>1||b>1?2:a^b;case'XNOR':return a>1||b>1?2:1-(a^b)}return 2}
+ evalGate(p,cause){const v=this.gateFn(p.t,p.ins.map(n=>this.inV(n)));if(v!==p.pend){p.pend=v;this.sched(this.t+p.d,{p,v,cause})}}
+ evalMos(m){const g=this.inV(m.n.g);let st=g>1?2:(m.t==='NMOS'?g:1-g);if(st!==m.pend){m.pend=st;this.sched(this.t+m.d,{p:m,v:st,mos:1})}}
+ setSrc(p,v){p.out=v;p.c.v=v;this.dirty.add(this.cl[p.n.y]);this.resolve()}
+ resolve(){const changed=[];
+  for(const r of this.dirty){const mem=this.members[r];const base={};
+   for(const n of mem){let v=3,s=0,h0=0,h1=0;for(const d of this.drv[n]){const dv=d.out,ds=d.s||3;if(ds>=3){if(dv===0)h0=1;if(dv===1)h1=1}
+     if(ds>s){s=ds;v=dv}else if(ds===s&&dv!==v)v=2}
+    base[n]=[v,s,h0,h1]}
+   let cur=base;
+   if(mem.length>1){for(let it=0;it<mem.length+2;it++){const nx={};let ch=false;
+     for(const n of mem){let [v,s,h0,h1]=base[n];
+      for(const m of this.mosAt[n]){if(m.st===0)continue;const o=m.n.d===n?m.n.s:m.n.d;let [ov,os]=cur[o];if(os===0)continue;
+       let cs=os;if(m.t==='NMOS')cs=Math.min(os,ov===1?2:3);else cs=Math.min(os,ov===0?2:3);if(m.st===2){ov=2;cs=Math.min(cs,2)}
+       if(cs>=3){if(ov===0)h0=1;if(ov===1)h1=1}
+       if(cs>s){s=cs;v=ov}else if(cs===s&&ov!==v)v=2}
+      nx[n]=[v,s,h0,h1];const c=cur[n];if(c[0]!==v||c[1]!==s||c[2]!==h0||c[3]!==h1)ch=true}
+     cur=nx;if(!ch)break}}
+   for(const n of mem){let [v,s,h0,h1]=cur[n];const ct=h0&&h1?1:0;if(ct)v=2;if(s===0)v=3;
+    this.cont[n]=ct;if(this.val[n]!==v||this.str[n]!==s){const old=this.val[n];this.val[n]=v;this.str[n]=s;if(old!==v){changed.push(n);this.flash[n]=1}}}}
+  this.dirty.clear();
+  for(const n of changed)for(const r of this.rd[n]){if(r.ins&&r.ins.length)this.evalGate(r,n);else if(r.mos!==undefined||r.st!==undefined)this.evalMos(r)}}
+ stepTime(){if(!this.times.length)return false;const t=this.times.shift();const evs=this.q.get(t);this.q.delete(t);this.t=t;this.lastT=t;
+  for(const e of evs){const p=e.p;if(e.mos){if(p.st!==e.v){p.st=e.v;this.dirty.add(this.cl[p.n.d]);this.toggles++;this.energy+=ENERGY[p.t]}}
+   else if(p.out!==e.v){p.out=e.v;p.cause=e.cause;p.at=t;this.dirty.add(this.cl[p.n.y]);this.toggles++;this.energy+=ENERGY[p.t]||1}}
+  this.resolve();return true}
+ settle(max){max=max||300000;const t0=this.t;let n=0;while(this.times.length&&n<max){this.stepTime();n++}return{dt:this.lastT-t0,osc:this.times.length>0}}
+ warnings(){const w=[];const nl=this.nl;
+  for(const p of nl.P){if(!p.top)continue;const ins=GATES.includes(p.t)?(p.t==='NOT'||p.t==='BUF'?['a']:['a','b']):(p.t==='NMOS'||p.t==='PMOS'?['g']:p.t==='LED'?['a']:[]);
+   for(const pn of ins)if(this.val[p.n[pn]]===3)w.push({k:'float',c:p.c.id,m:`${p.c.label||p.t} input '${pn}' is floating (unconnected/undriven)`})}
+  const seen={};for(const p of nl.P){for(const pn in p.n){const n=p.n[pn];if(this.cont[n]&&!seen[n]){seen[n]=1;w.push({k:'short',c:p.c.id,m:`Contention: drivers fighting on a net at ${p.c.label||p.t} → X`})}}}
+  return w}}
+// helper: run truth vector on a design by switch labels
+function harness(design){const nl=flatten(design);const sim=new Sim(nl);const sw={},led={};
+ for(const p of nl.P){if(!p.top)continue;if(p.t==='SWITCH'&&p.c.label)sw[p.c.label]=p;if(p.t==='LED'&&p.c.label)led[p.c.label]=p}
+ return{nl,sim,sw,led,set(lab,v){const p=sw[lab];if(p){p.out=v;this.sim.dirty.add(this.sim.cl[p.n.y]);this.sim.resolve()}},
+  get(lab){const p=led[lab];return p?sim.val[p.n.a]:3},run(){return sim.settle()}}}
+// timing analysis: random vectors, max settle time = critical path (sum of gate delays on longest sensitised path)
+function analyze(design,vectors){const h=harness(design);const ins=Object.keys(h.sw);let worst=0,path=[];h.run();const e0=h.sim.energy;let tog=0;vectors=vectors||Math.min(200,2**ins.length*2);
+ for(let i=0;i<vectors;i++){for(const l of ins)h.sw[l].out=Math.random()<.5?1:0;for(const l of ins)h.sim.dirty.add(h.sim.cl[h.sw[l].n.y]);
+  const t0=h.sim.t;h.sim.resolve();const r=h.sim.settle();if(r.dt>worst){worst=r.dt;let last=null,lt=-1;for(const p of h.nl.P)if(p.at>lt&&p.at!==undefined){lt=p.at;last=p}
+   path=[];let g=last,guard=0;while(g&&guard++<200){path.unshift(g.t+'('+(g.d||0)+')');const cn=g.cause;if(cn==null)break;g=h.nl.P.find(q=>q.n&&q.n.y===cn&&q.at!==undefined&&GATES.concat(['NMOS','PMOS']).includes(q.t))}}}
+ const en=(h.sim.energy-e0)/vectors;
+ return{crit:worst,path,gates:h.sim.gates,trans:h.sim.trans,ge:Math.round(h.sim.trans/4),energy:en,ins:ins.length,outs:Object.keys(h.led).length}}
+
+// ---------- workspace editor ----------
+const ED={view:{x:-200,y:-120,z:1},sel:new Set(),tool:null,undo:[],redo:[],sim:null,run:false,clip:null,mouse:{x:0,y:0},drag:null,hover:null,ghosts:null};
+function curDesign(){const c=G.cur;if(c.kind==='bp'&&G.blueprints[c.id])return G.blueprints[c.id].design;return G.designs[c.id]||G.designs.main}
+ED.snap=function(){ED.undo.push(JSON.stringify(curDesign()));if(ED.undo.length>60)ED.undo.shift();ED.redo=[]};
+ED.restore=function(s){const d=curDesign();const o=JSON.parse(s);d.comps=o.comps;d.wires=o.wires};
+ED.doUndo=function(){if(!ED.undo.length)return;ED.redo.push(JSON.stringify(curDesign()));ED.restore(ED.undo.pop());ED.changed()};
+ED.doRedo=function(){if(!ED.redo.length)return;ED.undo.push(JSON.stringify(curDesign()));ED.restore(ED.redo.pop());ED.changed()};
+ED.changed=function(){ED.rebuild();ED.inspector();dirtySave()};
+ED.rebuild=function(){try{ED.sim=new Sim(flatten(curDesign()));ED.sim.settle();ED.err=null}catch(e){ED.sim=null;ED.err=e.message}ED.draw()};
+let saveT=null;function dirtySave(){clearTimeout(saveT);saveT=setTimeout(()=>save(true),1500)}
+const PAL=[['Inputs / Outputs',['SWITCH','CLOCK','LED','HEX','SEG7']],['Logic gates',['AND','OR','NOT','NAND','NOR','XOR','XNOR','BUF']],['Transistor level',['NMOS','PMOS','VDD','GND']]];
+ED.palette=function(){let h='';for(const [g,ts] of PAL){h+=`<h4>${g}</h4>`;for(const t of ts)h+=`<button data-t="${t}" class="${ED.tool===t?'on':''}" onclick="ED.pick('${t}')">${t==='SEG7'?'7-seg display':t==='HEX'?'Hex display':t[0]+t.slice(1).toLowerCase()}</button>`}
+ h+='<h4>Blueprints</h4>';for(const id in G.blueprints){const b=G.blueprints[id];if(G.cur.kind==='bp'&&G.cur.id===id)continue;h+=`<button class="${ED.tool==='BP:'+id?'on':''}" onclick="ED.pick('BP:${id}')">▣ ${esc(b.name)}</button>`}
+ $('#pal').innerHTML=h};
+ED.pick=function(t){ED.tool=ED.tool===t?null:t;ED.palette()};
+ED.toolbar=function(){const ds=Object.values(G.designs).map(d=>`<option value="${d.id}" ${G.cur.kind==='d'&&G.cur.id===d.id?'selected':''}>${esc(d.name)}</option>`).join('');
+ $('#wsbar').innerHTML=`<select onchange="ED.openDesign(this.value)" title="Sheet">${ds}</select><button class="sm" onclick="ED.newSheet()">+ Sheet</button><span class="sep"></span>
+ <button class="sm ${ED.run?'on':''}" onclick="ED.toggleRun()">${ED.run?'❚❚ Pause':'▶ Run'}</button><button class="sm" onclick="ED.step()">Step clock</button><button class="sm" onclick="ED.rebuild()">Reset sim</button><span class="sep"></span>
+ <button class="sm" onclick="ED.doUndo()">Undo</button><button class="sm" onclick="ED.doRedo()">Redo</button><button class="sm" onclick="ED.rotate()">Rotate</button><button class="sm" onclick="ED.copy()">Copy</button><button class="sm" onclick="ED.paste()">Paste</button><button class="sm" onclick="ED.del()">Delete</button><span class="sep"></span>
+ <button class="sm pri" onclick="ED.makeBP()">Save as Blueprint</button><button class="sm" onclick="ED.fit()">Fit</button>`;
+ const cr=$('#crumb');if(G.cur.kind==='bp'){cr.style.display='flex';cr.innerHTML=`Editing blueprint <b>${esc(G.blueprints[G.cur.id].name)}</b> (all instances update) <button class="sm pri" onclick="ED.openDesign('main')">Done</button>`}else cr.style.display='none'};
+ED.openDesign=function(id){G.cur={kind:'d',id};ED.sel.clear();ED.undo=[];ED.redo=[];ED.toolbar();ED.palette();ED.rebuild();ED.inspector()};
+ED.openBP=function(id){G.cur={kind:'bp',id};ED.sel.clear();ED.undo=[];ED.redo=[];show('ws');ED.toolbar();ED.palette();ED.rebuild();ED.fit()};
+ED.newSheet=function(name){const id=uid('d');G.designs[id]={id,name:name||('Sheet '+Object.keys(G.designs).length),comps:[],wires:[]};ED.openDesign(id);return id};
+// coords
+ED.w2s=(x,y)=>({x:(x*GS-ED.view.x)*ED.view.z,y:(y*GS-ED.view.y)*ED.view.z});
+ED.s2w=(x,y)=>({x:(x/ED.view.z+ED.view.x)/GS,y:(y/ED.view.z+ED.view.y)/GS});
+ED.resize=function(){const c=$('#cv'),r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;ED.toolbar();ED.palette();if(!ED.sim)ED.rebuild();ED.draw()};
+ED.bbox=c=>{const d=compDef(c);const pts=[rotPt(c,0,0),rotPt(c,d.w,d.h)];return{x0:Math.min(pts[0].x,pts[1].x),y0:Math.min(pts[0].y,pts[1].y),x1:Math.max(pts[0].x,pts[1].x),y1:Math.max(pts[0].y,pts[1].y)}};
+ED.fit=function(){const d=curDesign();if(!d.comps.length){ED.view={x:-200,y:-120,z:1};ED.draw();return}let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const c of d.comps){const b=ED.bbox(c);x0=Math.min(x0,b.x0);y0=Math.min(y0,b.y0);x1=Math.max(x1,b.x1);y1=Math.max(y1,b.y1)}
+ const cv=$('#cv');const z=clamp(Math.min(cv.width/((x1-x0+6)*GS),cv.height/((y1-y0+6)*GS)),.25,2);ED.view={z,x:(x0-3)*GS-(cv.width/z-(x1-x0+6)*GS)/2,y:(y0-3)*GS-(cv.height/z-(y1-y0+6)*GS)/2};ED.draw()};
+// net value for a top-level pin
+ED.pinVal=function(cid,pn){if(!ED.sim)return -1;const n=ED.sim.nl.pinNet(cid,pn);return n<0?-1:ED.sim.val[n]};
+const VCOL=['#3d4560','#4da3ff','#f2546e','#5b5f70'];
+ED.wirePath=function(w,d){const a=d.comps.find(c=>c.id===w.a.c),b=d.comps.find(c=>c.id===w.b.c);if(!a||!b)return null;const p=pinPos(a,w.a.p),q=pinPos(b,w.b.p);if(!p||!q)return null;
+ if(p.x===q.x||p.y===q.y)return[p,q];const mx=Math.round((p.x+q.x)/2);return[p,{x:mx,y:p.y},{x:mx,y:q.y},q]};
+ED.draw=function(){const cv=$('#cv');if(!cv||!cv.width)return;const x=cv.getContext('2d');const z=ED.view.z;const d=curDesign();const S=ED.sim;
+ x.setTransform(1,0,0,1,0,0);x.fillStyle='#121318';x.fillRect(0,0,cv.width,cv.height);
+ // grid
+ const gs=GS*z;if(gs>6){x.fillStyle='#252836';const ox=(-ED.view.x*z)%gs,oy=(-ED.view.y*z)%gs;for(let gx=ox;gx<cv.width;gx+=gs)for(let gy=oy;gy<cv.height;gy+=gs)x.fillRect(gx,gy,1.2,1.2)}
+ x.setTransform(z,0,0,z,-ED.view.x*z,-ED.view.y*z);
+ // ghosts (notebook targets)
+ if(ED.ghosts&&G.cur.kind==='d'&&G.designs[G.cur.id]&&G.designs[G.cur.id].project){x.setLineDash([5,4]);x.lineWidth=1.5;for(const g of ED.ghosts){x.strokeStyle=g.ok?'#3ecf8e88':'#8b7cf6';x.strokeRect(g.x*GS-6,g.y*GS-6,g.w*GS+12,g.h*GS+12);x.fillStyle=g.ok?'#3ecf8e':'#a99cff';x.font='11px sans-serif';x.fillText((g.ok?'✔ ':'Place ')+g.lab,g.x*GS-4,g.y*GS-10)}x.setLineDash([])}
+ // wires
+ for(const w of d.wires){const pts=ED.wirePath(w,d);if(!pts)continue;let v=S?ED.pinVal(w.a.c,w.a.p):-1;let col=v<0?'#5b5f70':VCOL[v];
+  const n=S?S.nl.pinNet(w.a.c,w.a.p):-1;const fl=n>=0?S.flash[n]:0;
+  x.lineWidth=(ED.sel.has(w.id)?4:2.4)+fl*2;x.strokeStyle=ED.sel.has(w.id)?'#c4b9ff':col;if(v===3)x.setLineDash([4,4]);if(v===1&&S&&S.str[n]===2)x.setLineDash([7,3]);
+  if(v===1){x.shadowColor='#4da3ff';x.shadowBlur=6+fl*8}
+  x.beginPath();x.moveTo(pts[0].x*GS,pts[0].y*GS);for(const p of pts.slice(1))x.lineTo(p.x*GS,p.y*GS);x.stroke();x.setLineDash([]);x.shadowBlur=0}
+ // components
+ for(const c of d.comps)drawComp(x,c,ED.sel.has(c.id),S);
+ // pin count -> dots for junction branching (>2 wires at a pin)
+ const deg={};for(const w of d.wires){for(const e of [w.a,w.b]){const k=e.c+':'+e.p;deg[k]=(deg[k]||0)+1}}
+ for(const k in deg){const [cid,pn]=k.split(':');const c=d.comps.find(c=>c.id===cid);if(!c)continue;if(deg[k]>1||c.t==='JUNC'){const p=pinPos(c,pn);const v=ED.pinVal(cid,pn);x.fillStyle=ED.sel.has(cid)?'#c4b9ff':(v<0?'#888':VCOL[v]);x.beginPath();x.arc(p.x*GS,p.y*GS,c.t==='JUNC'?4.5:3.5,0,7);x.fill()}}
+ // wire in progress
+ if(ED.drag&&ED.drag.k==='wire'){const p=ED.drag.from,q=ED.mouseW;x.strokeStyle='#c4b9ff';x.lineWidth=2;x.setLineDash([5,4]);x.beginPath();x.moveTo(p.x*GS,p.y*GS);const mx=Math.round((p.x+q.x)/2);x.lineTo(mx*GS,p.y*GS);x.lineTo(mx*GS,q.y*GS);x.lineTo(q.x*GS,q.y*GS);x.stroke();x.setLineDash([])}
+ if(ED.drag&&ED.drag.k==='box'){const b=ED.drag;x.strokeStyle='#8b7cf6';x.lineWidth=1/z;x.fillStyle='#8b7cf61a';x.fillRect(b.x0*GS,b.y0*GS,(ED.mouseW.x-b.x0)*GS,(ED.mouseW.y-b.y0)*GS);x.strokeRect(b.x0*GS,b.y0*GS,(ED.mouseW.x-b.x0)*GS,(ED.mouseW.y-b.y0)*GS)}
+ if(ED.tool&&ED.mouseW){x.globalAlpha=.45;const t=ED.tool.startsWith('BP:')?{t:'BP',bp:ED.tool.slice(3)}:{t:ED.tool};t.x=Math.round(ED.mouseW.x);t.y=Math.round(ED.mouseW.y);t.id='ghost';drawComp(x,t,false,null);x.globalAlpha=1}
+ if(ED.err){x.setTransform(1,0,0,1,0,0);x.fillStyle='#f2546e';x.fillText('Simulation error: '+ED.err,10,cv.height-24)}
+ if(S){let any=false;for(let i=0;i<S.N;i++)if(S.flash[i]>0){S.flash[i]=Math.max(0,S.flash[i]-.08);any=true}if(any&&!ED.raf)ED.raf=requestAnimationFrame(()=>{ED.raf=0;ED.draw()})}};
+function drawComp(x,c,sel,S){const d=compDef(c);x.save();const o=rotPt(c,0,0);
+ const cx=Math.round(d.w/2),cy=Math.round(d.h/2);x.translate((c.x+cx)*GS,(c.y+cy)*GS);x.rotate((c.rot||0)*Math.PI/2);x.translate(-cx*GS,-cy*GS);
+ const W=d.w*GS,H=d.h*GS;x.lineWidth=sel?2.4:1.6;x.strokeStyle=sel?'#c4b9ff':'#7d84a0';x.fillStyle='#1f2230';
+ const pv=pn=>S&&c.id!=='ghost'?ED.pinVal(c.id,pn):-1;
+ // pin stubs
+ for(const p of d.pins){x.fillStyle=p.d==='o'?'#8b7cf6':'#5b9cf5';if(c.t!=='JUNC')x.fillRect(p.x*GS-2.5,p.y*GS-2.5,5,5)}
+ x.fillStyle='#1f2230';const t=c.t;x.font='11px sans-serif';x.textAlign='center';x.textBaseline='middle';
+ if(GATES.includes(t)){const one=t==='NOT'||t==='BUF';const y0=one?GS*0.2:-GS*0.4,y1=one?GS*1.8:GS*2.4,bx0=one?GS*.5:GS*.6,bx1=one?GS*2.3:GS*3.1;x.beginPath();
+  if(one){x.moveTo(bx0,y0);x.lineTo(bx1,GS);x.lineTo(bx0,y1);x.closePath()}
+  else if(t==='AND'||t==='NAND'){x.moveTo(bx0,y0);x.lineTo(GS*1.8,y0);x.arc(GS*1.8,GS,GS*1.4,-Math.PI/2,Math.PI/2);x.lineTo(bx0,y1);x.closePath()}
+  else{x.moveTo(bx0-4,y0);x.quadraticCurveTo(GS*2.4,y0,bx1+4,GS);x.quadraticCurveTo(GS*2.4,y1,bx0-4,y1);x.quadraticCurveTo(GS*1.2,GS,bx0-4,y0);x.closePath()}
+  x.fill();x.stroke();if(t==='XOR'||t==='XNOR'){x.beginPath();x.moveTo(bx0-10,y0);x.quadraticCurveTo(GS*0.8,GS,bx0-10,y1);x.stroke()}
+  const bub=['NOT','NAND','NOR','XNOR'].includes(t);if(bub){const bx=one?bx1+4:bx1+(t==='NAND'?4:8);x.beginPath();x.arc(bx,GS,4,0,7);x.fill();x.stroke()}
+  // lead lines
+  x.beginPath();for(const p of d.pins){if(p.d==='i'){x.moveTo(0,p.y*GS);x.lineTo(bx0+(t==='OR'||t==='NOR'||t.includes('XOR')?6:0),p.y*GS)}else{x.moveTo(p.x*GS,p.y*GS);x.lineTo(p.x*GS-5,p.y*GS)}}x.stroke();
+  x.fillStyle='#9aa0b4';x.font='9px sans-serif';x.fillText(t,GS*1.5,GS*(one?1:1))}
+ else if(t==='SWITCH'){const v=c.v?1:0;x.fillRect(2,2,W-4,H-4);x.strokeRect(2,2,W-4,H-4);x.fillStyle=v?'#4da3ff':'#2b3043';x.fillRect(8,8,W-16,H-16);x.fillStyle='#fff';x.fillText(v,W/2,H/2)}
+ else if(t==='CLOCK'){x.fillRect(2,2,W-4,H-4);x.strokeRect(2,2,W-4,H-4);x.strokeStyle=c.v?'#4da3ff':'#8890aa';x.beginPath();x.moveTo(8,28);x.lineTo(8,12);x.lineTo(20,12);x.lineTo(20,28);x.lineTo(32,28);x.lineTo(32,12);x.stroke()}
+ else if(t==='LED'){const v=pv('a');x.beginPath();x.arc(GS,GS,GS*.75,0,7);x.fillStyle=v===1?'#4da3ff':v===2?'#f2546e':v===3?'#2a2c36':'#202536';if(v===1){x.shadowColor='#4da3ff';x.shadowBlur=14}x.fill();x.shadowBlur=0;x.stroke();x.fillStyle='#fff';x.fillText(v<0?'':'01XZ'[v],GS,GS)}
+ else if(t==='VDD'){x.beginPath();x.moveTo(GS,GS*2);x.lineTo(GS,GS*.6);x.moveTo(GS*.3,GS*.6);x.lineTo(GS*1.7,GS*.6);x.stroke();x.fillStyle='#f0b54a';x.fillText('VDD',GS,GS*.2)}
+ else if(t==='GND'){x.beginPath();x.moveTo(GS,0);x.lineTo(GS,GS);x.moveTo(GS*.3,GS);x.lineTo(GS*1.7,GS);x.moveTo(GS*.55,GS*1.3);x.lineTo(GS*1.45,GS*1.3);x.moveTo(GS*.8,GS*1.6);x.lineTo(GS*1.2,GS*1.6);x.stroke()}
+ else if(t==='NMOS'||t==='PMOS'){x.beginPath();x.moveTo(0,GS);x.lineTo(GS*(t==='PMOS'?.9:1.1),GS);x.moveTo(GS*1.2,GS*.4);x.lineTo(GS*1.2,GS*1.6);x.moveTo(GS*1.45,GS*.3);x.lineTo(GS*1.45,GS*1.7);x.moveTo(GS*1.45,GS*.45);x.lineTo(GS*2,GS*.45);x.lineTo(GS*2,0);x.moveTo(GS*1.45,GS*1.55);x.lineTo(GS*2,GS*1.55);x.lineTo(GS*2,GS*2);x.stroke();
+  if(t==='PMOS'){x.beginPath();x.arc(GS*1.02,GS,3.5,0,7);x.stroke()}x.fillStyle='#9aa0b4';x.font='9px sans-serif';x.fillText(t[0],GS*.5,GS*.55)}
+ else if(t==='HEX'||t==='SEG7'){x.fillStyle='#0d0e12';x.fillRect(0,-GS*.5,W,H+GS*(t==='HEX'?0:0));x.strokeRect(0,-GS*.5,W,H);
+  let seg=[0,0,0,0,0,0,0],bad=false;if(t==='HEX'){let v=0;for(let i=0;i<4;i++){const b=pv('d'+i);if(b===1)v|=1<<i;else if(b!==0)bad=true}seg=[0x7E,0x30,0x6D,0x79,0x33,0x5B,0x5F,0x70,0x7F,0x7B,0x77,0x1F,0x4E,0x3D,0x4F,0x47][v].toString(2).padStart(7,'0').split('').map(Number)}
+  else seg='abcdefg'.split('').map(n=>pv(n)===1?1:0);
+  const ox=W*.25,oy=GS*.1,sw=W*.5,sh=(H-GS*1.2)/2;const L=[[ox,oy,ox+sw,oy],[ox+sw,oy,ox+sw,oy+sh],[ox+sw,oy+sh,ox+sw,oy+2*sh],[ox,oy+2*sh,ox+sw,oy+2*sh],[ox,oy+sh,ox,oy+2*sh],[ox,oy,ox,oy+sh],[ox,oy+sh,ox+sw,oy+sh]];
+  x.lineWidth=4;x.lineCap='round';L.forEach((l,i)=>{x.strokeStyle=bad&&S?'#5a2430':seg[i]?'#ff6b8b':'#2a1c22';x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(l[2],l[3]);x.stroke()});x.lineCap='butt'}
+ else if(t==='BP'){const bp=G.blueprints[c.bp];x.fillStyle='#211f33';x.fillRect(0,0,W,H);x.strokeStyle=sel?'#c4b9ff':'#8b7cf6';x.strokeRect(0,0,W,H);x.fillStyle='#d9d4ff';x.font='bold 10px sans-serif';x.fillText(bp?bp.name:'(missing)',W/2,-7);
+  x.font='9px sans-serif';x.fillStyle='#9aa0b4';for(const p of d.pins){x.textAlign=p.d==='i'?'left':'right';x.fillText(p.n,p.x*GS+(p.d==='i'?5:-5),p.y*GS)}x.textAlign='center'}
+ if(c.label&&t!=='BP'){x.fillStyle='#c9ccdb';x.font='11px sans-serif';x.fillText(c.label,W/2,t==='LED'||t==='SWITCH'||t==='CLOCK'?-8:H+10)}
+ x.restore()}
+// hit tests
+ED.hitPin=function(w){const d=curDesign();let best=null,bd=.45;for(const c of d.comps)for(const p of compDef(c).pins){const q=rotPt(c,p.x,p.y);const dd=Math.hypot(q.x-w.x,q.y-w.y);if(dd<bd){bd=dd;best={c:c.id,p:p.n,x:q.x,y:q.y}}}return best};
+ED.hitComp=function(w){const d=curDesign();for(let i=d.comps.length-1;i>=0;i--){const c=d.comps[i];if(c.t==='JUNC')continue;const b=ED.bbox(c);if(w.x>=b.x0-.2&&w.x<=b.x1+.2&&w.y>=b.y0-.6&&w.y<=b.y1+.6)return c}return null};
+ED.hitWire=function(w){const d=curDesign();for(const wr of d.wires){const pts=ED.wirePath(wr,d);if(!pts)continue;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];const minx=Math.min(a.x,b.x)-.25,maxx=Math.max(a.x,b.x)+.25,miny=Math.min(a.y,b.y)-.25,maxy=Math.max(a.y,b.y)+.25;if(w.x>=minx&&w.x<=maxx&&w.y>=miny&&w.y<=maxy)return{w:wr,pt:{x:Math.round(w.x),y:Math.round(w.y)}}}}return null};
+ED.place=function(t,x,y,props){ED.snap();const c=Object.assign({id:uid(),t,x,y,rot:0},props||{});if(t.startsWith('BP:')){c.t='BP';c.bp=t.slice(3)}if(c.t==='SWITCH'||c.t==='LED'){c.label=c.label||ED.autoLabel(c.t)}if(c.t==='CLOCK'){c.hz=c.hz||2;c.v=0}curDesign().comps.push(c);ED.changed();return c};
+ED.autoLabel=function(t){const d=curDesign();const base=t==='SWITCH'?'IN':'OUT';let i=0;while(d.comps.some(c=>c.label===base+i))i++;return base+i};
+ED.connect=function(a,b){if(a.c===b.c&&a.p===b.p)return;const d=curDesign();if(d.wires.some(w=>(w.a.c===a.c&&w.a.p===a.p&&w.b.c===b.c&&w.b.p===b.p)||(w.b.c===a.c&&w.b.p===a.p&&w.a.c===b.c&&w.a.p===b.p)))return;d.wires.push({id:uid('w'),a:{c:a.c,p:a.p},b:{c:b.c,p:b.p}})};
+ED.splitWire=function(hw){const d=curDesign();const j={id:uid(),t:'JUNC',x:hw.pt.x,y:hw.pt.y};d.comps.push(j);const w=hw.w;d.wires=d.wires.filter(q=>q!==w);ED.connect(w.a,{c:j.id,p:'p'});ED.connect({c:j.id,p:'p'},w.b);return{c:j.id,p:'p'}};
+ED.del=function(){if(!ED.sel.size)return;ED.snap();const d=curDesign();d.comps=d.comps.filter(c=>!ED.sel.has(c.id));const ids=new Set(d.comps.map(c=>c.id));d.wires=d.wires.filter(w=>!ED.sel.has(w.id)&&ids.has(w.a.c)&&ids.has(w.b.c));
+ const used=new Set();d.wires.forEach(w=>{used.add(w.a.c);used.add(w.b.c)});d.comps=d.comps.filter(c=>c.t!=='JUNC'||used.has(c.id));ED.sel.clear();ED.changed()};
+ED.rotate=function(){const d=curDesign();const cs=d.comps.filter(c=>ED.sel.has(c.id));if(!cs.length)return;ED.snap();cs.forEach(c=>c.rot=((c.rot||0)+1)%4);ED.changed()};
+ED.copy=function(){const d=curDesign();const cs=d.comps.filter(c=>ED.sel.has(c.id));const ids=new Set(cs.map(c=>c.id));ED.clip={comps:JSON.parse(JSON.stringify(cs)),wires:JSON.parse(JSON.stringify(d.wires.filter(w=>ids.has(w.a.c)&&ids.has(w.b.c))))};toast('Copied '+cs.length+' part(s)')};
+ED.paste=function(){if(!ED.clip||!ED.clip.comps.length)return;ED.snap();const d=curDesign();const map={};ED.sel.clear();
+ for(const c of ED.clip.comps){const n=JSON.parse(JSON.stringify(c));n.id=uid();map[c.id]=n.id;n.x+=3;n.y+=3;if(n.label&&(n.t==='SWITCH'||n.t==='LED')&&d.comps.some(q=>q.label===n.label))n.label=ED.autoLabel(n.t);d.comps.push(n);ED.sel.add(n.id)}
+ for(const w of ED.clip.wires){const id=uid('w');d.wires.push({id,a:{c:map[w.a.c],p:w.a.p},b:{c:map[w.b.c],p:w.b.p}});ED.sel.add(id)}ED.changed()};
+ED.step=function(){if(!ED.sim)return;const cl=ED.sim.nl.P.filter(p=>p.t==='CLOCK'&&p.top);if(!cl.length){toast('No clock on this sheet');return}for(let k=0;k<2;k++){cl.forEach(p=>ED.sim.setSrc(p,p.out?0:1));ED.lastSettle=ED.sim.settle()}ED.draw();ED.inspector()};
+ED.toggleRun=function(){ED.run=!ED.run;ED.toolbar();if(ED.run)ED.loop()};
+ED.loop=function(){if(!ED.run)return;const now=performance.now();const S=ED.sim;if(S){for(const p of S.nl.P){if(p.t!=='CLOCK'||!p.top)continue;p.acc=(p.acc||now);const half=500/(p.c.hz||1);if(now-p.acc>=half){p.acc=now;S.setSrc(p,p.out?0:1);ED.lastSettle=S.settle()}}if(curTab==='ws')ED.draw()}
+ if(now-(ED.lastInsp||0)>400){ED.lastInsp=now;if(curTab==='ws')ED.inspector()}setTimeout(()=>requestAnimationFrame(ED.loop),30)};
+// mouse
+ED.initMouse=function(){const cv=$('#cv');let space=false;
+ const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ cv.addEventListener('contextmenu',e=>e.preventDefault());
+ cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);const w0=ED.s2w(p.x,p.y);ED.view.z=clamp(ED.view.z*(e.deltaY<0?1.12:1/1.12),.2,3);const w1=ED.s2w(p.x,p.y);ED.view.x-=(w1.x-w0.x)*GS;ED.view.y-=(w1.y-w0.y)*GS;ED.draw()},{passive:false});
+ window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body)space=true});window.addEventListener('keyup',e=>{if(e.code==='Space')space=false});
+ cv.addEventListener('mousedown',e=>{const p=pos(e);const w=ED.s2w(p.x,p.y);ED.mouseW=w;
+  if(e.button===1||e.button===2||space){ED.drag={k:'pan',sx:p.x,sy:p.y,vx:ED.view.x,vy:ED.view.y};return}
+  if(ED.tool){const c=ED.place(ED.tool,Math.round(w.x),Math.round(w.y));if(!e.shiftKey){ED.tool=null;ED.palette()}ED.sel=new Set([c.id]);ED.inspector();return}
+  const pin=ED.hitPin(w);const comp=ED.hitComp(w);
+  if(comp&&ED.sel.has(comp.id)){ED.snap();ED.drag={k:'move',sx:w.x,sy:w.y,moved:false,orig:curDesign().comps.filter(c=>ED.sel.has(c.id)).map(c=>({c,x:c.x,y:c.y})),comp};return}
+  if(pin){ED.drag={k:'wire',from:pin,start:pin};return}
+  if(comp){if(e.shiftKey){ED.sel.has(comp.id)?ED.sel.delete(comp.id):ED.sel.add(comp.id)}else ED.sel=new Set([comp.id]);ED.snap();ED.drag={k:'move',sx:w.x,sy:w.y,moved:false,orig:curDesign().comps.filter(c=>ED.sel.has(c.id)).map(c=>({c,x:c.x,y:c.y})),comp};ED.draw();ED.inspector();return}
+  const hw=ED.hitWire(w);if(hw){ED.drag={k:'wiredown',hw,sx:w.x,sy:w.y};return}
+  if(!e.shiftKey)ED.sel.clear();ED.drag={k:'box',x0:w.x,y0:w.y};ED.draw();ED.inspector()});
+ window.addEventListener('mousemove',e=>{if(curTab!=='ws')return;const p=pos(e);const w=ED.s2w(p.x,p.y);ED.mouseW=w;const D=ED.drag;
+  if(!D){if(ED.tool)ED.draw();return}
+  if(D.k==='pan'){ED.view.x=D.vx-(p.x-D.sx)/ED.view.z;ED.view.y=D.vy-(p.y-D.sy)/ED.view.z;ED.draw();return}
+  if(D.k==='move'){const dx=Math.round(w.x-D.sx),dy=Math.round(w.y-D.sy);if(dx||dy)D.moved=true;for(const o of D.orig){o.c.x=o.x+dx;o.c.y=o.y+dy}ED.draw();return}
+  if(D.k==='wiredown'){if(Math.hypot(w.x-D.sx,w.y-D.sy)>.5){ED.snap();const j=ED.splitWire(D.hw);const jc=curDesign().comps.find(c=>c.id===j.c);ED.drag={k:'wire',from:{c:j.c,p:'p',x:jc.x,y:jc.y},split:true}}return}
+  ED.draw()});
+ window.addEventListener('mouseup',e=>{const D=ED.drag;ED.drag=null;if(!D)return;const p=pos(e);const w=ED.s2w(p.x,p.y);
+  if(D.k==='move'){if(!D.moved){ED.undo.pop();if(D.comp&&D.comp.t==='SWITCH'){D.comp.v=D.comp.v?0:1;if(ED.sim){const sp=ED.sim.nl.P.find(q=>q.top&&q.c.id===D.comp.id);if(sp){ED.sim.setSrc(sp,D.comp.v);ED.sim.settle()}}dirtySave()}ED.draw();ED.inspector()}else ED.changed();return}
+  if(D.k==='wiredown'){ED.sel=new Set([D.hw.w.id]);ED.draw();ED.inspector();return}
+  if(D.k==='box'){const x0=Math.min(D.x0,w.x),x1=Math.max(D.x0,w.x),y0=Math.min(D.y0,w.y),y1=Math.max(D.y0,w.y);const d=curDesign();
+   for(const c of d.comps){const b=ED.bbox(c);if(b.x0>=x0&&b.x1<=x1&&b.y0>=y0&&b.y1<=y1)ED.sel.add(c.id)}
+   for(const wr of d.wires)if(ED.sel.has(wr.a.c)&&ED.sel.has(wr.b.c))ED.sel.add(wr.id);ED.draw();ED.inspector();return}
+  if(D.k==='wire'){const pin=ED.hitPin(w);if(!D.split)ED.snap();
+   if(pin&&!(pin.c===D.from.c&&pin.p===D.from.p)){ED.connect(D.from,pin);ED.changed();return}
+   const hw=ED.hitWire(w);if(hw){const j=ED.splitWire(hw);ED.connect(D.from,j);ED.changed();return}
+   const gx=Math.round(w.x),gy=Math.round(w.y);if(Math.hypot(gx-D.from.x,gy-D.from.y)>=1){const j={id:uid(),t:'JUNC',x:gx,y:gy};curDesign().comps.push(j);ED.connect(D.from,{c:j.id,p:'p'});ED.changed();return}
+   if(!D.split)ED.undo.pop();ED.draw()}});
+ window.addEventListener('keydown',e=>{if(curTab!=='ws'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+  if(e.ctrlKey&&k==='z'){e.preventDefault();ED.doUndo()}else if(e.ctrlKey&&k==='y'){e.preventDefault();ED.doRedo()}else if(e.ctrlKey&&k==='c'){ED.copy()}else if(e.ctrlKey&&k==='v'){ED.paste()}
+  else if(k==='delete'||k==='backspace'){e.preventDefault();ED.del()}else if(k==='r'&&!e.ctrlKey){ED.rotate()}else if(k==='escape'){ED.tool=null;ED.drag=null;ED.palette();ED.draw()}});
+ cv.addEventListener('dblclick',e=>{const p=pos(e);const c=ED.hitComp(ED.s2w(p.x,p.y));if(c&&c.t==='BP')ED.openBP(c.bp)})};
+// inspector
+ED.inspector=function(){const d=curDesign();const S=ED.sim;let h='';const sel=d.comps.filter(c=>ED.sel.has(c.id)&&c.t!=='JUNC');
+ if(sel.length===1){const c=sel[0];h+=`<h4>Selected: ${c.t==='BP'?esc(G.blueprints[c.bp]?.name):c.t}</h4>`;
+  if(['SWITCH','LED','CLOCK','HEX','SEG7'].includes(c.t)||GATES.includes(c.t))h+=`<div class="row"><label>Label</label><input value="${esc(c.label||'')}" style="width:120px" onchange="ED.setProp('${c.id}','label',this.value)"></div>`;
+  if(c.t==='CLOCK')h+=`<div class="row"><label>Frequency (Hz)</label><input type="number" min="0.2" max="30" step="0.5" value="${c.hz}" style="width:70px" onchange="ED.setProp('${c.id}','hz',+this.value)"></div>`;
+  if(GATES.includes(c.t)||c.t==='NMOS'||c.t==='PMOS')h+=`<div class="kv"><span>Prop. delay</span><span>${DELAY[c.t]} ps</span><span>Transistors</span><span>${TRN[c.t]}</span><span>Energy/toggle</span><span>${ENERGY[c.t]} fJ</span></div>`;
+  if(c.t==='BP')h+=`<button class="sm" onclick="ED.openBP('${c.bp}')">Open / edit inside</button>`;
+  if(c.t==='SWITCH')h+=`<div class="dim" style="font-size:11px">Click the switch to toggle. Labeled switches become blueprint inputs.</div>`;
+  if(c.t==='LED')h+=`<div class="dim" style="font-size:11px">Labeled LEDs become blueprint outputs.</div>`}
+ else if(ED.sel.size)h+=`<h4>Selection</h4><div>${ED.sel.size} item(s)</div>`;
+ h+='<h4>Design stats</h4>';
+ if(S){const st=S.energy,tg=S.toggles;const ge=Math.round(S.trans/4);const pw=(tg>0?(st/Math.max(1,(S.lastT||1)))*1e-15*1e12/1e3:0);
+  const act=S.gates?(ED.lastAct=(tg/Math.max(1,S.gates))):0;
+  h+=`<div class="kv"><span>Gates / devices</span><span>${S.gates}</span><span>Transistors</span><span>${S.trans}</span><span>Gate equiv. (GE)</span><span>${ge}</span><span>Nets</span><span>${S.N}</span><span>Sim time</span><span>${Math.round(S.t)} ps</span><span>Toggles</span><span>${tg}</span><span>Last settle</span><span>${ED.lastSettle?ED.lastSettle.dt+' ps':'-'}</span><span>Est. power @100MHz</span><span>${(S.trans*0.004+ (S.gates?act*S.gates*1.5e-15*1e8*1e3*0.1:0)).toFixed(3)} mW</span></div>`;
+  const ws=S.warnings();h+=`<h4>Checks (${ws.length})</h4><div class="warnlist">${ws.length?ws.slice(0,40).map(w=>`<div class="${w.k==='short'?'bad':'warn'}">${esc(w.m)}</div>`).join(''):'<div class="ok">No floating inputs or contention</div>'}</div>`}
+ else h+=`<div class="bad">${esc(ED.err||'')}</div>`;
+ h+=`<h4>Sheet</h4><div class="row"><button class="sm" onclick="ED.renameSheet()">Rename</button><button class="sm" onclick="ED.clearSheet()">Clear</button></div>`;
+ $('#insp').innerHTML=h};
+ED.setProp=function(id,k,v){ED.snap();const c=curDesign().comps.find(c=>c.id===id);if(c){c[k]=v;ED.changed()}};
+ED.renameSheet=function(){if(G.cur.kind!=='d')return;const d=curDesign();const n=prompt('Sheet name',d.name);if(n){d.name=n;ED.toolbar();dirtySave()}};
+ED.clearSheet=function(){if(!confirm('Clear this sheet?'))return;ED.snap();const d=curDesign();d.comps=[];d.wires=[];ED.sel.clear();ED.changed()};
+ED.makeBP=function(){const d=curDesign();const useSel=ED.sel.size>0;const p=bpPins({design:{comps:d.comps.filter(c=>!useSel||ED.sel.has(c.id))}});
+ modal(`<h3>Save as Blueprint</h3><p class="sub">${useSel?'From the current selection':'From the whole sheet'}. Labeled switches become input pins, labeled LEDs become output pins.</p>
+ <div class="kv"><span>Inputs</span><span>${esc(p.ins.join(', ')||'none')}</span><span>Outputs</span><span>${esc(p.outs.join(', ')||'none')}</span></div>
+ <div class="row"><label>Name</label><input id="bpn" value="${esc(d.name)}"></div><div class="row"><button class="pri" onclick="ED.doMakeBP(${useSel})">Save to library</button><button onclick="SA.closeModal()">Cancel</button></div>`)};
+ED.doMakeBP=function(useSel){const d=curDesign();const name=$('#bpn').value.trim()||'Blueprint';const cs=d.comps.filter(c=>!useSel||ED.sel.has(c.id));const ids=new Set(cs.map(c=>c.id));
+ const p=bpPins({design:{comps:cs}});if(!p.ins.length&&!p.outs.length){toast('Needs at least one labeled switch or LED');return}
+ const id=makeBlueprint(name,{comps:cs,wires:d.wires.filter(w=>ids.has(w.a.c)&&ids.has(w.b.c))});closeModal();toast('Blueprint "'+name+'" saved');ED.palette();return id};
+function makeBlueprint(name,design,extra){const id=uid('bp');G.blueprints[id]=Object.assign({id,name,design:JSON.parse(JSON.stringify(design)),created:G.week},extra||{});return id}
+
+// ---------- starter templates (all built from real gates) ----------
+function TB(){const d={comps:[],wires:[]};let n=0;return{d,add(t,x,y,p){const c=Object.assign({id:'t'+(n++),t,x,y,rot:0},p||{});d.comps.push(c);return c},
+ w(a,pa,b,pb){d.wires.push({id:'tw'+(n++),a:{c:a.id,p:pa},b:{c:b.id,p:pb}})},sw(l,x,y){return this.add('SWITCH',x,y,{label:l,v:0})},led(l,x,y){return this.add('LED',x,y,{label:l})},
+ bp(id,x,y){return this.add('BP',x,y,{bp:id})}}}
+const TEMPLATES={};
+function buildTemplates(){const T={};
+ let b=TB();{const A=b.sw('A',0,0),B=b.sw('B',0,5),x=b.add('XOR',6,0),a=b.add('AND',6,5),S=b.led('S',14,0),C=b.led('C',14,5);b.w(A,'y',x,'a');b.w(B,'y',x,'b');b.w(A,'y',a,'a');b.w(B,'y',a,'b');b.w(x,'y',S,'a');b.w(a,'y',C,'a')}T.half=['Half Adder',b.d,'S = A xor B, C = A and B'];
+ b=TB();{const A=b.sw('A',0,0),B=b.sw('B',0,4),Ci=b.sw('Cin',0,9),x1=b.add('XOR',6,0),x2=b.add('XOR',13,1),a1=b.add('AND',13,5),a2=b.add('AND',6,7),o=b.add('OR',20,6),S=b.led('S',26,1),Co=b.led('Cout',26,6);
+  b.w(A,'y',x1,'a');b.w(B,'y',x1,'b');b.w(x1,'y',x2,'a');b.w(Ci,'y',x2,'b');b.w(x1,'y',a1,'a');b.w(Ci,'y',a1,'b');b.w(A,'y',a2,'a');b.w(B,'y',a2,'b');b.w(a1,'y',o,'a');b.w(a2,'y',o,'b');b.w(x2,'y',S,'a');b.w(o,'y',Co,'a')}T.full=['Full Adder',b.d,'Sum and carry of A+B+Cin (5 gates)'];
+ b=TB();{const A=b.sw('A',0,0),B=b.sw('B',0,5),S=b.sw('S',0,10),n=b.add('NOT',5,10),a1=b.add('AND',10,0),a2=b.add('AND',10,5),o=b.add('OR',17,2),Y=b.led('Y',24,2);
+  b.w(A,'y',a1,'a');b.w(n,'y',a1,'b');b.w(S,'y',n,'a');b.w(B,'y',a2,'a');b.w(S,'y',a2,'b');b.w(a1,'y',o,'a');b.w(a2,'y',o,'b');b.w(o,'y',Y,'a')}T.mux=['2:1 Mux',b.d,'Y = S ? B : A'];
+ b=TB();{const D=b.sw('D',0,0),E=b.sw('EN',0,6),n=b.add('NOT',4,9),g1=b.add('NAND',10,0),g2=b.add('NAND',10,8),g3=b.add('NAND',17,1),g4=b.add('NAND',17,7),Q=b.led('Q',25,1),Qn=b.led('Qn',25,7);
+  b.w(D,'y',g1,'a');b.w(E,'y',g1,'b');b.w(D,'y',n,'a');b.w(n,'y',g2,'b');b.w(E,'y',g2,'a');b.w(g1,'y',g3,'a');b.w(g2,'y',g4,'b');b.w(g4,'y',g3,'b');b.w(g3,'y',g4,'a');b.w(g3,'y',Q,'a');b.w(g4,'y',Qn,'a')}T.dlatch=['D Latch',b.d,'Transparent when EN=1, holds when EN=0 (NAND latch)'];
+ b=TB();{const V=b.add('VDD',4,0),Gd=b.add('GND',4,9),P=b.add('PMOS',3,2),N=b.add('NMOS',3,6),A=b.sw('A',-4,4),Y=b.led('Y',9,4);
+  b.w(V,'y',P,'d');b.w(P,'s',N,'d');b.w(N,'s',Gd,'y');b.w(A,'y',P,'g');b.w(A,'y',N,'g');b.w(P,'s',Y,'a')}T.cmosnot=['CMOS Inverter',b.d,'Transistor-level NOT: PMOS pull-up, NMOS pull-down'];
+ b=TB();{const V=b.add('VDD',6,-1),P1=b.add('PMOS',3,2),P2=b.add('PMOS',9,2),N1=b.add('NMOS',6,6),N2=b.add('NMOS',6,10),Gd=b.add('GND',7,14),A=b.sw('A',-5,3),B=b.sw('B',-5,9),Y=b.led('Y',15,4),j=b.add('JUNC',5,1),j2=b.add('JUNC',8,5);
+  b.w(V,'y',j,'p');b.w(j,'p',P1,'d');b.w(j,'p',P2,'d');b.w(P1,'s',j2,'p');b.w(P2,'s',j2,'p');b.w(j2,'p',N1,'d');b.w(N1,'s',N2,'d');b.w(N2,'s',Gd,'y');b.w(A,'y',P1,'g');b.w(A,'y',N1,'g');b.w(B,'y',P2,'g');b.w(B,'y',N2,'g');b.w(j2,'p',Y,'a')}T.cmosnand=['CMOS NAND',b.d,'Two parallel PMOS, two series NMOS'];
+ return T}
+function installTemplates(force){const T=buildTemplates();const ids=G.tplIds||(G.tplIds={});
+ for(const k in T){if(ids[k]&&G.blueprints[ids[k]]&&!force)continue;const [n,d,desc]=T[k];const id=ids[k]&&force?ids[k]:uid('bp');ids[k]=id;G.blueprints[id]={id,name:n,design:d,desc,builtin:k}}
+ // 4-bit ripple adder from 4 full adders
+ const FA=ids.full;if(!G.blueprints[ids.add4]||force){let b=TB();const fa=[];const ins=[];
+  for(let i=0;i<4;i++){fa[i]=b.bp(FA,12,i*7);const A=b.sw('A'+i,0,i*7),B=b.sw('B'+i,4,i*7+2),S=b.led('S'+i,24,i*7+1);b.w(A,'y',fa[i],'A');b.w(B,'y',fa[i],'B');b.w(fa[i],'S',S,'a');if(i)b.w(fa[i-1],'Cout',fa[i],'Cin')}
+  const ci=b.sw('Cin',0,-4);b.w(ci,'y',fa[0],'Cin');const co=b.led('Cout',24,29);b.w(fa[3],'Cout',co,'a');
+  const id=ids.add4||uid('bp');ids.add4=id;G.blueprints[id]={id,name:'4-bit Ripple Adder',design:b.d,desc:'4 full adders, carry ripples bit to bit',builtin:'add4'}}
+ // DFF from two D latches
+ if(!G.blueprints[ids.dff]||force){let b=TB();const D=b.sw('D',0,0),C=b.sw('CLK',0,6),n=b.add('NOT',5,9),m=b.bp(ids.dlatch,10,0),s=b.bp(ids.dlatch,22,0),Q=b.led('Q',33,1),Qn=b.led('Qn',33,4);
+  b.w(D,'y',m,'D');b.w(C,'y',n,'a');b.w(n,'y',m,'EN');b.w(m,'Q',s,'D');b.w(C,'y',s,'EN');b.w(s,'Q',Q,'a');b.w(s,'Qn',Qn,'a');const id=ids.dff||uid('bp');ids.dff=id;G.blueprints[id]={id,name:'D Flip-Flop',design:b.d,desc:'Master-slave, captures D on rising CLK',builtin:'dff'}}
+ // 4-bit register
+ if(!G.blueprints[ids.reg4]||force){let b=TB();const C=b.sw('CLK',0,-4);const q=[];for(let i=0;i<4;i++){const D=b.sw('D'+i,0,i*7);const f=b.bp(ids.dff,8,i*7);b.w(D,'y',f,'D');b.w(C,'y',f,'CLK');const Q=b.led('Q'+i,20,i*7);b.w(f,'Q',Q,'a')}
+  const id=ids.reg4||uid('bp');ids.reg4=id;G.blueprints[id]={id,name:'4-bit Register',design:b.d,desc:'4 D flip-flops on a shared clock',builtin:'reg4'}}
+ // 4-bit counter: T-style with half adders + DFF, sync reset
+ if(!G.blueprints[ids.cnt4]||force){let b=TB();const C=b.sw('CLK',0,-6),R=b.sw('RST',0,-2),E=b.sw('EN',0,2);const nr=b.add('NOT',5,-3);let carry=E,cp='y';
+  for(let i=0;i<4;i++){const ha=b.bp(ids.half,10,i*8+4),an=b.add('AND',20,i*8+4),f=b.bp(ids.dff,28,i*8+4),Q=b.led('Q'+i,40,i*8+4);
+   b.w(carry,cp,ha,'B');b.w(f,'Q',ha,'A');b.w(ha,'S',an,'a');b.w(nr,'y',an,'b');b.w(an,'y',f,'D');b.w(C,'y',f,'CLK');b.w(f,'Q',Q,'a');carry=ha;cp='C'}
+  b.w(R,'y',nr,'a');const id=ids.cnt4||uid('bp');ids.cnt4=id;G.blueprints[id]={id,name:'4-bit Counter',design:b.d,desc:'Counts up on each CLK edge while EN=1; RST=1 clears on the edge',builtin:'cnt4'}}
+ // 4-bit ALU: OP1 OP0: 00 ADD, 01 SUB, 10 AND, 11 OR
+ if(!G.blueprints[ids.alu4]||force){let b=TB();const O0=b.sw('OP0',0,-10),O1=b.sw('OP1',0,-6);const n1=b.add('NOT',5,-6),M=b.add('AND',10,-8);b.w(O1,'y',n1,'a');b.w(O0,'y',M,'a');b.w(n1,'y',M,'b');
+  const ad=b.bp(ids.add4,30,0);b.w(M,'y',ad,'Cin');
+  for(let i=0;i<4;i++){const A=b.sw('A'+i,0,i*9),B=b.sw('B'+i,0,i*9+4),x=b.add('XOR',16,i*9+3),an=b.add('AND',40,i*9+40),or=b.add('OR',40,i*9+44),m1=b.bp(ids.mux,48,i*9+40),m2=b.bp(ids.mux,60,i*6),Y=b.led('Y'+i,72,i*6);
+   b.w(B,'y',x,'a');b.w(M,'y',x,'b');b.w(A,'y',ad,'A'+i);b.w(x,'y',ad,'B'+i);b.w(A,'y',an,'a');b.w(B,'y',an,'b');b.w(A,'y',or,'a');b.w(B,'y',or,'b');
+   b.w(an,'y',m1,'A');b.w(or,'y',m1,'B');b.w(O0,'y',m1,'S');b.w(ad,'S'+i,m2,'A');b.w(m1,'Y',m2,'B');b.w(O1,'y',m2,'S');b.w(m2,'Y',Y,'a')}
+  const C=b.led('C',72,26);b.w(ad,'Cout',C,'a');const id=ids.alu4||uid('bp');ids.alu4=id;G.blueprints[id]={id,name:'4-bit ALU',design:b.d,desc:'OP1 OP0: 00 ADD, 01 SUB, 10 AND, 11 OR',builtin:'alu4',cpu:true}}
+}
+
+// ---------- Notebook ----------
+const tt=(ins,f)=>{const rows=[];for(let i=0;i<1<<ins.length;i++){const v={};ins.forEach((n,k)=>v[n]=(i>>(ins.length-1-k))&1);rows.push([v,f(v)])}return rows};
+const PROJECTS=[
+ {id:'lights',title:'1 · Lights on',need:{SWITCH:1,LED:1},ins:['A'],outs:['Y'],rows:tt(['A'],v=>({Y:v.A})),steps:['Place a Switch and label it A','Place an LED and label it Y','Drag a wire from the switch pin to the LED pin'],ghost:[['SWITCH',2,2,'Switch A'],['LED',10,2,'LED Y']]},
+ {id:'not',title:'2 · NOT gate',need:{SWITCH:1,NOT:1,LED:1},ins:['A'],outs:['Y'],rows:tt(['A'],v=>({Y:1-v.A})),steps:['Switch A → NOT input','NOT output → LED Y'],ghost:[['SWITCH',2,2,'Switch A'],['NOT',7,2,'NOT'],['LED',13,2,'LED Y']]},
+ {id:'half',title:'3 · Half adder',need:{SWITCH:2,XOR:1,AND:1,LED:2},ins:['A','B'],outs:['S','C'],rows:tt(['A','B'],v=>({S:v.A^v.B,C:v.A&v.B})),steps:['Switches A and B','A, B → XOR inputs; XOR → LED S','A, B → AND inputs; AND → LED C'],ghost:[['SWITCH',0,0,'Switch A'],['SWITCH',0,5,'Switch B'],['XOR',6,0,'XOR'],['AND',6,5,'AND'],['LED',14,0,'LED S'],['LED',14,5,'LED C']]},
+ {id:'full',title:'4 · Full adder',need:{SWITCH:3,XOR:2,AND:2,OR:1,LED:2},ins:['A','B','Cin'],outs:['S','Cout'],rows:tt(['A','B','Cin'],v=>{const s=v.A+v.B+v.Cin;return{S:s&1,Cout:s>>1}}),steps:['X1 = A xor B, S = X1 xor Cin','Cout = (A and B) or (X1 and Cin)']},
+ {id:'cmosnot',title:'5 · CMOS inverter (transistors)',need:{VDD:1,GND:1,PMOS:1,NMOS:1,SWITCH:1,LED:1},noGates:true,ins:['A'],outs:['Y'],rows:tt(['A'],v=>({Y:1-v.A})),steps:['VDD → PMOS top pin; PMOS bottom → Y','NMOS top → Y; NMOS bottom → GND','A drives both transistor gates'],ghost:[['VDD',4,0,'VDD'],['PMOS',3,2,'PMOS'],['NMOS',3,6,'NMOS'],['GND',4,9,'GND'],['SWITCH',-4,4,'Switch A'],['LED',9,4,'LED Y']]},
+ {id:'cmosnand',title:'6 · CMOS NAND (transistors)',need:{VDD:1,GND:1,PMOS:2,NMOS:2,SWITCH:2,LED:1},noGates:true,ins:['A','B'],outs:['Y'],rows:tt(['A','B'],v=>({Y:1-(v.A&v.B)})),steps:['Two PMOS in parallel from VDD to Y','Two NMOS in series from Y to GND','A and B each drive one PMOS and one NMOS']},
+ {id:'mux',title:'7 · 2:1 multiplexer',need:{SWITCH:3,LED:1},ins:['A','B','S'],outs:['Y'],rows:tt(['A','B','S'],v=>({Y:v.S?v.B:v.A})),steps:['Y = (A and not S) or (B and S)']},
+];
+RENDER.notebook=function(){const nb=G.notebook;const P=PROJECTS.find(p=>p.id===nb.active)||PROJECTS[0];nb.active=P.id;
+ let h=`<div class="pad"><h2>Engineering Notebook</h2><p class="sub">Each project gets its own sheet. The checklist reads your real circuit; validation runs it against the truth table.</p>
+ <div class="row"><button class="${nb.mode==='simple'?'on':''}" onclick="G.notebook.mode='simple';RENDER.notebook()">Simplified</button><button class="${nb.mode==='adv'?'on':''}" onclick="G.notebook.mode='adv';RENDER.notebook()">Advanced</button></div>
+ <div class="lay"><div style="width:260px" class="list">${PROJECTS.map(p=>`<div class="li" style="cursor:pointer;${p.id===P.id?'border-color:#8b7cf6':''}" onclick="G.notebook.active='${p.id}';RENDER.notebook()"><div class="grow"><b>${p.title}</b></div>${nb.done[p.id]?'<span class="tag ok">done</span>':''}</div>`).join('')}</div>
+ <div style="flex:1"><div class="card"><h3>${P.title}</h3>`;
+ if(nb.mode==='simple')h+=`<div><b>Required parts:</b> ${Object.entries(P.need).map(([k,v])=>v+'× '+k).join(', ')}</div><ol>${P.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="dim">Label inputs ${P.ins.join(', ')} and outputs ${P.outs.join(', ')}. Dashed purple targets show where parts go.</div>`;
+ h+=`<div><b>Pinout:</b> inputs ${P.ins.join(', ')} → outputs ${P.outs.join(', ')}${P.noGates?' · transistors only (no logic gates)':''}</div>
+ <div class="row"><button class="pri" onclick="NB.open('${P.id}')">Open project sheet</button><button onclick="NB.validate('${P.id}')">Validate</button></div></div>
+ <div class="grid2"><div class="card"><h3>Live checklist</h3><div class="chk" id="nbchk">${NB.checklist(P).map(c=>`<div class="${c[1]?'y':'n'}">${esc(c[0])}</div>`).join('')}</div></div>
+ <div class="card"><h3>Truth table</h3><div id="nbtt">${NB.ttHTML(P,null)}</div></div></div></div></div></div>`;$('#s-notebook').innerHTML=h};
+const NB={};
+NB.sheet=id=>Object.values(G.designs).find(d=>d.project===id);
+NB.open=function(id){let d=NB.sheet(id);const P=PROJECTS.find(p=>p.id===id);if(!d){const sid=uid('d');d=G.designs[sid]={id:sid,name:P.title,comps:[],wires:[],project:id}}G.cur={kind:'d',id:d.id};NB.ghost();show('ws');ED.openDesign(d.id)};
+NB.ghost=function(){const d=curDesign();const P=d&&PROJECTS.find(p=>p.id===d.project);if(!P||G.notebook.mode!=='simple'||!P.ghost){ED.ghosts=null;return}
+ ED.ghosts=P.ghost.map(([t,x,y,lab])=>{const df=compDef({t});return{x,y,w:df.w,h:df.h,lab,ok:d.comps.some(c=>c.t===t&&Math.abs(c.x-x)<=2&&Math.abs(c.y-y)<=2)}})};
+NB.checklist=function(P){const d=NB.sheet(P.id);if(!d)return[['Open the project sheet',false]];const cnt={};d.comps.forEach(c=>cnt[c.t]=(cnt[c.t]||0)+1);const out=[];
+ for(const [k,v] of Object.entries(P.need))out.push([`${v}× ${k} placed (${cnt[k]||0})`,(cnt[k]||0)>=v]);
+ const labs=new Set(d.comps.map(c=>c.label));out.push(['Inputs labeled: '+P.ins.join(', '),P.ins.every(l=>d.comps.some(c=>c.t==='SWITCH'&&c.label===l))]);out.push(['Outputs labeled: '+P.outs.join(', '),P.outs.every(l=>d.comps.some(c=>c.t==='LED'&&c.label===l))]);
+ if(P.need.VDD)out.push(['Power: VDD and GND connected',d.wires.some(w=>[w.a.c,w.b.c].some(id=>{const c=d.comps.find(q=>q.id===id);return c&&c.t==='VDD'}))&&d.wires.some(w=>[w.a.c,w.b.c].some(id=>{const c=d.comps.find(q=>q.id===id);return c&&c.t==='GND'}))]);
+ if(P.noGates)out.push(['No logic gates used',!d.comps.some(c=>GATES.includes(c.t))]);
+ let w=[];try{const s=new Sim(flatten(d));s.settle();w=s.warnings()}catch(e){}
+ out.push(['No floating inputs',!w.some(x=>x.k==='float')]);out.push(['No contention',!w.some(x=>x.k==='short')]);out.push(['Truth table verified',!!G.notebook.done[P.id]]);return out};
+NB.run=function(design,P){const h=harness(design);const res=[];for(const [iv,ov] of P.rows){for(const l of P.ins)h.set(l,iv[l]);h.run();const got={};let ok=true;for(const l of P.outs){got[l]=h.get(l);if(got[l]!==ov[l])ok=false}res.push({iv,ov,got,ok})}return res};
+NB.ttHTML=function(P,res){return`<table class="t tt"><tr>${P.ins.map(i=>`<th>${i}</th>`).join('')}${P.outs.map(o=>`<th>${o}</th>`).join('')}${res?'<th>got</th>':''}</tr>${P.rows.map(([iv,ov],k)=>{const r=res&&res[k];return`<tr>${P.ins.map(i=>`<td>${iv[i]}</td>`).join('')}${P.outs.map(o=>`<td class="${r?(r.ok?'p':'f'):''}">${ov[o]}</td>`).join('')}${r?`<td>${P.outs.map(o=>'01XZ'[r.got[o]]||'?').join(' ')}</td>`:''}</tr>`}).join('')}</table>`};
+NB.validate=function(id){const P=PROJECTS.find(p=>p.id===id);const d=NB.sheet(id);if(!d){toast('Open the project sheet first');return false}
+ const res=NB.run(d,P);const pass=res.every(r=>r.ok)&&(!P.noGates||!d.comps.some(c=>GATES.includes(c.t)));if(pass){G.notebook.done[id]=true;toast('✔ '+P.title+' validated');save(true)}else toast('✖ Validation failed — see red rows');
+ if(curTab==='notebook'){RENDER.notebook();$('#nbtt').innerHTML=NB.ttHTML(P,res)}return pass};
+// ---------- Blueprints ----------
+RENDER.blueprints=function(){let h=`<div class="pad"><h2>Blueprint Library</h2><p class="sub">Reusable components. Internals are preserved and simulated; open one to edit inside (every instance updates). Templates are built from real gates.</p><div class="list">`;
+ for(const id in G.blueprints){const b=G.blueprints[id];const p=bpPins(b);let a=null;try{a=analyzeCached(id)}catch(e){}
+  h+=`<div class="li"><div class="grow"><b>${esc(b.name)}</b> ${b.builtin?'<span class="tag">template</span>':'<span class="tag acc">custom</span>'} ${b.cpu?'<span class="tag ok">CPU core</span>':''}<br><small>${esc(b.desc||'')} · in: ${esc(p.ins.join(' '))} · out: ${esc(p.outs.join(' '))}${a?` · ${a.gates} gates · ${a.trans} transistors · critical path ${a.crit} ps`:''}</small></div>
+  <button class="sm" onclick="BPL.place('${id}')">Place</button><button class="sm" onclick="ED.openBP('${id}')">Open / edit</button><button class="sm" onclick="BPL.dup('${id}')">Duplicate</button><button class="sm" onclick="BPL.cpu('${id}')">${b.cpu?'Unmark':'Mark'} CPU core</button>${b.builtin?`<button class="sm" onclick="BPL.reset()">Reset templates</button>`:`<button class="sm" onclick="BPL.del('${id}')">Delete</button>`}</div>`}
+ $('#s-blueprints').innerHTML=h+'</div></div>'};
+const BPL={};
+BPL.place=function(id){show('ws');ED.tool='BP:'+id;ED.palette();toast('Click on the canvas to place')};
+BPL.dup=function(id){const b=G.blueprints[id];makeBlueprint(b.name+' (copy)',b.design,{desc:b.desc,cpu:b.cpu});RENDER.blueprints();save(true)};
+BPL.cpu=function(id){G.blueprints[id].cpu=!G.blueprints[id].cpu;RENDER.blueprints();save(true)};
+BPL.del=function(id){const used=Object.values(G.blueprints).some(b=>b.design.comps.some(c=>c.bp===id))||Object.values(G.designs).some(d=>d.comps.some(c=>c.bp===id));if(used){toast('In use by another design');return}if(!confirm('Delete blueprint?'))return;delete G.blueprints[id];RENDER.blueprints();save(true)};
+BPL.reset=function(){if(!confirm('Restore all template blueprints to their original design?'))return;installTemplates(true);RENDER.blueprints();save(true)};
+function deepDesignStr(id,seen){seen=seen||new Set();if(seen.has(id)||!G.blueprints[id])return'';seen.add(id);const d=G.blueprints[id].design;let str=JSON.stringify(d);for(const c of d.comps)if(c.t==='BP')str+='|'+deepDesignStr(c.bp,seen);return str}
+const ACACHE={};function analyzeCached(id){const b=G.blueprints[id];const ds=deepDesignStr(id);const k=id+':'+ds.length+':'+hashStr(ds);if(ACACHE[k])return ACACHE[k];
+ const nIn=bpPins(b).ins.length;if(nIn>14&&!ACACHE.force){}const a=analyze(b.design,nIn<=4?2**nIn*4:160);ACACHE[k]=a;return a}
+function benchStale(id){const r=G.bench[id];return !!(r&&r.hash&&G.blueprints[id]&&r.hash!==hashStr(deepDesignStr(id)))}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16)}
+// ---------- Benchmarks ----------
+const NODES={'180nm':{f:0.55,area:1.0,wafer:1500,d0:0.10,nre:15000,leak:.2},'130nm':{f:0.75,area:.52,wafer:2200,d0:.14,nre:30000,leak:.35,tech:'n130'},'90nm':{f:1,area:.25,wafer:3000,d0:.2,nre:60000,leak:.5,tech:'n90'},'65nm':{f:1.35,area:.13,wafer:4200,d0:.28,nre:120000,leak:.8,tech:'n65'},'45nm':{f:1.8,area:.065,wafer:6000,d0:.38,nre:250000,leak:1.2,tech:'n45'}};
+function cpuBench(id){const b=G.blueprints[id];const a=analyzeCached(id);const fmax=1e6/Math.max(1,a.crit*1.15);// MHz with 15% setup margin
+ const ops=Math.max(1,a.outs)*fmax;const pw=a.energy*1e-15*fmax*1e6*1e3+a.trans*0.002;const score=Math.round(ops/(1+a.ge/400)*1);
+ return{id,name:b.name,crit:a.crit,path:a.path,gates:a.gates,trans:a.trans,ge:a.ge,fmax:Math.round(fmax),power:+pw.toFixed(3),score,hash:hashStr(deepDesignStr(id)),week:G.week}}
+RENDER.bench=function(){const cpus=Object.values(G.blueprints).filter(b=>b.cpu);
+ let h=`<div class="pad"><h2>Benchmarks</h2><p class="sub">Runs a fixed workload of random operand vectors through the actual blueprint. Max clock comes from the slowest settle observed (sum of gate delays on the longest sensitised path, +15% setup margin, 90nm reference). Change the design and the numbers change.</p>
+ <div class="row"><label>CPU core blueprint</label><select id="bsel">${cpus.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select><button class="pri" onclick="BENCH.run()">Run benchmark</button></div>
+ <div id="bres"></div><div class="card"><h3>History</h3><table class="t"><tr><th>Blueprint</th><th>Week</th><th>Crit. path</th><th>Max clock</th><th>Gates</th><th>Power</th><th>Score</th></tr>${Object.values(G.bench).sort((a,b)=>b.score-a.score).map(r=>`<tr><td>${esc(r.name)}${benchStale(r.id)?' <span class="tag warn" title="The blueprint changed since this run">outdated: re-run</span>':''}</td><td>${r.week}</td><td>${r.crit} ps</td><td>${r.fmax} MHz</td><td>${r.gates}</td><td>${r.power} mW</td><td><b>${r.score}</b></td></tr>`).join('')}</table></div></div>`;
+ $('#s-bench').innerHTML=h};
+const BENCH={};BENCH.run=function(id){id=id||$('#bsel')&&$('#bsel').value;if(!id){toast('Mark a blueprint as CPU core first (Blueprints tab)');return}const r=cpuBench(id);G.bench[id]=r;save(true);
+ if(curTab==='bench'){RENDER.bench();$('#bres').innerHTML=`<div class="card"><h3>${esc(r.name)}</h3><div class="stats"><div class="stat"><small>Critical path</small><span class="big">${r.crit} ps</span></div><div class="stat"><small>Max clock</small><span class="big">${r.fmax} MHz</span></div><div class="stat"><small>Gates</small><span class="big">${r.gates}</span></div><div class="stat"><small>Transistors</small><span class="big">${r.trans}</span></div><div class="stat"><small>Power</small><span class="big">${r.power} mW</span></div><div class="stat"><small>Score</small><span class="big">${r.score}</span></div></div><div class="dim mono" style="font-size:11px">Critical path: ${esc(r.path.join(' → '))}</div></div>`}return r};
+
+// ---------- Research ----------
+const TECH=[{id:'n130',n:'130nm process',c:40},{id:'n90',n:'90nm process',c:90,req:'n130'},{id:'n65',n:'65nm process',c:180,req:'n90'},{id:'n45',n:'45nm process',c:320,req:'n65'},
+ {id:'gddr6',n:'GDDR6 memory',c:120},{id:'hbm',n:'HBM stacks',c:260,req:'gddr6'},{id:'vc',n:'Vapor chamber cooling',c:60},{id:'liquid',n:'Liquid cooling (AIO)',c:120,req:'vc'},{id:'w300',n:'300mm wafers',c:150},{id:'qc',n:'Advanced QC test',c:80}];
+const has=t=>!t||(G.research&&G.research.done.includes(t));
+function staffCost(){const s=G.staff;return s.eng*2200+s.sales*1500+s.qa*1700}
+// ---------- Hardware designers ----------
+RENDER.hw=function(){const g=G.gpu,r=G.ram,c=G.cooler;const gs=gpuStats(),rs=ramStats(),cs=coolStats();const cpus=Object.values(G.blueprints).filter(b=>b.cpu);
+ $('#s-hw').innerHTML=`<div class="pad"><h2>Hardware designers</h2><p class="sub">Every number below is computed from the configuration and your blueprint gate counts.</p><div class="grid3">
+ <div class="card"><h3>GPU designer</h3>
+ <div class="row"><label>Shader core blueprint</label><select onchange="G.gpu.bp=this.value;RENDER.hw()"><option value="">(choose)</option>${cpus.map(b=>`<option value="${b.id}" ${g.bp===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></div>
+ ${HW.num('gpu','cus','Compute units',1,64)}${HW.num('gpu','sp','Shaders / CU',8,128)}${HW.num('gpu','clock','Target clock MHz',100,3000)}
+ <div class="row"><label>VRAM type</label><select onchange="G.gpu.vram=this.value;RENDER.hw()">${['GDDR5','GDDR6','HBM'].map(v=>`<option ${g.vram===v?'selected':''} ${has({GDDR6:'gddr6',HBM:'hbm'}[v])?'':'disabled'}>${v}</option>`).join('')}</select></div>
+ ${HW.num('gpu','vsize','VRAM GB',1,32)}<div class="row"><label>Bus width (bits)</label><select onchange="G.gpu.bus=+this.value;RENDER.hw()">${[64,128,192,256,384,512].map(v=>`<option ${g.bus===v?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div class="kv"><span>Gate count</span><span>${gs.gates.toLocaleString()}</span><span>Achievable clock</span><span>${gs.clock} MHz ${gs.limited?'(path-limited)':''}</span><span>Compute</span><span>${gs.gflops} GFLOPS</span><span>Bandwidth</span><span>${gs.bw} GB/s</span><span>Game bench</span><span>${gs.fps} fps</span><span>Board power</span><span>${gs.power} W</span></div></div>
+ <div class="card"><h3>RAM designer</h3><div class="row"><label>Cell</label><select onchange="G.ram.cell=this.value;RENDER.hw()"><option ${r.cell==='SRAM'?'selected':''}>SRAM</option><option ${r.cell==='DRAM'?'selected':''}>DRAM</option></select></div>
+ ${HW.num('ram','rows','Rows / bank',256,65536)}${HW.num('ram','cols','Columns',256,4096)}${HW.num('ram','banks','Banks',1,16)}${HW.num('ram','chips','Chips / module',1,16)}${HW.num('ram','rate','Data rate MT/s',400,6400)}${HW.num('ram','cl','CAS latency (cycles)',4,40)}
+ <canvas id="ramcv" width="300" height="80" class="ed"></canvas>
+ <div class="kv"><span>Capacity</span><span>${rs.gb} GB</span><span>Row decoder</span><span>${rs.dec.toLocaleString()} gates</span><span>Bandwidth</span><span>${rs.bw} GB/s</span><span>Latency</span><span>${rs.lat} ns (array needs ${rs.need} ns)</span><span>Stability</span><span class="${rs.stable?'ok':'bad'}">${rs.stable?'Stable':'Fails memtest: raise CL'}</span><span>Power</span><span>${rs.power} W</span></div></div>
+ <div class="card"><h3>Cooling designer</h3><div class="row"><label>Type</label><select onchange="G.cooler.type=this.value;RENDER.hw()">${['Stock air','Tower air','Vapor chamber','Liquid AIO'].map(v=>`<option ${c.type===v?'selected':''} ${has({'Vapor chamber':'vc','Liquid AIO':'liquid'}[v])?'':'disabled'}>${v}</option>`).join('')}</select></div>
+ ${HW.num('cooler','fin','Fin count',10,90)}${HW.num('cooler','pipes','Heatpipes',0,8)}${HW.num('cooler','fan','Fan mm',80,140)}${HW.num('cooler','rpm','Fan RPM',600,3000)}
+ <canvas id="coolcv" width="300" height="110" class="ed"></canvas>
+ <div class="kv"><span>Thermal resistance</span><span>${cs.r} °C/W</span><span>Rated TDP</span><span>${cs.tdp} W</span><span>Noise</span><span>${cs.db} dBA</span><span>Unit cost</span><span>${fmt$(cs.cost)}</span><span>GPU sustained</span><span>${cs.gpuSust} MHz ${cs.throttle?'<span class=bad>(throttles)</span>':''}</span></div></div>
+ </div><div class="card"><h3>Silicon die layout</h3><p class="sub">Functional blocks of a CPU-core blueprint (its top-level sub-blueprints and loose gates). Area from gate count × process node; heat from switching energy.</p>
+ <div class="row"><label>Blueprint</label><select id="diebp" onchange="RENDER.hw()">${cpus.map(b=>`<option value="${b.id}" ${HW.dieBp===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select><label>Node</label><select onchange="HW.dieNode=this.value;RENDER.hw()">${Object.keys(NODES).map(n=>`<option ${HW.dieNode===n?'selected':''}>${n}</option>`).join('')}</select></div>
+ <canvas id="diecv" width="520" height="260" class="ed"></canvas><div id="dieinfo" class="kv"></div></div></div>`;
+ HW.drawRam(rs);HW.drawCool();HW.drawDie()};
+const HW={dieNode:'180nm'};
+HW.num=(o,k,l,a,b)=>`<div class="row"><label>${l}</label><input type="number" min="${a}" max="${b}" value="${G[o][k]}" style="width:90px" onchange="G.${o}.${k}=clamp(+this.value,${a},${b});RENDER.hw();dirtySave()"></div>`;
+function gpuStats(){const g=G.gpu;let core=60,crit=200;if(g.bp&&G.blueprints[g.bp]){const a=analyzeCached(g.bp);core=a.gates;crit=a.crit}
+ const gates=g.cus*g.sp*core+g.cus*800+g.bus/32*1500;const pathMax=Math.round(1e6/(crit*1.15)*1.8);const clock=Math.min(g.clock,pathMax);
+ const rate={GDDR5:7,GDDR6:14,HBM:3.2}[g.vram]*(g.vram==='HBM'?4:1);const bw=Math.round(g.bus/8*rate);const gflops=Math.round(g.cus*g.sp*2*clock/1000);
+ const fps=Math.round(Math.min(gflops/12,bw/2.2)*(g.vsize>=4?1:0.7));const power=Math.round(gates*1.2e-6*clock/100+g.bus*0.06+10);return{gates,clock,limited:clock<g.clock,bw,gflops,fps,power}}
+function ramStats(){const r=G.ram;const bits=r.rows*r.cols*r.banks*8*r.chips;const gb=+(bits/8/2**30).toFixed(2);const dec=r.rows*Math.ceil(Math.log2(r.rows))/2|0;
+ const need=+(r.cell==='SRAM'?2+Math.log2(r.rows)*.4:8+Math.log2(r.rows)*0.55).toFixed(1);const lat=+(r.cl/(r.rate/2)*1000).toFixed(1);const bw=+(r.rate*8/1000).toFixed(1);
+ return{gb,dec,need,lat,bw,stable:lat>=need,power:+(r.chips*(r.cell==='DRAM'?0.35:0.6)*r.rate/1600).toFixed(2)}}
+function coolStats(){const c=G.cooler;const base={'Stock air':0.9,'Tower air':0.45,'Vapor chamber':0.32,'Liquid AIO':0.2}[c.type];const r=+(base*Math.pow(40/c.fin,.35)*Math.pow(4/Math.max(1,c.pipes+1),.2)*Math.pow(1500/c.rpm,.45)*(120/c.fan)**.3).toFixed(3);
+ const tdp=Math.round((95-25)/r);const db=Math.round(18+c.rpm/80*(120/c.fan)**.5);const cost=Math.round(8+c.fin*.2+c.pipes*3+{'Stock air':0,'Tower air':10,'Vapor chamber':25,'Liquid AIO':55}[c.type]);
+ const gp=gpuStats();const allowedP=(95-25)/r;const throttle=gp.power>allowedP;const gpuSust=throttle?Math.round(gp.clock*allowedP/gp.power):gp.clock;return{r,tdp,db,cost,gpuSust,throttle}}
+HW.drawRam=function(rs){const cv=$('#ramcv');if(!cv)return;const x=cv.getContext('2d');const co=G.company||{c1:'#5b5fd6',c2:'#8b7cf6'};x.fillStyle='#0e5a32';x.fillRect(10,30,280,40);x.fillStyle='#c9a13b';for(let i=0;i<40;i++)x.fillRect(14+i*7,64,4,6);
+ const g=x.createLinearGradient(0,0,0,60);g.addColorStop(0,co.c2);g.addColorStop(1,co.c1);x.fillStyle=g;x.fillRect(8,6,284,52);x.fillStyle='#fff';x.font='bold 13px sans-serif';x.fillText((G.company?G.company.name:'GENERIC')+'  '+rs.gb+'GB '+G.ram.cell+'-'+G.ram.rate,18,36)};
+HW.drawCool=function(){const cv=$('#coolcv');if(!cv)return;const x=cv.getContext('2d'),c=G.cooler;x.fillStyle='#101116';x.fillRect(0,0,300,110);x.fillStyle='#777d90';x.fillRect(110,92,80,10);
+ x.strokeStyle='#c58a4a';x.lineWidth=3;for(let i=0;i<c.pipes;i++){x.beginPath();x.moveTo(120+i*8,92);x.lineTo(120+i*8,8);x.stroke()}
+ x.fillStyle='#aab0c0';const n=Math.min(c.fin,60);for(let i=0;i<n;i++)x.fillRect(100,10+i*(78/n),100,1);
+ if(c.type==='Liquid AIO'){x.fillStyle='#333';x.fillRect(220,10,60,90)}x.strokeStyle='#8b7cf6';x.lineWidth=2;x.beginPath();x.arc(70,50,c.fan/4,0,7);x.stroke()};
+HW.drawDie=function(){const cv=$('#diecv');if(!cv)return;const id=$('#diebp')&&$('#diebp').value;HW.dieBp=id;const x=cv.getContext('2d');x.fillStyle='#0c0d12';x.fillRect(0,0,520,260);if(!id)return;
+ const bl=dieBlocks(id,HW.dieNode);let px=10,py=10,rowh=0;const scale=Math.sqrt(400*240/Math.max(1,bl.total))*0.8;let maxP=Math.max(...bl.blocks.map(b=>b.pd));
+ for(const b of bl.blocks){const s=Math.max(14,Math.sqrt(b.area)*scale);if(px+s>510){px=10;py+=rowh+6;rowh=0}const heat=b.pd/maxP;
+  x.fillStyle=`rgb(${40+heat*200|0},${50+ (1-heat)*60|0},${120-heat*80|0})`;x.fillRect(px,py,s,s);x.strokeStyle='#8b7cf6';x.strokeRect(px,py,s,s);x.fillStyle='#fff';x.font='10px sans-serif';x.fillText(b.n.slice(0,14),px+3,py+12);px+=s+6;rowh=Math.max(rowh,s)}
+ $('#dieinfo').innerHTML=`<span>Die area</span><span>${bl.mm2.toFixed(3)} mm²</span><span>Blocks</span><span>${bl.blocks.length}</span><span>Transistors</span><span>${bl.trans}</span><span>Density</span><span>${(bl.trans/bl.mm2/1e6).toFixed(2)} MTr/mm²</span><span>Hotspot</span><span>${bl.blocks.sort((a,b)=>b.pd-a.pd)[0]?.n||'-'}</span>`};
+function dieBlocks(id,node){const b=G.blueprints[id];const blocks={};const nd=NODES[node];
+ const cnt=(d,depth)=>{let t=0,e=0;for(const c of d.comps){if(c.t==='BP'&&G.blueprints[c.bp]&&depth<10){const r=cnt(G.blueprints[c.bp].design,depth+1);t+=r.t;e+=r.e}else if(TRN[c.t]){t+=TRN[c.t];e+=ENERGY[c.t]}}return{t,e}};
+ for(const c of b.design.comps){let key,r;if(c.t==='BP'&&G.blueprints[c.bp]){key=G.blueprints[c.bp].name;r=cnt(G.blueprints[c.bp].design,1)}else if(TRN[c.t]){key='Glue logic';r={t:TRN[c.t],e:ENERGY[c.t]}}else continue;
+  const o=blocks[key]=blocks[key]||{n:key,t:0,e:0};o.t+=r.t;o.e+=r.e}
+ const um2=1.2*nd.area*100;const arr=Object.values(blocks).map(o=>({n:o.n,trans:o.t,area:o.t*um2,pd:o.e/Math.max(1,o.t)}));const trans=arr.reduce((s,o)=>s+o.trans,0);
+ const mm2=Math.max(0.5,trans*um2/1e6*1.4+0.4);return{blocks:arr,total:arr.reduce((s,o)=>s+o.area,0),trans,mm2}}
+// ---------- Company ----------
+RENDER.company=function(){const co=G.company;if(!co){$('#s-company').innerHTML=`<div class="pad"><h2>Found your company</h2><div class="card" style="max-width:520px"><div class="row"><label>Name</label><input id="cn" value="Nova Silicon"></div><div class="row"><label>Slogan</label><input id="cs" value="Logic, perfected." style="width:260px"></div><div class="row"><label>Primary colour</label><input type="color" id="c1" value="#5b5fd6"><label style="min-width:0">Accent</label><input type="color" id="c2" value="#8b7cf6"></div><button class="pri" onclick="CO.found()">Found company</button></div></div>`;return}
+ const L=co.logo;const sel=L.layers[CO.sel];
+ $('#s-company').innerHTML=`<div class="pad"><h2>${esc(co.name)}</h2><p class="sub">${esc(co.slogan)} · Reputation ${Math.round(co.rep)}/100 · Week ${G.week}</p><div class="grid2">
+ <div class="card"><h3>Brand</h3><div class="row"><label>Name</label><input value="${esc(co.name)}" onchange="G.company.name=this.value;hdr();dirtySave()"></div><div class="row"><label>Slogan</label><input value="${esc(co.slogan)}" style="width:260px" onchange="G.company.slogan=this.value;dirtySave()"></div><div class="row"><label>Colours</label><input type="color" value="${co.c1}" onchange="G.company.c1=this.value;RENDER.company();dirtySave()"><input type="color" value="${co.c2}" onchange="G.company.c2=this.value;RENDER.company();dirtySave()"></div>
+ <h3 style="margin-top:14px">Logo editor</h3><div class="lay"><canvas id="logocv" width="220" height="220" class="ed"></canvas><div>
+ <div class="row"><button class="sm" onclick="CO.add('rect')">+ Rect</button><button class="sm" onclick="CO.add('circle')">+ Circle</button><button class="sm" onclick="CO.add('tri')">+ Triangle</button><button class="sm" onclick="CO.add('text')">+ Text</button></div>
+ ${sel?`<div class="row"><label style="min-width:60px">Colour</label><input type="color" value="${sel.col}" onchange="CO.set('col',this.value)">${sel.k==='text'?`<input value="${esc(sel.txt)}" style="width:90px" onchange="CO.set('txt',this.value)">`:''}</div>
+ <div class="row"><label style="min-width:60px">Size</label><input type="range" min="10" max="200" value="${sel.s}" oninput="CO.set('s',+this.value)"></div><div class="row"><label style="min-width:60px">Rotate</label><input type="range" min="0" max="360" value="${sel.r}" oninput="CO.set('r',+this.value)"></div>
+ <div class="row"><button class="sm" onclick="CO.order(1)">Bring forward</button><button class="sm" onclick="CO.order(-1)">Send back</button><button class="sm" onclick="CO.delL()">Delete</button></div>`:'<div class="dim">Click a shape to select; drag to move.</div>'}
+ <div class="dim" style="font-size:11px">Layers: ${L.layers.length}. Saved with your company and reused on products, RAM and boxes.</div></div></div></div>
+ <div class="card"><h3>Staff & marketing</h3><table class="t"><tr><th>Team</th><th>Count</th><th>Effect</th><th></th></tr>
+ <tr><td>Engineers ($2,200/wk)</td><td>${G.staff.eng}</td><td>+${G.staff.eng*5} research pts/wk</td><td><button class="sm" onclick="CO.hire('eng',1)">Hire</button><button class="sm" onclick="CO.hire('eng',-1)">Let go</button></td></tr>
+ <tr><td>Sales ($1,500/wk)</td><td>${G.staff.sales}</td><td>+${G.staff.sales*4}% market reach</td><td><button class="sm" onclick="CO.hire('sales',1)">Hire</button><button class="sm" onclick="CO.hire('sales',-1)">Let go</button></td></tr>
+ <tr><td>QA ($1,700/wk)</td><td>${G.staff.qa}</td><td>−${G.staff.qa*10}% defect escapes</td><td><button class="sm" onclick="CO.hire('qa',1)">Hire</button><button class="sm" onclick="CO.hire('qa',-1)">Let go</button></td></tr></table>
+ <div class="row"><label>Marketing $/week</label><input type="number" min="0" step="1000" value="${G.mkt}" onchange="G.mkt=Math.max(0,+this.value);dirtySave();RENDER.company()"><span class="dim">Awareness ${Math.round(G.aware)}%</span></div>
+ <div class="row"><label>Fab capacity</label><span>${G.capacity} wafers/week</span><button class="sm" onclick="CO.expand()">Expand +5 ($40,000)</button></div>
+ <h3 style="margin-top:14px">Research (${G.research.pts} pts banked)</h3><div class="tree">${TECH.map(t=>{const d=has(t.id),av=!d&&has(t.req);return`<div class="tnode ${d?'done':av?'avail':''}"><b>${t.n}</b><br><small class="dim">${t.c} pts${t.req?' · needs '+TECH.find(q=>q.id===t.req).n:''}</small><br>${d?'<span class="tag ok">researched</span>':`<button class="sm" ${av&&G.research.pts>=t.c?'':'disabled'} onclick="CO.research('${t.id}')">Research</button>`}</div>`}).join('')}</div></div></div></div>`;
+ CO.drawLogo($('#logocv'),220,true)};
+const CO={sel:-1};
+CO.found=function(){G.company={name:$('#cn').value||'Nova Silicon',slogan:$('#cs').value,c1:$('#c1').value,c2:$('#c2').value,rep:40,logo:{layers:[{k:'rect',x:110,y:110,s:120,r:45,col:$('#c1').value},{k:'rect',x:110,y:110,s:70,r:45,col:'#121318'},{k:'text',x:110,y:115,s:44,r:0,col:'#ffffff',txt:($('#cn').value||'N')[0]}]}};hdr();RENDER.company();save(true);toast('Company founded')};
+CO.drawLogo=function(cv,S,interactive){if(!cv||!G.company)return;const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);const k=S/220;
+ for(let i=0;i<G.company.logo.layers.length;i++){const l=G.company.logo.layers[i];x.save();x.translate(l.x*k,l.y*k);x.rotate(l.r*Math.PI/180);x.fillStyle=l.col;const s=l.s*k;
+  if(l.k==='rect')x.fillRect(-s/2,-s/2,s,s);else if(l.k==='circle'){x.beginPath();x.arc(0,0,s/2,0,7);x.fill()}else if(l.k==='tri'){x.beginPath();x.moveTo(0,-s/2);x.lineTo(s/2,s/2);x.lineTo(-s/2,s/2);x.fill()}
+  else{x.font=`bold ${s}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(l.txt,0,0)}
+  if(interactive&&i===CO.sel){x.strokeStyle='#c4b9ff';x.setLineDash([4,3]);x.strokeRect(-s/2-3,-s/2-3,s+6,s+6)}x.restore()}
+ if(interactive&&!cv.bound){cv.bound=1;let dg=null;cv.onmousedown=e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const Ls=G.company.logo.layers;CO.sel=-1;
+   for(let i=Ls.length-1;i>=0;i--){const l=Ls[i];if(Math.abs(mx-l.x)<l.s/2&&Math.abs(my-l.y)<l.s/2){CO.sel=i;dg={i,dx:mx-l.x,dy:my-l.y};break}}RENDER.company()};
+  window.addEventListener('mousemove',e=>{if(!dg||curTab!=='company')return;const c=$('#logocv');if(!c)return;const r=c.getBoundingClientRect();const l=G.company.logo.layers[dg.i];l.x=e.clientX-r.left-dg.dx;l.y=e.clientY-r.top-dg.dy;CO.drawLogo(c,220,true)});window.addEventListener('mouseup',()=>{if(dg){dg=null;dirtySave()}})}};
+CO.add=function(k){G.company.logo.layers.push({k,x:110,y:110,s:k==='text'?36:60,r:0,col:G.company.c2,txt:'SA'});CO.sel=G.company.logo.layers.length-1;RENDER.company();dirtySave()};
+CO.set=function(k,v){const l=G.company.logo.layers[CO.sel];if(!l)return;l[k]=v;CO.drawLogo($('#logocv'),220,true);dirtySave()};
+CO.order=function(d){const L=G.company.logo.layers,i=CO.sel,j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];CO.sel=j;RENDER.company()};
+CO.delL=function(){G.company.logo.layers.splice(CO.sel,1);CO.sel=-1;RENDER.company()};
+CO.hire=function(k,d){G.staff[k]=Math.max(0,G.staff[k]+d);RENDER.company();dirtySave()};
+CO.expand=function(){if(G.cash<40000){toast('Not enough cash');return}G.cash-=40000;G.capacity+=5;hdr();RENDER.company();save(true)};
+CO.research=function(id){const t=TECH.find(q=>q.id===id);if(G.research.pts<t.c)return;G.research.pts-=t.c;G.research.done.push(id);toast('Researched '+t.n);RENDER.company();save(true)};
+
+// ---------- Products ----------
+function prodCost(p){const b=G.bench[p.bp];const nd=NODES[p.node];const core=p.core!=null?p.core:dieBlocks(p.bp,p.node).mm2;const die=Math.max(core*1.15,PAD_MIN);const wmm=p.wafer||200;
+ const dpw=Math.floor(Math.PI*(wmm/2)**2/die-Math.PI*wmm/Math.sqrt(2*die));const y=Math.exp(-die/100*nd.d0*(1-Math.min(.6,(G.week-(p.launchWeek||G.week))*0.01)));
+ const waferCost=nd.wafer*(wmm===300?2.1:1);const good=Math.max(1,Math.floor(dpw*y));const qc=p.qc||1;const pkg=2.5+qc*0.8;const unit=waferCost/good+pkg+(p.warranty||1)*0.6;return{core,die,dpw,y,good,waferCost,pkg,unit}}
+const PAD_MIN=2.5,STORE=0.05;// pad-limited minimum die (I/O ring) in mm²; storage $/unit/week
+function invUnits(){return G.products.reduce((s,p)=>s+(p.inv||0),0)}
+function prodBench(p){return p.bench||G.bench[p.bp]}
+function prodPerf(p){const b=prodBench(p);return b?Math.round(b.score*NODES[p.node].f):0}
+function prodPower(p){const b=prodBench(p);return b?+(b.power*NODES[p.node].f*(1+NODES[p.node].leak)).toFixed(2):0}
+RENDER.sales=function(){const benched=Object.values(G.bench);
+ let h=`<div class="pad"><h2>Products & Sales</h2><p class="sub">Turn a benchmarked CPU blueprint into a product, manufacture it, then advance the market week by week.</p>`;
+ if(!G.company)h+=`<div class="card"><b>Found a company first</b> (Company tab). <button onclick="SA.show('company')">Go</button></div>`;
+ h+=`<div class="grid2"><div class="card"><h3>New product</h3>${benched.length?`<div class="row"><label>Benchmarked blueprint</label><select id="pbp">${benched.map(r=>`<option value="${r.id}">${esc(r.name)} (score ${r.score})</option>`).join('')}</select></div>
+ <div class="row"><label>Name</label><input id="pn" value="${esc((G.company?G.company.name.split(' ')[0]:'Nova')+' Core')}"></div><div class="row"><label>Model number</label><input id="pm" value="SA-${100+G.products.length*10}"></div>
+ <div class="row"><label>Process node</label><select id="pnode">${Object.keys(NODES).map(n=>`<option ${has(NODES[n].tech)?'':'disabled'}>${n}</option>`).join('')}</select></div>
+ <div class="row"><label>Price $</label><input id="pp" type="number" value="99" style="width:80px"><label style="min-width:0">Warranty</label><select id="pw"><option value="1">1 yr</option><option value="2">2 yr</option><option value="3">3 yr</option></select></div>
+ <button class="pri" onclick="MK.create()" ${G.company?'':'disabled'}>Create product</button>`:'<div class="dim">Run a benchmark on a CPU-core blueprint first (Benchmarks tab).</div>'}</div>
+ <div class="card"><h3>This week</h3><div class="stats"><div class="stat"><small>Cash</small><span class="big">${fmt$(G.cash)}</span></div><div class="stat"><small>Week</small><span class="big">${G.week}</span></div><div class="stat"><small>Reputation</small><span class="big">${G.company?Math.round(G.company.rep):'-'}</span></div><div class="stat"><small>Weekly fixed costs</small><span class="big">${fmt$(staffCost()+G.mkt)}</span></div><div class="stat"><small>Warehouse (${invUnits()} u × $${STORE})</small><span class="big">${fmt$(invUnits()*STORE)}</span></div></div>
+ <button class="pri" onclick="MK.week()" ${G.company?'':'disabled'}>Advance week ▶</button><canvas id="cashcv" width="420" height="110" class="ed" style="margin-top:8px"></canvas></div></div>
+ <div class="card"><h3>Your products</h3><table class="t"><tr><th>Product</th><th>Node</th><th>Perf</th><th>Power</th><th>Unit cost</th><th>Price</th><th>Inventory</th><th>Sold</th><th>Last wk</th><th></th></tr>
+ ${G.products.map(p=>{const c=prodCost(p);return`<tr><td><b>${esc(p.name)}</b> ${esc(p.model)}</td><td>${p.node}</td><td>${prodPerf(p)}</td><td>${prodPower(p)} W</td><td>${fmt$(c.unit)}</td><td><input type="number" value="${p.price}" style="width:70px" onchange="MK.price('${p.id}',+this.value)"></td><td>${p.inv}${p.pending?` (+${p.pending} next wk)`:''}</td><td>${p.sold}</td><td>${p.lastSold||0}</td><td><button class="sm" onclick="SA.show('mfg')">Manufacture</button><button class="sm" onclick="G.box.prod='${p.id}';BOX.open()">Box</button></td></tr>`}).join('')||'<tr><td colspan=10 class="dim">No products yet</td></tr>'}</table></div>
+ <div class="grid2"><div class="card"><h3>Market (last week)</h3>${MK.shareHTML()}</div><div class="card"><h3>Reviews & news</h3><div style="max-height:260px;overflow:auto">${G.reviews.slice(-8).reverse().map(r=>`<div class="li" style="margin-bottom:6px"><div class="grow"><b>${esc(r.site)}</b> on ${esc(r.prod)} — <span class="${r.score>=7?'ok':r.score>=5?'warn':'bad'}">${r.score}/10</span><br><small>${esc(r.text)}</small></div></div>`).join('')}${G.news.slice(-6).reverse().map(n=>`<div class="dim">Wk ${n.w}: ${esc(n.t)}</div>`).join('')}</div></div></div></div>`;
+ $('#s-sales').innerHTML=h;MK.chart()};
+const MK={};
+MK.create=function(){const bp=$('#pbp').value;const p={id:uid('p'),name:$('#pn').value,model:$('#pm').value,bp,node:$('#pnode').value,price:+$('#pp').value,warranty:+$('#pw').value,inv:0,pending:0,sold:0,qc:1,wafer:200,launchWeek:G.week,reviewed:false};p.bench=JSON.parse(JSON.stringify(G.bench[bp]));p.core=dieBlocks(bp,p.node).mm2;// taped-out design is frozen
+ const nre=NODES[p.node].nre;if(G.cash<nre){toast('Need '+fmt$(nre)+' for the mask set');return}G.cash-=nre;G.products.push(p);G.news.push({w:G.week,t:`Taped out ${p.name} ${p.model} on ${p.node} (mask set ${fmt$(nre)})`});hdr();save(true);RENDER.sales();toast('Product created — manufacture it next');return p};
+MK.price=function(id,v){const p=G.products.find(p=>p.id===id);p.price=Math.max(1,v);dirtySave()};
+const SEG=[{n:'Budget',size:9000,wp:2.2,wf:0.6,we:0.3,wr:0.4,ref:80},{n:'Gamers',size:5000,wp:1.0,wf:1.5,we:0.3,wr:0.7,ref:200},{n:'Pros',size:2000,wp:0.5,wf:1.3,we:0.9,wr:1.2,ref:400}];
+function compProducts(){const g=1+G.week*0.006;return G.comp.map(c=>({name:c.name,perf:c.perf*g*20,price:c.price,eff:c.eff,rep:c.rep,comp:true}))}
+MK.week=function(){if(!G.company)return;const co=G.company;const res={w:G.week,seg:[]};let revenue=0,cogs=0;
+ // production arrives
+ for(const p of G.products){p.inv+=p.pending||0;p.pending=0;p.lastSold=0}
+ G.aware=clamp(G.aware*0.9+G.mkt/1000*1.5+G.staff.sales*0.8,5,100);
+ const mine=G.products.filter(p=>p.inv>0).map(p=>({p,name:p.name+' '+p.model,perf:prodPerf(p),price:p.price,eff:prodPerf(p)/Math.max(.1,prodPower(p))/2000,rep:co.rep,warranty:p.warranty}));
+ const all=mine.concat(compProducts());
+ for(const s of SEG){const ut=all.map(o=>{const u=s.wf*Math.log(Math.max(1,o.perf)/(s.ref*40))-s.wp*(o.price/s.ref)+s.we*Math.log(Math.max(.05,o.eff||1))+s.wr*(o.rep/50)+(o.warranty?0.08*o.warranty:0.1)+(o.p?Math.log(G.aware/100+0.05):0);return Math.exp(u)});
+  const tot=ut.reduce((a,b)=>a+b,0)+Math.exp(-0.5);const row={n:s.n,shares:[]};
+  all.forEach((o,i)=>{const sh=ut[i]/tot;let units=Math.round(s.size*sh*(1+G.staff.sales*0.04)*(0.9+Math.random()*0.2));if(o.p){units=Math.min(units,o.p.inv);o.p.inv-=units;o.p.sold+=units;o.p.lastSold+=units;revenue+=units*o.price;cogs+=0}row.shares.push({n:o.name,sh,units,mine:!!o.p})});res.seg.push(row)}
+ // warranty returns (defect escapes)
+ let returns=0;for(const p of G.products){const esc=0.03*(1-Math.min(.8,G.staff.qa*0.1))/(p.qc||1);const r=Math.round(p.lastSold*esc);returns+=r*prodCost(p).unit;if(p.inv+p.lastSold>0||p.wk){(p.wk=p.wk||[]).push(p.lastSold);if(p.wk.length>12)p.wk.shift()}if(p.lastSold>0&&!p.reviewed){p.reviewed=true;MK.review(p)}}
+ const storage=invUnits()*STORE;const fixed=staffCost()+G.mkt;const profit=revenue-fixed-returns-storage;G.cash+=profit;G.research.pts+=G.staff.eng*5;
+ co.rep=clamp(co.rep+(G.reviews.filter(r=>r.w===G.week).reduce((s,r)=>s+(r.score-6)*0.6,0))-returns/20000+G.mkt/20000,0,100);
+ // competitors react
+ for(const c of G.comp){if(Math.random()<0.08){c.perf*=1.12;G.news.push({w:G.week,t:`${c.name} launches a refreshed chip (+12% performance)`})}if(Math.random()<0.06){c.price=Math.round(c.price*0.92);G.news.push({w:G.week,t:`${c.name} cuts prices 8%`})}}
+ G.history.push({w:G.week,rev:revenue,profit,storage,cash:G.cash,units:G.products.reduce((s,p)=>s+p.lastSold,0)});G.lastMarket=res;G.week++;hdr();save(true);if(curTab==='sales')RENDER.sales();
+ toast(`Week ${G.week-1}: revenue ${fmt$(revenue)}, profit ${fmt$(profit)}`);return{revenue,profit}};
+MK.review=function(p){const perf=prodPerf(p),pw=prodPower(p);const comps=compProducts();const better=comps.filter(c=>c.perf>perf).length;const cheaper=comps.filter(c=>c.price<p.price).length;
+ const val=perf/p.price;const cval=comps.reduce((s,c)=>s+c.perf/c.price,0)/comps.length;const sites=[['BudgetBench',val/cval*6.5],['FragRate',7-better*1.2+perf/comps[2].perf*2],['ProSilicon Review',5+Math.min(3,perf/comps[1].perf*2)-pw/40+(p.warranty-1)*0.5]];
+ for(const [site,sc] of sites){const s=clamp(Math.round(sc*10)/10,1,10);const text=`${perf} SA-Marks at ${fmt$(p.price)} (${(val).toFixed(1)} marks/$ vs rivals' ${cval.toFixed(1)}). ${pw} W on ${p.node}. ${better?`${better} rival chip(s) are faster`:'Fastest chip in our charts'}; ${cheaper?`${cheaper} rival(s) cost less.`:'nothing undercuts it.'}`;G.reviews.push({w:G.week,site,prod:p.name+' '+p.model,score:s,text})}};
+MK.shareHTML=function(){const r=G.lastMarket;if(!r)return'<div class="dim">Advance a week to see market results.</div>';return r.seg.map(s=>`<div><b>${s.n}</b> ${s.shares.map(x=>`<span class="tag ${x.mine?'acc':''}">${esc(x.n)}: ${(x.sh*100).toFixed(1)}% · ${x.units}u</span>`).join(' ')}</div>`).join('<div style="height:6px"></div>')};
+MK.chart=function(){const cv=$('#cashcv');if(!cv)return;const x=cv.getContext('2d');x.fillStyle='#101116';x.fillRect(0,0,420,110);const h=G.history.slice(-40);if(h.length<2){x.fillStyle='#6b7187';x.fillText('Cash chart appears after two weeks',10,55);return}
+ const mn=Math.min(...h.map(o=>o.cash)),mx=Math.max(...h.map(o=>o.cash));x.strokeStyle='#8b7cf6';x.lineWidth=2;x.beginPath();h.forEach((o,i)=>{const px=10+i*(400/(h.length-1)),py=100-(o.cash-mn)/(mx-mn||1)*90;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()};
+// ---------- Manufacturing ----------
+RENDER.mfg=function(){const P=G.products;const p=P.find(q=>q.id===MF.sel)||P[0];if(p)MF.sel=p.id;
+ let h=`<div class="pad"><h2>Manufacturing</h2><p class="sub">Dies per wafer from die area, yield from defect density (Poisson), cost per good die. Capacity ${G.capacity} wafers/week.</p>`;
+ if(!p){$('#s-mfg').innerHTML=h+'<div class="card dim">Create a product first (Products & Sales).</div></div>';return}const c=prodCost(p);
+ h+=`<div class="card"><div class="row"><label>Product</label><select onchange="MF.sel=this.value;RENDER.mfg()">${P.map(q=>`<option value="${q.id}" ${q.id===p.id?'selected':''}>${esc(q.name+' '+q.model)}</option>`).join('')}</select>
+ <label>Wafer</label><select onchange="MF.setp('wafer',+this.value)"><option value="200" ${p.wafer===200?'selected':''}>200 mm</option><option value="300" ${p.wafer===300?'selected':''} ${has('w300')?'':'disabled'}>300 mm</option></select>
+ <label>QC level</label><select onchange="MF.setp('qc',+this.value)"><option value="1" ${p.qc===1?'selected':''}>Basic</option><option value="2" ${p.qc===2?'selected':''}>Full test</option><option value="3" ${p.qc===3?'selected':''} ${has('qc')?'':'disabled'}>Advanced</option></select></div>
+ <canvas id="wafcv" width="220" height="220" class="ed" style="float:right"></canvas>
+ <div class="kv"><span>Core logic area</span><span>${c.core.toFixed(3)} mm²</span><span>Die area (core +15% routing, pad-limited min ${PAD_MIN} mm²)</span><span>${c.die.toFixed(3)} mm²</span><span>Dies per wafer</span><span>${c.dpw}</span><span>Yield</span><span>${(c.y*100).toFixed(1)}%</span><span>Good dies / wafer</span><span>${c.good}</span><span>Wafer cost</span><span>${fmt$(c.waferCost)}</span><span>Package + test per unit</span><span>$${c.pkg.toFixed(2)}</span><span>Unit cost (incl. test, package, warranty reserve)</span><span>$${c.unit.toFixed(2)}</span><span>Margin at ${fmt$(p.price)}</span><span>${((1-c.unit/p.price)*100).toFixed(0)}%</span></div>
+ <div class="row" style="margin-top:10px"><label>Wafers to start</label><input id="wn" type="number" min="1" max="${G.capacity}" value="1" style="width:70px" oninput="MF.est()"><label style="min-width:0">Units to package</label><input id="wu" type="number" min="1" value="${Math.min(c.good,MF.demand(p))}" style="width:90px" oninput="MF.est()"><button class="pri" onclick="MF.run()">Start production run</button></div><div class="dim" id="mfest" style="margin:4px 0 0 0"></div><div class="dim">Dies beyond "units to package" are scrapped. ${(p.wk&&p.wk.length)?`Last ${Math.min(4,p.wk.length)} week(s) you sold ~${MF.demand(p)} units/week of this chip;`:'No sales history yet, so the suggestion is a starter batch;'} unsold stock costs $${STORE}/unit/week in the warehouse. Arrives in inventory next week.</div><div style="clear:both"></div></div></div>`;
+ $('#s-mfg').innerHTML=h;MF.drawWafer(c);MF.est()};
+const MF={};MF.setp=function(k,v){const p=G.products.find(q=>q.id===MF.sel);p[k]=v;RENDER.mfg();dirtySave()};
+MF.demand=function(p){const h=(p.wk||[]).slice(-4);return h.length?Math.max(100,Math.round(h.reduce((a,b)=>a+b,0)/h.length)):2000};
+MF.plan=function(p,n,u){const c=prodCost(p);n=clamp(n||1,1,G.capacity);const dies=n*c.good;u=clamp(Math.round(u||dies),1,dies);return{c,n,dies,u,cost:n*c.waferCost+u*c.pkg}};
+MF.est=function(){const el=$('#mfest');const p=G.products.find(q=>q.id===MF.sel);if(!el||!p)return;const pl=MF.plan(p,+$('#wn').value,+$('#wu').value);el.textContent=`${pl.n} wafer(s) → ${pl.dies} good dies; packaging ${pl.u}. Run cost ${fmt$(pl.n*pl.c.waferCost)} wafers + ${fmt$(pl.u*pl.c.pkg)} package/test = ${fmt$(pl.cost)}`};
+MF.run=function(n,u){const p=G.products.find(q=>q.id===MF.sel);if(!p)return;n=n||+($('#wn')?$('#wn').value:1);u=u||+($('#wu')?$('#wu').value:0);const pl=MF.plan(p,n,u);if(G.cash<pl.cost){toast('Not enough cash: run costs '+fmt$(pl.cost));return}
+ G.cash-=pl.cost;const units=pl.u;p.pending=(p.pending||0)+units;G.news.push({w:G.week,t:`Started ${pl.n} wafer(s) of ${p.name}: ${pl.dies} good dies at ${(pl.c.y*100).toFixed(0)}% yield, ${units} packaged`});hdr();save(true);toast(`${units} units in production (${fmt$(pl.cost)})`);if(curTab==='mfg')RENDER.mfg();return units};
+MF.drawWafer=function(c){const cv=$('#wafcv');if(!cv)return;const x=cv.getContext('2d');x.fillStyle='#101116';x.fillRect(0,0,220,220);x.fillStyle='#2a2d3a';x.beginPath();x.arc(110,110,100,0,7);x.fill();
+ const n=Math.min(c.dpw,900),side=Math.sqrt(Math.PI*100*100/Math.max(n,1))*0.92;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let gy=10;gy<210;gy+=side)for(let gx=10;gx<210;gx+=side){if(Math.hypot(gx+side/2-110,gy+side/2-110)>100-side/2)continue;x.fillStyle=rnd()<c.y?'#4a5ad8':'#a33b52';x.fillRect(gx+.5,gy+.5,side-1,side-1)}};
+// ---------- Retail box (6 panels, live 3D) ----------
+const BOX={rx:-.5,ry:.6,face:'front'};
+BOX.open=function(){show('company');setTimeout(()=>{RENDER.box()},0)};
+RENDER.box=function(){const p=G.products.find(q=>q.id===G.box.prod)||G.products[0];const el=$('#s-company');
+ const faces=['front','back','left','right','top','bottom'];const tx=G.box.panels;
+ el.innerHTML=`<div class="pad"><h2>Retail box designer</h2><p class="sub">Six panels start blank. Type text; tokens {name} {model} {perf} {node} {power} {price} {warranty} {company} {slogan} are filled from the real product. Drag the 3D box to rotate.</p>
+ <div class="row"><button onclick="RENDER.company()">← Company</button><label>Product</label><select onchange="G.box.prod=this.value;RENDER.box()">${G.products.map(q=>`<option value="${q.id}" ${p&&q.id===p.id?'selected':''}>${esc(q.name+' '+q.model)}</option>`).join('')}</select></div>
+ <div class="lay"><div style="width:380px">${faces.map(f=>`<div class="row"><label style="min-width:60px">${f}</label><textarea rows="2" style="width:280px" oninput="G.box.panels['${f}']=this.value;BOX.draw();dirtySave()">${esc(tx[f])}</textarea></div>`).join('')}
+ <div class="row"><button class="sm" onclick="BOX.autofill()">Fill with a default layout</button><label style="min-width:0"><input type="checkbox" ${G.box.logo!==false?'checked':''} onchange="G.box.logo=this.checked;BOX.draw()"> Logo on front</label></div></div>
+ <canvas id="boxcv" width="460" height="420" class="ed" style="cursor:grab"></canvas></div></div>`;
+ BOX.bind();BOX.draw()};
+BOX.tok=function(s,p){if(!p)return s;const co=G.company||{};return s.replace(/\{(\w+)\}/g,(m,k)=>({name:p.name,model:p.model,perf:prodPerf(p)+' SA-Marks',node:p.node,power:prodPower(p)+' W',price:fmt$(p.price),warranty:p.warranty+'-year warranty',company:co.name||'',slogan:co.slogan||''}[k]??m))};
+BOX.autofill=function(){Object.assign(G.box.panels,{front:'{company}\n{name}\n{model}',back:'{perf}\n{node} process\n{power}\n{warranty}',left:'{name} {model}',right:'{slogan}',top:'{company}',bottom:'Designed by {company}'});RENDER.box();dirtySave()};
+BOX.tex=function(f,w,h,p){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const co=G.company||{c1:'#333',c2:'#666'};
+ const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#15161c');g.addColorStop(1,co.c1);x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle=co.c2;x.fillRect(0,h-8,w,8);
+ if(f==='front'&&G.box.logo!==false&&G.company){const lc=document.createElement('canvas');lc.width=lc.height=220;CO.drawLogo(lc,220,false);x.drawImage(lc,w/2-35,h*0.5,70,70)}
+ x.fillStyle='#fff';x.textAlign='center';const lines=BOX.tok(G.box.panels[f]||'',p).split('\n');lines.forEach((l,i)=>{x.font=(i===0?'bold 17px':'13px')+' sans-serif';x.fillText(l,w/2,24+i*20,w-10)});return c};
+BOX.draw=function(){const cv=$('#boxcv');if(!cv)return;const x=cv.getContext('2d');const p=G.products.find(q=>q.id===G.box.prod)||G.products[0];x.setTransform(1,0,0,1,0,0);x.fillStyle='#101116';x.fillRect(0,0,460,420);
+ const W=160,H=220,D=70;const cy=Math.cos(BOX.ry),sy=Math.sin(BOX.ry),cx=Math.cos(BOX.rx),sx=Math.sin(BOX.rx);
+ const pr=(X,Y,Z)=>{let x1=X*cy+Z*sy,z1=-X*sy+Z*cy;let y1=Y*cx-z1*sx,z2=Y*sx+z1*cx;return{x:230+x1,y:210+y1,z:z2}};
+ const F={front:[[-W/2,-H/2,D/2],[W/2,-H/2,D/2],[-W/2,H/2,D/2],W,H],back:[[W/2,-H/2,-D/2],[-W/2,-H/2,-D/2],[W/2,H/2,-D/2],W,H],left:[[-W/2,-H/2,-D/2],[-W/2,-H/2,D/2],[-W/2,H/2,-D/2],D,H],right:[[W/2,-H/2,D/2],[W/2,-H/2,-D/2],[W/2,H/2,D/2],D,H],top:[[-W/2,-H/2,-D/2],[W/2,-H/2,-D/2],[-W/2,-H/2,D/2],W,D],bottom:[[-W/2,H/2,D/2],[W/2,H/2,D/2],[-W/2,H/2,-D/2],W,D]};
+ const list=[];for(const f in F){const [o,u,v,w,h]=F[f];const P0=pr(...o),P1=pr(...u),P3=pr(...v);const cross=(P1.x-P0.x)*(P3.y-P0.y)-(P1.y-P0.y)*(P3.x-P0.x);if(cross<=0)continue;list.push({f,P0,P1,P3,w,h,z:(P0.z+P1.z+P3.z)/3})}
+ list.sort((a,b)=>b.z-a.z);for(const q of list){const t=BOX.tex(q.f,q.w*2,q.h*2,p);x.setTransform((q.P1.x-q.P0.x)/t.width,(q.P1.y-q.P0.y)/t.width,(q.P3.x-q.P0.x)/t.height,(q.P3.y-q.P0.y)/t.height,q.P0.x,q.P0.y);x.drawImage(t,0,0);x.strokeStyle='#0008';x.strokeRect(0,0,t.width,t.height)}x.setTransform(1,0,0,1,0,0)};
+BOX.bind=function(){const cv=$('#boxcv');let d=null;cv.onmousedown=e=>d={x:e.clientX,y:e.clientY,rx:BOX.rx,ry:BOX.ry};window.addEventListener('mousemove',e=>{if(!d)return;BOX.ry=d.ry+(e.clientX-d.x)*0.01;BOX.rx=clamp(d.rx-(e.clientY-d.y)*0.01,-1.4,1.4);BOX.draw()});window.addEventListener('mouseup',()=>d=null)};
+// ---------- PC Build ----------
+RENDER.pc=function(){const pc=G.pc;const cpus=G.products.map(p=>({id:p.id,n:p.name+' '+p.model,perf:prodPerf(p),w:Math.max(5,prodPower(p))})).concat(compProducts().map((c,i)=>({id:'comp'+i,n:c.name+' retail chip',perf:Math.round(c.perf),w:35+i*30})));
+ const cpu=cpus.find(c=>c.id===pc.cpu)||cpus[0];const gs=gpuStats(),rs=ramStats(),cs=coolStats();const total=cpu.w+gs.power+rs.power+40;
+ const checks=[['Cooler rated TDP ≥ CPU power',cs.tdp>=cpu.w,`${cs.tdp} W vs ${cpu.w} W`],['PSU ≥ 125% of system draw',pc.psu>=total*1.25,`${pc.psu} W vs ${Math.round(total)} W`],['RAM passes memtest',rs.stable,rs.stable?'stable':'raise CAS latency'],['GPU fits case',gpuLen()<= {ATX:330,'mATX':280,'ITX':200}[pc.case],`${gpuLen()} mm card in ${pc.case}`],['RAM capacity ≥ 1 GB',rs.gb>=1,rs.gb+' GB']].concat(PCB.pcChecks(cpu,rs,pc));
+ const ok=checks.every(c=>c[1]);const cpuS=cpu.perf*(cs.tdp>=cpu.w?1:cs.tdp/cpu.w);const score=ok?Math.round(cpuS*0.004+cs.gpuSust/gs.clock*gs.fps*12+rs.bw*20-rs.lat*8):0;
+ $('#s-pc').innerHTML=`<div class="pad"><h2>PC Build</h2><p class="sub">Assemble a full system from your designs (GPU, RAM and cooler designers) and any CPU. Compatibility is checked; the system benchmark uses real stats.</p><div class="grid2"><div class="card">
+ <div class="row"><label>CPU</label><select onchange="G.pc.cpu=this.value;RENDER.pc()">${cpus.map(c=>`<option value="${c.id}" ${c.id===cpu.id?'selected':''}>${esc(c.n)} (${c.perf})</option>`).join('')}</select></div>
+ <div class="row"><label>GPU</label><span>Your GPU design: ${G.gpu.cus} CU × ${G.gpu.sp}, ${G.gpu.vsize}GB ${G.gpu.vram}</span></div><div class="row"><label>RAM</label><span>${rs.gb} GB ${G.ram.cell}-${G.ram.rate} CL${G.ram.cl}</span></div><div class="row"><label>Cooler</label><span>${G.cooler.type}, ${G.cooler.pipes} heatpipes</span></div>
+ <div class="row"><label>PSU</label><select onchange="G.pc.psu=+this.value;RENDER.pc()">${[300,450,550,750,1000].map(v=>`<option ${pc.psu===v?'selected':''}>${v}</option>`).join('')}</select><label style="min-width:0">Case</label><select onchange="G.pc.case=this.value;RENDER.pc()">${['ITX','mATX','ATX'].map(v=>`<option ${pc.case===v?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div class="row"><label>Motherboard</label><span>${G.pcb?G.pcb.ff+' '+G.pcb.socket+', '+PCB.analyze().phases+'-phase VRM':'starter board'}</span></div><button onclick="SA.show('hw')">Edit GPU / RAM / cooler →</button> <button onclick="SA.show('pcb')">Edit motherboard →</button></div>
+ <div class="card"><h3>Compatibility</h3><div class="chk">${checks.map(c=>`<div class="${c[1]?'y':'x'}">${c[0]} <span class="dim">(${c[2]})</span></div>`).join('')}</div>
+ <div class="stats"><div class="stat"><small>System draw</small><span class="big">${Math.round(total)} W</span></div><div class="stat"><small>System score</small><span class="big">${ok?score:'—'}</span></div><div class="stat"><small>Game fps</small><span class="big">${ok?Math.round(gs.fps*cs.gpuSust/gs.clock):'—'}</span></div></div>${ok?'':'<div class="bad">Fix the failed checks to boot the system.</div>'}</div></div></div>`;G.pcScore=score};
+function gpuLen(){return 150+G.gpu.cus*4+(G.gpu.bus>=256?30:0)}
+
+RENDER.help=function(){$('#s-help').innerHTML=`<div class="pad help"><h2>How to play</h2>
+<h3>1 · Design circuits (Workspace)</h3><p>Pick a part on the left and click the canvas to place it (Shift keeps the tool). Drag from a pin to another pin to wire; drag from the middle of a wire to branch it (a junction dot appears); drop on empty grid to leave a junction you can wire from later. Click a switch to toggle it. Wires light blue for 1, dark for 0, red for X (unknown/contention), dashed for Z (floating) and long-dashed for a weak 1. Select with click, Shift+click or a box drag; R rotates, Delete removes, Ctrl+C/V copy/paste, Ctrl+Z/Y undo/redo. Wheel zooms, right/middle drag pans. Run ticks clocks at their Hz; Step clock gives one full cycle.</p>
+<h3>2 · Transistors</h3><p>NMOS conducts when its gate is 1 and passes a strong 0 (weak 1); PMOS conducts when its gate is 0 and passes a strong 1 (weak 0). Add VDD and GND and build a CMOS inverter or NAND. If a pull-up and pull-down fight, the net goes X and the Checks panel reports contention.</p>
+<h3>3 · Blueprints</h3><p>Label switches (inputs) and LEDs (outputs), then Save as Blueprint (whole sheet or the selection). Place it from the palette like any part; double-click an instance to edit inside. Templates (adders, mux, latch, flip-flop, register, counter, 4-bit ALU, CMOS gates) are built from real gates and can be opened and edited.</p>
+<h3>4 · Notebook</h3><p>Guided projects with a live checklist that reads your real circuit and a Validate button that runs the truth table. Simplified mode shows targets on the canvas; Advanced shows only the spec.</p>
+<h3>5 · Benchmarks → products</h3><p>Mark a blueprint as a CPU core and benchmark it: max clock comes from its measured critical path, plus gate count, power and score. Found a company (Company), create a product from a benchmarked blueprint, choose a process node, then Manufacture wafers (yield from die area) and design its retail box. Advance weeks in Products & Sales: budget, gamer and pro buyers weigh performance, price, efficiency and reputation against rival chips; reviews are written from your real stats.</p>
+<h3>6 · Hardware, research, PC</h3><p>GPU, RAM and cooling designers compute bandwidth, latency, power and throttling from your settings and blueprints; the die view lays out your blocks with a heat map. Engineers earn research points for new nodes, memory and cooling. PC Build checks compatibility and runs a system benchmark.</p>
+<h3>7 · Motherboard</h3><p>In Motherboard, place the CPU socket, VRM phases, RAM slots, PCIe slot, ATX power and M.2 slots, then route copper: pick the Trace tool and click from a pin to every other pin with the same net name (VCORE, P12V, MEM, PCIE, NVME). Touching traces on the same layer connect, so crossing nets must change layer through a via (press V while routing). Dashed lines show connections still unrouted; red marks shorts. The design rule check must pass before the PC boots, the socket must match the CPU (SA-1 for your chips), VRM phases set the CPU power limit (45 W each), and shorter MEM / PCIE traces raise the rated memory speed and PCIe generation.</p>
+<h3>Saving</h3><p>Autosaves to this browser (localStorage + IndexedDB). <button onclick="save()">Save now</button> <button onclick="SA.exportJSON()">Export JSON</button> <button onclick="SA.importJSON()">Import JSON</button> <button onclick="SA.newGame()">New game</button></p></div>`};
+SA.newGame=function(){if(!confirm('Start a new game? (Export first if you want to keep this one.)'))return;G=freshState();boot2();save(true);show('ws')};
+const _rc=RENDER.company;RENDER.company=function(){_rc();if(G.company){const el=$('#s-company .pad');if(el)el.insertAdjacentHTML('afterbegin',`<div class="row" style="float:right"><button onclick="G.box.prod=G.box.prod||(G.products[0]&&G.products[0].id);RENDER.box()" ${G.products.length?'':'disabled title="Create a product first"'}>Retail box designer →</button></div>`)}};
+function ensure(){G.staff=G.staff||{eng:2,sales:1,qa:1};G.mkt=G.mkt??2000;G.aware=G.aware??20;G.capacity=G.capacity||10;G.research=G.research||{pts:0,done:[]};G.pc=G.pc||{cpu:'',psu:550,case:'ATX'};
+ if(!G.designs.main)G.designs.main={id:'main',name:'Main',comps:[],wires:[]};installTemplates(false)}
+function boot2(){ensure();ED.sel.clear();ED.undo=[];ED.redo=[];if(G.cur.kind==='bp'&&!G.blueprints[G.cur.id])G.cur={kind:'d',id:'main'};ED.rebuild();hdr()}
+function boot(){$('#nav').innerHTML=TABS.map(([t,l])=>`<button data-t="${t}" onclick="SA.show('${t}')">${l}</button>`).join('');
+ $('#hsave').onclick=()=>save();$('#fimp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(s=>{try{const o=JSON.parse(s);if(!o.designs)throw new Error('not a save');G=o;boot2();save(true);show('ws');toast('Imported')}catch(err){toast('Import failed: '+err.message)}})};
+ window.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
+ window.addEventListener('resize',()=>{if(curTab==='ws')ED.resize()});$('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
+ ED.initMouse();setInterval(()=>save(true),30000);
+ load(s=>{G=s||freshState();const first=!s;boot2();show('ws');if(first){ED.openDesign('main');toast('Welcome! Open the Notebook for guided projects, or How to play.')}else ED.fit()})}
+SA.G=()=>G;SA.ED=ED;SA.NB=NB;SA.MK=MK;SA.MF=MF;SA.BENCH=BENCH;SA.flatten=flatten;SA.Sim=Sim;SA.harness=harness;SA.save=save;SA.load=load;SA.PROJECTS=PROJECTS;SA.CO=CO;SA.RENDER=RENDER;SA.BOX=BOX;
+window.addEventListener('load',boot);
+
+// ---------- circuit export / import (single sheet or blueprint as .json) ----------
+const CIO={};SA.CIO=CIO;
+CIO.collectBPs=function(design,out){for(const c of design.comps||[]){if(c.t==='BP'&&G.blueprints[c.bp]&&!out[c.bp]){const b=G.blueprints[c.bp];out[c.bp]={id:b.id,name:b.name,desc:b.desc||'',builtin:b.builtin||null,design:JSON.parse(JSON.stringify(b.design))};CIO.collectBPs(b.design,out)}}return out};
+CIO.exportCur=function(){const d=curDesign();const isBP=G.cur.kind==='bp';const name=isBP?G.blueprints[G.cur.id].name:d.name;
+ const file={format:'silicon-architect-circuit',v:1,name,kind:isBP?'blueprint':'sheet',exported:new Date().toISOString(),
+  design:{comps:JSON.parse(JSON.stringify(d.comps)),wires:JSON.parse(JSON.stringify(d.wires))},blueprints:CIO.collectBPs(d,{})};
+ if(isBP){const b=G.blueprints[G.cur.id];file.desc=b.desc||'';file.cpu=!!b.cpu}
+ const blob=new Blob([JSON.stringify(file,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=(name||'circuit').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'.circuit.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Exported '+name)};
+CIO.pick=function(){let f=$('#fcirc');if(!f){f=document.createElement('input');f.type='file';f.id='fcirc';f.accept='.json,application/json';f.style.display='none';document.body.appendChild(f);
+ f.onchange=e=>{const fl=e.target.files[0];f.value='';if(!fl)return;fl.text().then(s=>{try{CIO.load(JSON.parse(s))}catch(err){toast('Import failed: '+err.message)}})}}f.click()};
+// remap component ids + blueprint refs so nothing collides with what's already in the save
+CIO.remapDesign=function(d,bpMap){const cm={};const comps=(d.comps||[]).map(c=>{const n=JSON.parse(JSON.stringify(c));n.id=uid('c');cm[c.id]=n.id;if(n.t==='BP'&&bpMap[n.bp])n.bp=bpMap[n.bp];return n});
+ const wires=(d.wires||[]).filter(w=>cm[w.a.c]&&cm[w.b.c]).map(w=>({...JSON.parse(JSON.stringify(w)),id:uid('w'),a:{c:cm[w.a.c],p:w.a.p},b:{c:cm[w.b.c],p:w.b.p}}));return{comps,wires}};
+CIO.load=function(o){if(!o||o.format!=='silicon-architect-circuit'||!o.design||!Array.isArray(o.design.comps))throw new Error('not a Silicon Architect circuit file (use Help > Import JSON for full saves)');
+ const bps=o.blueprints||{};const bpMap={};let reused=0,added=0;
+ // reuse identical blueprints already in this save (same builtin template, or same name + same design)
+ for(const oid in bps){const b=bps[oid];const sig=JSON.stringify(b.design);
+  const hit=Object.values(G.blueprints).find(x=>(b.builtin&&x.builtin===b.builtin)||(x.name===b.name&&JSON.stringify(x.design)===sig));
+  if(hit){bpMap[oid]=hit.id;reused++}else{bpMap[oid]=uid('bp')}}
+ for(const oid in bps){if(G.blueprints[bpMap[oid]])continue;const b=bps[oid];
+  G.blueprints[bpMap[oid]]={id:bpMap[oid],name:b.name,desc:b.desc||'',design:CIO.remapDesign(b.design,bpMap),created:G.week};added++}
+ const des=CIO.remapDesign(o.design,bpMap);const base=o.name||'Imported circuit';
+ if(o.kind==='blueprint'){const id=uid('bp');G.blueprints[id]={id,name:base+' (imported)',desc:o.desc||'',design:des,created:G.week};if(o.cpu)G.blueprints[id].cpu=true;
+  save(true);ED.openBP(id);toast(`Imported blueprint "${base}"`+(added?` + ${added} sub-blueprint${added>1?'s':''}`:''))}
+ else{const id=uid('d');G.designs[id]={id,name:base+' (imported)',comps:des.comps,wires:des.wires};save(true);show('ws');ED.openDesign(id);ED.fit();
+  toast(`Imported "${base}" as a new sheet`+(added?` + ${added} blueprint${added>1?'s':''}`:''))}
+};
+// add the two buttons to the workspace toolbar
+(function(){const orig=ED.toolbar;ED.toolbar=function(){orig();const bar=$('#wsbar');if(!bar||bar.querySelector('.cio'))return;
+ const sp=document.createElement('span');sp.className='sep cio';bar.appendChild(sp);
+ const e=document.createElement('button');e.className='sm cio';e.textContent='Export circuit';e.title='Download this sheet or blueprint (and any blueprints it uses) as a .json file';e.onclick=CIO.exportCur;bar.appendChild(e);
+ const i=document.createElement('button');i.className='sm cio';i.textContent='Import circuit';i.title='Load a circuit .json as a new sheet or blueprint';i.onclick=CIO.pick;bar.appendChild(i)}})();
+
+// ---------- PCB / motherboard editor (V4) ----------
+// Grid of 5 mm cells. Traces are polylines on one copper layer, segments orthogonal or 45°.
+// Pins are through-hole (join every layer); vias join every layer at a point.
+// Connectivity: union-find over (layer, x, y) on a doubled grid so diagonal crossings are caught.
+TECH.push({id:'pcb4',n:'4-layer PCBs',c:70});
+TABS.splice(TABS.findIndex(t=>t[0]==='pc'),0,['pcb','Board']);
+(function(){const d=document.createElement('div');d.id='s-pcb';d.className='sec';$('#s-pc').before(d)})();
+const PCB={tool:'sel',layer:0,cur:null,hover:null,drag:null,undo:[],ver:0,_an:null,_anv:-1,raf:0};
+const PCB_FF={ATX:[61,49],mATX:[49,49],ITX:[34,34]};
+const PCB_SOCK=['SA-1','QX-2','NB-4','HL-7'];// SA-1 = your chips; others = Quantix, Northbridge, Helios
+const PCB_PARTS={
+ SOCKET:{n:'CPU socket',w:10,h:10,cost:6,pins:[['VCORE',0,5],['MEM',10,4],['NVME',10,7],['PCIE',5,10]]},
+ DIMM:{n:'RAM slot',w:2,h:16,cost:1.2,pins:[['MEM',1,16]]},
+ PCIE:{n:'PCIe x16 slot',w:18,h:2,cost:1.5,pins:[['PCIE',0,1]]},
+ ATX24:{n:'24-pin ATX power',w:3,h:8,cost:0.9,pins:[['P12V',0,4]]},
+ VRM:{n:'VRM phase',w:4,h:3,cost:2.5,pins:[['P12V',0,1],['VCORE',4,1]]},
+ M2:{n:'M.2 NVMe slot',w:12,h:2,cost:0.6,pins:[['NVME',0,1]]}};
+const PCB_LCOL=['#e08a3c','#4d8cf0','#3ecf8e','#c46be0'],PCB_LNAME=['Top','Bottom','Inner 1','Inner 2'];
+function pcbStarter(){return{ff:'ATX',layers:2,socket:'SA-1',vias:[],traces:[],parts:[
+ {id:'p1',t:'SOCKET',x:24,y:8},{id:'p2',t:'VRM',x:14,y:9},{id:'p3',t:'VRM',x:14,y:14},{id:'p4',t:'DIMM',x:40,y:2},{id:'p5',t:'DIMM',x:44,y:2},
+ {id:'p6',t:'PCIE',x:14,y:28},{id:'p7',t:'ATX24',x:55,y:20},{id:'p8',t:'M2',x:24,y:38}],nid:9}}
+function pcbG(){if(!G.pcb)G.pcb=pcbStarter();return G.pcb}
+PCB.changed=function(){PCB.ver++;dirtySave();PCB.refresh()};
+PCB.snap=function(){PCB.undo.push(JSON.stringify(pcbG()));if(PCB.undo.length>60)PCB.undo.shift()};
+PCB.doUndo=function(){if(!PCB.undo.length)return toast('Nothing to undo');G.pcb=JSON.parse(PCB.undo.pop());PCB.cur=null;PCB.changed()};
+PCB.pins=function(b){const out=[];for(const p of b.parts){const d=PCB_PARTS[p.t];for(const [net,dx,dy] of d.pins)out.push({part:p,net,x:p.x+dx,y:p.y+dy})}return out};
+function segLen(a,b){const dx=Math.abs(b[0]-a[0]),dy=Math.abs(b[1]-a[1]);return (dx&&dy?dx*Math.SQRT2:dx+dy)*5}
+PCB.analyze=function(){const b=pcbG();if(PCB._anv===PCB.ver&&PCB._ab===b&&PCB._an)return PCB._an;PCB._ab=b;
+ const par=new Map();const f=k=>{let r=k;while(par.has(r)&&par.get(r)!==r)r=par.get(r);let c=k;while(c!==r){const n=par.get(c);par.set(c,r);c=n}if(!par.has(r))par.set(r,r);return r};
+ const u=(a,c)=>{const ra=f(a),rc=f(c);if(ra!==rc)par.set(ra,rc)};const K=(l,x,y)=>l+','+x+','+y;const L=b.layers;
+ const allL=(x,y)=>{for(let l=1;l<L;l++)u(K(0,x,y),K(l,x,y))};
+ const pins=PCB.pins(b);pins.forEach(p=>allL(2*p.x,2*p.y));b.vias.forEach(v=>allL(2*v[0],2*v[1]));
+ let tlen=0;const trLen=[];
+ for(const t of b.traces){let len=0;const l=Math.min(t.l,L-1);for(let i=1;i<t.p.length;i++){const a=t.p[i-1],c=t.p[i];len+=segLen(a,c);
+   const sx=Math.sign(c[0]-a[0]),sy=Math.sign(c[1]-a[1]),n=Math.max(Math.abs(c[0]-a[0]),Math.abs(c[1]-a[1]))*2;let px=2*a[0],py=2*a[1];f(K(l,px,py));
+   for(let k=0;k<n;k++){const nx=px+sx,ny=py+sy;u(K(l,px,py),K(l,nx,ny));px=nx;py=ny}}
+  trLen.push(len);tlen+=len;if(t.p.length)f(K(l,2*t.p[0][0],2*t.p[0][1]))}
+ const groups=new Map();const gp=r=>{if(!groups.has(r))groups.set(r,{pins:[],nets:new Set(),len:0,traces:[]});return groups.get(r)};
+ pins.forEach(p=>{const g=gp(f(K(0,2*p.x,2*p.y)));g.pins.push(p);g.nets.add(p.net);p.g=g});
+ b.traces.forEach((t,i)=>{if(!t.p.length)return;const g=gp(f(K(Math.min(t.l,L-1),2*t.p[0][0],2*t.p[0][1])));g.len+=trLen[i];g.traces.push(i)});
+ const issues=[],shortTr=new Set(),badPins=new Set();const nets={};
+ for(const p of pins){(nets[p.net]=nets[p.net]||[]).push(p)}
+ for(const g of groups.values())if(g.nets.size>1){issues.push({k:'short',m:'Short: '+[...g.nets].join(' ↔ ')});g.traces.forEach(i=>shortTr.add(i))}
+ const netInfo={};
+ for(const [net,ps] of Object.entries(nets)){const gs=[...new Set(ps.map(p=>p.g))];const big=gs.reduce((m,g)=>g.pins.filter(p=>p.net===net).length>(m?m.pins.filter(p=>p.net===net).length:-1)?g:m,null);
+  const loose=ps.filter(p=>p.g!==big);loose.forEach(p=>badPins.add(p));netInfo[net]={pins:ps.length,groups:gs,len:gs.reduce((s,g)=>s+g.len,0),ok:gs.length===1&&ps.length>1};
+  if(gs.length>1)issues.push({k:'open',m:`${net}: ${loose.length} of ${ps.length} pins not connected`})}
+ const [W,H]=PCB_FF[b.ff];const cnt={};b.parts.forEach(p=>cnt[p.t]=(cnt[p.t]||0)+1);
+ for(const p of b.parts){const d=PCB_PARTS[p.t];if(p.x<0||p.y<0||p.x+d.w>W||p.y+d.h>H)issues.push({k:'place',m:`${d.n} is off the ${b.ff} board`})}
+ for(let i=0;i<b.parts.length;i++)for(let j=i+1;j<b.parts.length;j++){const a=b.parts[i],c=b.parts[j],da=PCB_PARTS[a.t],dc=PCB_PARTS[c.t];
+  if(a.x<c.x+dc.w&&c.x<a.x+da.w&&a.y<c.y+dc.h&&c.y<a.y+da.h)issues.push({k:'place',m:`${da.n} overlaps ${dc.n}`})}
+ const need=[['SOCKET',1,1],['VRM',1,8],['DIMM',1,4],['PCIE',1,3],['ATX24',1,1],['M2',0,3]];
+ for(const [t,a,z] of need){const n=cnt[t]||0;if(n<a)issues.push({k:'part',m:`Needs a ${PCB_PARTS[t].n}`});if(n>z)issues.push({k:'part',m:`At most ${z} × ${PCB_PARTS[t].n}`})}
+ const dangling=[...groups.values()].filter(g=>!g.pins.length&&g.traces.length).length;
+ const ok=!issues.length;const phases=b.parts.filter(p=>p.t==='VRM').length;const mem=netInfo.MEM?netInfo.MEM.len:0,pci=netInfo.PCIE?netInfo.PCIE.len:0;
+ const memMax=Math.min(6400,Math.max(800,Math.round((7200-mem*10)*(L>=4?1.15:1)/100)*100));
+ const gen=pci<=120?4:pci<=220?3:2;const area=W*H*0.25;
+ const cost=area*(L>=4?0.022:0.012)+b.vias.length*0.01+b.parts.reduce((s,p)=>s+PCB_PARTS[p.t].cost,0);
+ PCB._an={ok,issues,badPins,shortTr,netInfo,tlen,vias:b.vias.length,phases,maxW:phases*45,memMax,memLen:mem,pciLen:pci,gen,dimms:cnt.DIMM||0,m2:cnt.M2||0,cost,dangling,W,H};PCB._anv=PCB.ver;return PCB._an};
+// ---------- PC Build integration ----------
+PCB.cpuSocket=id=>String(id).startsWith('comp')?PCB_SOCK[1+(+String(id).slice(4))%3]:'SA-1';
+PCB.pcChecks=function(cpu,rs,pc){const a=PCB.analyze(),b=pcbG();const fits={ITX:['ITX','mATX','ATX'],mATX:['mATX','ATX'],ATX:['ATX']}[b.ff].includes(pc.case);const cs=PCB.cpuSocket(cpu.id);
+ return[['Motherboard passes DRC',a.ok,a.ok?'all nets routed, no shorts':a.issues.length+' problem(s)'],['CPU socket matches board',cs===b.socket,`${cs} chip, ${b.socket} board`],
+  ['Board VRM ≥ CPU power',a.maxW>=cpu.w,`${a.phases} phase(s) = ${a.maxW} W vs ${cpu.w} W`],['RAM speed ≤ board rating',G.ram.rate<=a.memMax,`${G.ram.rate} vs ${a.memMax} MT/s`],['Board fits case',fits,`${b.ff} board in ${pc.case}`]]};
+// ---------- UI ----------
+const PCB_S=10,PCB_M=12;
+RENDER.pcb=function(){pcbG();$('#s-pcb').innerHTML=`<div class="pad"><h2>Motherboard / PCB editor</h2><p class="sub">Place parts, then route copper traces between pins with the same net name. Traces on the same layer that touch are connected; use a via (or a pin) to change layers. Every number on this page is computed from your layout.</p>
+ <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap"><div><canvas id="pcbcv" class="ed" style="cursor:crosshair"></canvas>
+ <div class="dim" style="margin-top:6px;font-size:12px;max-width:640px">Trace: click points (45° bends added for you), double-click / right-click / Enter to finish, V = via + next layer, Esc cancel · L switch layer · Ctrl+Z undo · Select: drag parts</div></div>
+ <div id="pcbside" style="flex:1;min-width:300px;max-width:430px"></div></div></div>`;
+ PCB.bindCanvas();PCB.refresh()};
+PCB.refresh=function(){if(curTab!=='pcb'||!$('#pcbcv'))return;const b=pcbG(),a=PCB.analyze();const cv=$('#pcbcv');const w=a.W*PCB_S+2*PCB_M,h=a.H*PCB_S+2*PCB_M;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;PCB.grid=null}
+ const tb=(t,l,k)=>`<button class="sm ${PCB.tool===t?'on':''}" title="${k||''}" onclick="PCB.setTool('${t}')">${l}</button>`;const cnt={};b.parts.forEach(p=>cnt[p.t]=(cnt[p.t]||0)+1);
+ $('#pcbside').innerHTML=`<div class="card"><h3>Tools</h3><div class="row">${tb('sel','Select / move','S')}${tb('trace','Trace','T')}${tb('via','Via','V')}${tb('erase','Erase','E')}<button class="sm" onclick="PCB.doUndo()">Undo</button></div>
+ <div class="row"><label>Layer</label>${[...Array(b.layers).keys()].map(l=>`<button class="sm ${PCB.layer===l?'on':''}" onclick="PCB.setLayer(${l})"><span style="color:${PCB_LCOL[l]}">■</span> ${PCB_LNAME[l]}</button>`).join('')}</div>
+ <div class="row"><label>Place part</label></div><div class="row">${Object.entries(PCB_PARTS).map(([k,d])=>`<button class="sm ${PCB.tool==='place:'+k?'on':''}" onclick="PCB.setTool('place:${k}')">${d.n} <span class="dim">${cnt[k]||0}</span></button>`).join('')}</div></div>
+ <div class="card"><h3>Board</h3><div class="row"><label>Form factor</label><select onchange="PCB.snap();G.pcb.ff=this.value;PCB.changed()">${Object.keys(PCB_FF).map(k=>`<option ${b.ff===k?'selected':''}>${k}</option>`).join('')}</select></div>
+ <div class="row"><label>Copper layers</label><select onchange="PCB.snap();G.pcb.layers=+this.value;PCB.layer=Math.min(PCB.layer,G.pcb.layers-1);PCB.changed()"><option ${b.layers===2?'selected':''}>2</option><option ${b.layers===4?'selected':''} ${has('pcb4')?'':'disabled'}>4</option></select>${has('pcb4')?'':'<span class="dim">4 layers: research in Company</span>'}</div>
+ <div class="row"><label>CPU socket</label><select onchange="G.pcb.socket=this.value;PCB.changed()">${PCB_SOCK.map((s,i)=>`<option value="${s}" ${b.socket===s?'selected':''}>${s} (${i?G.comp[i-1].name:'your chips'})</option>`).join('')}</select></div>
+ <div class="row"><button class="sm" onclick="if(confirm('Remove all traces and vias?')){PCB.snap();G.pcb.traces=[];G.pcb.vias=[];PCB.changed()}">Clear traces</button><button class="sm" onclick="if(confirm('Reset to the starter ATX layout (parts only, no traces)?')){PCB.snap();G.pcb=pcbStarter();PCB.changed()}">Starter layout</button></div></div>
+ <div class="card"><h3>Design rule check ${a.ok?'<span class="tag ok">PASS</span>':'<span class="tag bad">'+a.issues.length+' problem(s)</span>'}</h3><div class="chk">${a.ok?'<div class="y">All nets routed, no shorts, parts placed</div>':a.issues.slice(0,12).map(i=>`<div class="x">${esc(i.m)}</div>`).join('')}${a.dangling?`<div class="n">${a.dangling} dangling trace(s) not touching any pin</div>`:''}</div>
+ <div class="dim" style="font-size:12px;margin-top:6px">Dashed lines = unrouted connections. Red = short or unconnected pin.</div></div>
+ <div class="card"><h3>Board stats</h3><div class="kv"><span>Size</span><span>${a.W*5} × ${a.H*5} mm (${b.ff})</span><span>Copper</span><span>${a.tlen.toFixed(0)} mm traces, ${a.vias} vias</span><span>VRM</span><span>${a.phases} phase(s) → ${a.maxW} W CPU max</span><span>Memory</span><span>${a.dimms} slot(s), rated ${a.memMax} MT/s (MEM net ${a.memLen.toFixed(0)} mm)</span><span>PCIe</span><span>Gen ${a.gen} (PCIE net ${a.pciLen.toFixed(0)} mm)</span><span>M.2</span><span>${a.m2} slot(s)</span><span>Board cost</span><span>$${a.cost.toFixed(2)}</span></div>
+ <div class="dim" style="font-size:12px;margin-top:6px">Shorter MEM traces raise the rated memory speed; PCIe Gen 4 needs ≤ 120 mm, Gen 3 ≤ 220 mm.</div><div class="row"><button onclick="SA.show('pc')">PC Build →</button></div></div>`;
+ PCB.draw()};
+PCB.setTool=function(t){PCB.finish();PCB.tool=t;PCB.refresh()};
+PCB.setLayer=function(l){PCB.layer=l;if(PCB.cur){PCB.finish()}PCB.refresh()};
+PCB.pt=function(e){const r=$('#pcbcv').getBoundingClientRect();const fx=(e.clientX-r.left-PCB_M)/PCB_S,fy=(e.clientY-r.top-PCB_M)/PCB_S;return{fx,fy,x:Math.round(fx),y:Math.round(fy)}};
+PCB.addPt=function(q){const c=PCB.cur;const p=c.p[c.p.length-1];if(p[0]===q[0]&&p[1]===q[1])return;const dx=q[0]-p[0],dy=q[1]-p[1];
+ if(dx&&dy&&Math.abs(dx)!==Math.abs(dy)){const m=Math.min(Math.abs(dx),Math.abs(dy));c.p.push([p[0]+Math.sign(dx)*m,p[1]+Math.sign(dy)*m])}c.p.push(q)};
+PCB.finish=function(){const c=PCB.cur;PCB.cur=null;if(c&&c.p.length>1){PCB.snap();pcbG().traces.push({id:'t'+(G.pcb.nid++),l:c.l,p:c.p});PCB.changed()}else PCB.draw()};
+PCB.viaHop=function(){const c=PCB.cur;if(!c)return;const last=c.p[c.p.length-1];PCB.finish();const b=pcbG();if(!b.vias.some(v=>v[0]===last[0]&&v[1]===last[1])){PCB.snap();b.vias.push([last[0],last[1]])}
+ PCB.layer=(PCB.layer+1)%b.layers;PCB.cur={l:PCB.layer,p:[last.slice()]};PCB.changed()};
+function dSeg(px,py,a,b){const vx=b[0]-a[0],vy=b[1]-a[1],L2=vx*vx+vy*vy;let t=L2?((px-a[0])*vx+(py-a[1])*vy)/L2:0;t=clamp(t,0,1);return Math.hypot(px-a[0]-t*vx,py-a[1]-t*vy)}
+PCB.hitPart=(fx,fy)=>{const b=pcbG();for(let i=b.parts.length-1;i>=0;i--){const p=b.parts[i],d=PCB_PARTS[p.t];if(fx>=p.x&&fx<=p.x+d.w&&fy>=p.y&&fy<=p.y+d.h)return p}return null};
+PCB.erase=function(q){const b=pcbG();const vi=b.vias.findIndex(v=>Math.hypot(v[0]-q.fx,v[1]-q.fy)<0.5);if(vi>=0){PCB.snap();b.vias.splice(vi,1);return PCB.changed()}
+ let best=-1,bd=0.45;const order=[...b.traces.keys()].sort((i,j)=>(b.traces[j].l===PCB.layer)-(b.traces[i].l===PCB.layer));
+ for(const i of order){const t=b.traces[i];if(t.l>=b.layers)continue;for(let k=1;k<t.p.length;k++){const d=dSeg(q.fx,q.fy,t.p[k-1],t.p[k]);if(d<bd){bd=d;best=i}}if(best>=0&&t.l===PCB.layer)break}
+ if(best>=0){PCB.snap();b.traces.splice(best,1);return PCB.changed()}
+ const p=PCB.hitPart(q.fx,q.fy);if(p){PCB.snap();b.parts.splice(b.parts.indexOf(p),1);PCB.changed()}};
+PCB.place=function(t,x,y){const b=pcbG();PCB.snap();const p={id:'p'+(b.nid++),t,x,y};b.parts.push(p);PCB.changed();return p};
+PCB.bindCanvas=function(){const cv=$('#pcbcv');cv.oncontextmenu=e=>{e.preventDefault();if(PCB.cur)PCB.finish()};
+ cv.onmousedown=e=>{if(e.button!==0)return;const q=PCB.pt(e);const b=pcbG();
+  if(PCB.tool==='sel'){const p=PCB.hitPart(q.fx,q.fy);if(p){PCB.snap();PCB.drag={p,ox:q.fx-p.x,oy:q.fy-p.y,x0:p.x,y0:p.y}}}
+  else if(PCB.tool==='trace'){if(!PCB.cur)PCB.cur={l:PCB.layer,p:[[q.x,q.y]]};else PCB.addPt([q.x,q.y]);PCB.draw()}
+  else if(PCB.tool==='via'){PCB.snap();const i=b.vias.findIndex(v=>v[0]===q.x&&v[1]===q.y);if(i>=0)b.vias.splice(i,1);else b.vias.push([q.x,q.y]);PCB.changed()}
+  else if(PCB.tool==='erase')PCB.erase(q);
+  else if(PCB.tool.startsWith('place:')){PCB.place(PCB.tool.slice(6),q.x,q.y);if(!e.shiftKey)PCB.setTool('sel')}};
+ cv.ondblclick=()=>{if(PCB.cur){const c=PCB.cur;if(c.p.length>1){const n=c.p.length;if(c.p[n-1][0]===c.p[n-2][0]&&c.p[n-1][1]===c.p[n-2][1])c.p.pop()}PCB.finish()}};
+ cv.onmousemove=e=>{const q=PCB.pt(e);PCB.hover=q;const D=PCB.drag;if(D){const nx=Math.round(q.fx-D.ox),ny=Math.round(q.fy-D.oy);if(nx!==D.p.x||ny!==D.p.y){D.p.x=nx;D.p.y=ny;D.moved=true;PCB.ver++}}
+  if(D||PCB.cur||PCB.tool!=='sel'){if(!PCB.raf)PCB.raf=requestAnimationFrame(()=>{PCB.raf=0;PCB.draw()})}};
+ cv.onmouseup=()=>{const D=PCB.drag;PCB.drag=null;if(D){if(D.moved)PCB.changed();else PCB.undo.pop()}};
+ cv.onmouseleave=()=>{PCB.hover=null;if(PCB.drag)cv.onmouseup();PCB.draw()}};
+addEventListener('keydown',e=>{if(curTab!=='pcb'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+ if(e.ctrlKey&&k==='z'){e.preventDefault();PCB.cur=null;PCB.doUndo();return}if(e.ctrlKey)return;
+ if(k==='escape'){PCB.cur=null;PCB.draw()}else if(k==='enter')PCB.finish();else if(k==='v'){if(PCB.cur)PCB.viaHop();else PCB.setTool('via')}
+ else if(k==='l')PCB.setLayer((PCB.layer+1)%pcbG().layers);else if(k==='t')PCB.setTool('trace');else if(k==='s')PCB.setTool('sel');else if(k==='e')PCB.setTool('erase')});
+PCB.draw=function(){const cv=$('#pcbcv');if(!cv||curTab!=='pcb')return;const b=pcbG(),a=PCB.analyze(),x=cv.getContext('2d'),S=PCB_S,M=PCB_M,X=v=>M+v*S;
+ if(!PCB.grid){const g=document.createElement('canvas');g.width=cv.width;g.height=cv.height;const c=g.getContext('2d');c.fillStyle='#0d0f13';c.fillRect(0,0,g.width,g.height);
+  c.fillStyle='#0f2a1f';c.fillRect(M,M,a.W*S,a.H*S);c.strokeStyle='#2e6b4d';c.lineWidth=2;c.strokeRect(M,M,a.W*S,a.H*S);c.fillStyle='#1f4a37';
+  for(let i=0;i<=a.W;i++)for(let j=0;j<=a.H;j++)c.fillRect(X(i)-0.5,X(j)-0.5,1,1);PCB.grid=g}
+ x.drawImage(PCB.grid,0,0);
+ for(const p of b.parts){const d=PCB_PARTS[p.t];x.fillStyle=p.t==='SOCKET'?'#2a2d38':'#1d2029';x.strokeStyle='#4a5068';x.lineWidth=1;x.fillRect(X(p.x),X(p.y),d.w*S,d.h*S);x.strokeRect(X(p.x)+.5,X(p.y)+.5,d.w*S,d.h*S);
+  x.fillStyle='#8a90a8';x.font='10px sans-serif';x.save();x.beginPath();x.rect(X(p.x),X(p.y),d.w*S,d.h*S);x.clip();x.fillText(d.n,X(p.x)+3,X(p.y+d.h)-3);x.restore()}
+ const order=[...Array(b.layers).keys()].filter(l=>l!==PCB.layer).concat([PCB.layer]);
+ const line=(pts,col,w,al)=>{x.globalAlpha=al;x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.lineJoin='round';x.beginPath();pts.forEach((q,i)=>i?x.lineTo(X(q[0]),X(q[1])):x.moveTo(X(q[0]),X(q[1])));x.stroke();x.globalAlpha=1};
+ for(const l of order)b.traces.forEach((t,i)=>{if(t.l!==l)return;const act=l===PCB.layer;line(t.p,a.shortTr.has(i)?'#f2546e':PCB_LCOL[l],act?3.2:2.4,act?1:.45)});
+ for(const v of b.vias){x.fillStyle='#c9ccd6';x.beginPath();x.arc(X(v[0]),X(v[1]),3.6,0,7);x.fill();x.fillStyle='#0f2a1f';x.beginPath();x.arc(X(v[0]),X(v[1]),1.6,0,7);x.fill()}
+ x.font='9px sans-serif';for(const p of PCB.pins(b)){const bad=[...a.badPins].some(q=>q.part===p.part&&q.net===p.net);x.fillStyle='#d4af37';x.fillRect(X(p.x)-3,X(p.y)-3,6,6);
+  if(bad){x.strokeStyle='#f2546e';x.lineWidth=1.5;x.beginPath();x.arc(X(p.x),X(p.y),6,0,7);x.stroke()}x.fillStyle='#e8dca8';x.fillText(p.net,X(p.x)+5,X(p.y)-4)}
+ x.setLineDash([3,4]);x.strokeStyle='#f0b54a';x.lineWidth=1;for(const [net,ni] of Object.entries(a.netInfo)){if(ni.groups.length<2)continue;const reps=ni.groups.map(g=>g.pins.find(p=>p.net===net)).filter(Boolean);
+  for(let i=1;i<reps.length;i++){x.beginPath();x.moveTo(X(reps[0].x),X(reps[0].y));x.lineTo(X(reps[i].x),X(reps[i].y));x.stroke()}}x.setLineDash([]);
+ const h=PCB.hover;if(PCB.cur){const pts=PCB.cur.p.slice();if(h){const p=pts[pts.length-1],dx=h.x-p[0],dy=h.y-p[1];if(dx&&dy&&Math.abs(dx)!==Math.abs(dy)){const m=Math.min(Math.abs(dx),Math.abs(dy));pts.push([p[0]+Math.sign(dx)*m,p[1]+Math.sign(dy)*m])}pts.push([h.x,h.y])}line(pts,PCB_LCOL[PCB.cur.l],3,.75)}
+ if(h&&PCB.tool!=='sel'){if(PCB.tool.startsWith('place:')){const d=PCB_PARTS[PCB.tool.slice(6)];x.strokeStyle='#8b7cf6';x.setLineDash([4,3]);x.strokeRect(X(h.x),X(h.y),d.w*S,d.h*S);x.setLineDash([])}
+  else{x.strokeStyle='#ffffff88';x.lineWidth=1;x.strokeRect(X(h.x)-4,X(h.y)-4,8,8)}}
+ x.fillStyle=PCB_LCOL[PCB.layer];x.font='11px sans-serif';x.fillText('Layer: '+PCB_LNAME[PCB.layer]+(PCB.tool!=='sel'?'  ·  '+(PCB.tool.startsWith('place:')?'Place '+PCB_PARTS[PCB.tool.slice(6)].n:PCB.tool):''),M,M-2)};
+SA.PCB=PCB;
+</script></body></html>
